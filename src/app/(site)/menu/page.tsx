@@ -97,6 +97,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
             <MenuBrowser
               products={products}
               categories={categories}
+              phone={settings?.phone}
               initialCategory={
                 typeof category === "string" ? category : undefined
               }

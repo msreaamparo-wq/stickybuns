@@ -17,13 +17,9 @@ export function MenuRowToggles({ id, published, approved, available }: { id: str
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        {approved ? (
-          <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run({ is_published: !published })}>
-            {published ? "Unpublish" : "Publish"}
-          </button>
-        ) : (
-          <span className="text-[0.875rem] text-warmgray">Approve the price to publish</span>
-        )}
+        <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run({ is_published: !published })}>
+          {published ? "Hide from menu" : approved ? "Publish" : "List as price to be confirmed"}
+        </button>
         <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run({ is_available: !available })}>
           {available ? "Mark sold out" : "Mark available"}
         </button>

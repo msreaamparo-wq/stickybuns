@@ -19,8 +19,10 @@ import { OrderNowButton } from "@/components/order-choice";
 export default async function HomePage() {
   const [settings, categories, menu, gallery] = await Promise.all([getSettings(), getCategories(), getMenu(), getGallery(1)]);
   const catName = new Map(categories.map((c) => [c.id, c.name]));
-  const hasBestSellers = menu.some((p) => p.is_featured);
-  const signature = (hasBestSellers ? menu.filter((p) => p.is_featured) : menu).slice(0, 4);
+  const orderable = menu.filter((p) => !p.price_pending);
+  const hasBestSellers = orderable.some((p) => p.is_featured);
+  // Best sellers first; otherwise orderable items; otherwise listed items awaiting a price.
+  const signature = (hasBestSellers ? orderable.filter((p) => p.is_featured) : orderable.length ? orderable : menu).slice(0, 4);
 
   const hours = settings?.opening_hours ?? [];
   const todayName = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, weekday: "long" }).format(new Date());

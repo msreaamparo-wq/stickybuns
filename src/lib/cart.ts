@@ -13,7 +13,19 @@ export type CartLine = {
   quantity: number;
   instructions: string;
   imageUrl: string | null;
+  /** Category drawing to show when the item has no photo. */
+  art?: string;
 };
+
+export type CartAddEvent = { name: string; variantName: string | null; quantity: number };
+const addListeners = new Set<(e: CartAddEvent) => void>();
+/** Subscribe to "added to cart" events (used for the confirmation toast). */
+export function onCartAdd(listener: (e: CartAddEvent) => void) {
+  addListeners.add(listener);
+  return () => {
+    addListeners.delete(listener);
+  };
+}
 
 const STORAGE_KEY = "sb-cart-v1";
 const EMPTY: CartLine[] = [];
@@ -71,16 +83,23 @@ export function useCart() {
 export const lineKey = (productId: string, variantId: string | null) => `${productId}:${variantId ?? "base"}`;
 
 export const cart = {
-  add(line: Omit<CartLine, "key" | "quantity" | "instructions"> & { quantity?: number }) {
+  add(line: Omit<CartLine, "key" | "quantity" | "instructions"> & { quantity?: number; instructions?: string }) {
     load();
-    const key = lineKey(line.productId, line.variantId);
+    const { instructions: note, quantity, ...rest } = line;
+    const key = lineKey(rest.productId, rest.variantId);
     const existing = lines.find((l) => l.key === key);
-    const qty = line.quantity ?? 1;
+    const qty = Math.max(1, Math.floor(quantity ?? 1));
+    const cleanNote = (note ?? "").trim().slice(0, 200);
     if (existing) {
-      commit(lines.map((l) => (l.key === key ? { ...l, quantity: Math.min(50, l.quantity + qty) } : l)));
+      commit(
+        lines.map((l) =>
+          l.key === key ? { ...l, quantity: Math.min(50, l.quantity + qty), instructions: cleanNote || l.instructions } : l,
+        ),
+      );
     } else {
-      commit([...lines, { ...line, key, quantity: Math.min(50, qty), instructions: "" }]);
+      commit([...lines, { ...rest, key, quantity: Math.min(50, qty), instructions: cleanNote }]);
     }
+    addListeners.forEach((l) => l({ name: rest.name, variantName: rest.variantName, quantity: qty }));
   },
   setQuantity(key: string, quantity: number) {
     load();

@@ -47,10 +47,11 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
           </Link>
         ))}
       </nav>
-      {view !== "archived" && all.some((p) => !p.is_published && !p.archived_at) && (
+      {view !== "archived" && all.some((p) => !p.price_approved && !p.archived_at) && (
         <p className="mb-6 max-w-3xl text-[0.9375rem] text-warmgray">
-          Starter items came from public listings and are not on the website yet. For each one: confirm the name, set the real price or options,
-          tick &ldquo;Price approved&rdquo;, then publish.
+          Starter items came from the café&apos;s public menu photo. Items marked &ldquo;Price to confirm&rdquo; show on the website but
+          can&apos;t be ordered yet. For each one: open it, confirm the name, set the real price or options (like Hot and Iced), and tick
+          &ldquo;Price approved&rdquo;. It can then be ordered online.
         </p>
       )}
       {groups.length === 0 ? (
@@ -84,9 +85,10 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
                           </td>
                           <td className="px-4 py-3">
                             {p.archived_at ? <span className="badge bg-cream text-warmgray">Archived</span>
-                              : p.is_published ? <span className="badge bg-[#e6efe3] text-success">Published</span>
+                              : p.is_published && p.price_approved ? <span className="badge bg-[#e6efe3] text-success">On the menu</span>
+                              : p.is_published ? <span className="badge bg-[#f8efdc] text-warning">Price to confirm</span>
                               : p.price_approved ? <span className="badge bg-cream text-espresso">Approved, hidden</span>
-                              : <span className="badge bg-[#f8efdc] text-warning">Price unverified</span>}
+                              : <span className="badge bg-cream text-warmgray">Hidden, price unverified</span>}
                           </td>
                           <td className="px-4 py-3">
                             {!p.archived_at && <MenuRowToggles id={p.id} published={p.is_published} approved={p.price_approved} available={p.is_available} />}

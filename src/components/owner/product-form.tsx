@@ -131,12 +131,12 @@ export function ProductForm({ product, categories }: { product: Product | null; 
         <fieldset className="panel space-y-3 p-5">
           <legend className="px-1 font-semibold">On the website</legend>
           <label className="flex items-start gap-3">
-            <input type="checkbox" className="mt-1" checked={approved} onChange={(e) => { setApproved(e.target.checked); if (!e.target.checked) setPublished(false); }} />
+            <input type="checkbox" className="mt-1" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
             <span><span className="font-medium">Price approved</span><span className="block text-[0.875rem] text-warmgray">I checked these prices against the café&apos;s current menu.</span></span>
           </label>
           <label className="flex items-start gap-3">
-            <input type="checkbox" className="mt-1" checked={published} disabled={!approved} onChange={(e) => setPublished(e.target.checked)} />
-            <span><span className="font-medium">Published</span><span className="block text-[0.875rem] text-warmgray">Show on the menu and allow online orders.</span></span>
+            <input type="checkbox" className="mt-1" checked={published} onChange={(e) => setPublished(e.target.checked)} />
+            <span><span className="font-medium">Show on the menu</span><span className="block text-[0.875rem] text-warmgray">{approved ? "Customers can see and order it." : "Shown as \u201cPrice to be confirmed\u201d and can't be ordered until you approve the price."}</span></span>
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" className="mt-1" checked={available} onChange={(e) => setAvailable(e.target.checked)} />

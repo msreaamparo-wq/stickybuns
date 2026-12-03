@@ -5,7 +5,7 @@ import { formatPeso } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { CheckIcon, PlusIcon } from "./icons";
 
-export function AddToCart({ product, compact = false }: { product: Product; compact?: boolean }) {
+export function AddToCart({ product, compact = false, art }: { product: Product; compact?: boolean; art?: string }) {
   const variants = product.variants ?? [];
   const [variantId, setVariantId] = useState<string>(variants[0]?.id ?? "");
   const [added, setAdded] = useState(false);
@@ -18,7 +18,7 @@ export function AddToCart({ product, compact = false }: { product: Product; comp
 
   const variant = variants.find((v) => v.id === variantId) ?? null;
   const price = variant ? variant.price : product.base_price;
-  const unavailable = !product.is_available || price === null;
+  const unavailable = !product.is_available || price === null || Boolean(product.price_pending);
 
   function add() {
     if (unavailable || price === null) return;
@@ -29,6 +29,7 @@ export function AddToCart({ product, compact = false }: { product: Product; comp
       variantName: variant?.variant_name ?? null,
       unitPrice: price,
       imageUrl: product.image_url,
+      art,
     });
     setAdded(true);
     if (timer.current) clearTimeout(timer.current);
@@ -55,7 +56,7 @@ export function AddToCart({ product, compact = false }: { product: Product; comp
         type="button"
         onClick={add}
         disabled={unavailable}
-        className={`btn btn-sm ${added ? "btn-secondary" : "btn-primary"} ${compact ? "w-full" : ""}`}
+        className={`btn btn-sm ${added ? "btn-secondary" : "btn-primary"} ${compact ? "add-btn w-full" : ""}`}
         aria-live="polite"
       >
         {unavailable ? (
@@ -66,7 +67,7 @@ export function AddToCart({ product, compact = false }: { product: Product; comp
           </>
         ) : (
           <>
-            <PlusIcon size={16} /> Add to cart
+            <PlusIcon size={16} className="hidden sm:inline" /> Add to cart
           </>
         )}
       </button>

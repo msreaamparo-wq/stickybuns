@@ -48,7 +48,6 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult<{ i
   const v = parsed.data;
   const hasVariants = v.variants.filter((x) => x.is_active).length > 0;
   if (v.price_approved && !hasVariants && v.base_price === null) return { ok: false, error: "Set a price, or add options with prices, before approving." };
-  if (v.is_published && !v.price_approved) return { ok: false, error: "Approve the price before publishing this item." };
 
   const supabase = await ownerClient();
   const row = {
@@ -99,10 +98,8 @@ export async function setProductFlags(
   flags: Partial<{ is_published: boolean; is_available: boolean; is_featured: boolean; price_approved: boolean }>,
 ): Promise<ActionResult> {
   const supabase = await ownerClient();
-  if (flags.is_published) {
-    const { data: p } = await supabase.from("sb_products").select("price_approved").eq("id", id).single();
-    if (!p?.price_approved && !flags.price_approved) return { ok: false, error: "Approve the price before publishing." };
-  }
+  // Publishing without an approved price lists the item as "Price to be confirmed": it shows on
+  // the menu but cannot be ordered, and its unapproved price is never sent to visitors.
   if (flags.price_approved) {
     const { data: p } = await supabase.from("sb_products").select("base_price, variants:sb_product_variants(id)").eq("id", id).single();
     if (p && p.base_price === null && !(p.variants as unknown[])?.length) return { ok: false, error: "Set a price first." };

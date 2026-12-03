@@ -4,6 +4,7 @@ import { cart, cartSubtotal, useCart, useOrderMethod } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { ProductImage } from "./photo";
+import type { ArtKind } from "./menu-art";
 import { ProductCard } from "./product-card";
 import { MinusIcon, PlusIcon, TrashIcon } from "./icons";
 
@@ -11,10 +12,13 @@ export function QuantityStepper({
   value,
   onChange,
   label,
+  min = 0,
 }: {
   value: number;
   onChange: (n: number) => void;
   label: string;
+  /** Lowest allowed value. With 0 (the cart), going below 1 removes the item. */
+  min?: number;
 }) {
   return (
     <div
@@ -25,8 +29,9 @@ export function QuantityStepper({
       <button
         type="button"
         onClick={() => onChange(value - 1)}
-        className="flex h-10 w-10 items-center justify-center transition-colors duration-200 hover:bg-cream"
-        aria-label={value === 1 ? `Remove ${label}` : `One less ${label}`}
+        disabled={min > 0 && value <= min}
+        className="flex h-10 w-10 items-center justify-center transition-colors duration-200 hover:bg-cream disabled:opacity-40"
+        aria-label={value === 1 && min === 0 ? `Remove ${label}` : `One less ${label}`}
       >
         <MinusIcon size={16} />
       </button>
@@ -86,6 +91,7 @@ export function CartView({
               className="grid grid-cols-[72px_1fr] gap-4 py-6 sm:grid-cols-[96px_1fr]"
             >
               <ProductImage
+                art={(l.art as ArtKind | undefined) ?? "coffee"}
                 src={l.imageUrl}
                 alt={l.name}
                 sizes="96px"

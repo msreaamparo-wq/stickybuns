@@ -68,6 +68,8 @@ export type Product = {
   created_at: string;
   updated_at: string;
   variants?: Variant[];
+  /** Listed on the menu, but the owner has not confirmed its price yet: not orderable. */
+  price_pending?: boolean;
 };
 
 export type GalleryImage = {

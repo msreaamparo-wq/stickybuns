@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Cart", robots: { index: false } };
 export default async function CartPage() {
   const [settings, menu] = await Promise.all([getSettings(), getMenu()]);
   // Best sellers first, then the rest of the menu, for the "add something else" row.
-  const suggestions = [...menu.filter((p) => p.is_featured), ...menu.filter((p) => !p.is_featured)].filter((p) => p.is_available);
+  const suggestions = [...menu.filter((p) => p.is_featured), ...menu.filter((p) => !p.is_featured)].filter((p) => p.is_available && !p.price_pending);
   return (
     <>
       <PageIntro title="Your cart" />

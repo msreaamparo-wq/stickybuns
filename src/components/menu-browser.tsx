@@ -1,24 +1,31 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Category, Product } from "@/lib/types";
 import { matchesSearch } from "@/lib/menu";
+import { telHref } from "@/lib/format";
 import { ProductCard } from "./product-card";
+import { ProductDialog } from "./product-dialog";
 import { SearchIcon } from "./icons";
 
 export function MenuBrowser({
   products,
   categories,
   initialCategory,
+  phone,
 }: {
   products: Product[];
   categories: Category[];
   initialCategory?: string;
+  phone?: string | null;
 }) {
   const [category, setCategory] = useState<string>(
     initialCategory && categories.some((c) => c.id === initialCategory) ? initialCategory : "all",
   );
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<Product | null>(null);
+  const listTop = useRef<HTMLDivElement>(null);
   const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+  const closeDetails = useCallback(() => setOpen(null), []);
 
   const visible = products.filter(
     (p) =>
@@ -31,9 +38,11 @@ export function MenuBrowser({
     .map((c) => ({ category: c, items: visible.filter((p) => p.category_id === c.id) }))
     .filter((g) => g.items.length > 0);
   const uncategorised = visible.filter((p) => !p.category_id || !catName.has(p.category_id));
-  const bestSellers = products.filter((p) => p.is_featured && p.is_available).slice(0, 4);
+  const bestSellers = products.filter((p) => p.is_featured && p.is_available && !p.price_pending).slice(0, 4);
   const showBest = category === "all" && query.trim() === "" && bestSellers.length > 0;
   const usedCategories = categories.filter((c) => products.some((p) => p.category_id === c.id));
+  const countFor = (id: string) => (id === "all" ? products.length : products.filter((p) => p.category_id === id).length);
+  const anyPending = products.some((p) => p.price_pending);
 
   function choose(id: string) {
     setCategory(id);
@@ -41,44 +50,75 @@ export function MenuBrowser({
     if (id === "all") url.searchParams.delete("category");
     else url.searchParams.set("category", id);
     window.history.replaceState(null, "", url);
+    // Bring the start of the list into view if the visitor had scrolled past it.
+    const top = listTop.current;
+    if (top && top.getBoundingClientRect().top < 0) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      top.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
   }
+
+  const card = (p: Product, showCategory = false) => (
+    <ProductCard
+      key={p.id}
+      product={p}
+      phone={phone}
+      categoryName={p.category_id ? catName.get(p.category_id) : undefined}
+      showCategory={showCategory}
+      onOpen={setOpen}
+    />
+  );
 
   return (
     <div>
-      <div className="flex flex-col gap-5 border-b hairline pb-6 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Filter by category" className="-mx-1 flex gap-1 overflow-x-auto pb-1 lg:flex-wrap">
-          {[{ id: "all", name: "All" }, ...usedCategories].map((c) => {
-            const active = category === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => choose(c.id)}
-                aria-pressed={active}
-                className={`shrink-0 rounded-xs px-3.5 py-2 text-[0.9375rem] transition-colors duration-200 ${
-                  active ? "bg-espresso text-ivory" : "text-espresso hover:bg-cream"
-                }`}
-              >
-                {c.name}
-              </button>
-            );
-          })}
-        </div>
-        <div className="relative w-full lg:w-72">
-          <label htmlFor="menu-search" className="sr-only">
-            Search the menu
-          </label>
-          <SearchIcon size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-warmgray" />
-          <input
-            id="menu-search"
-            type="search"
-            className="input pl-10"
-            placeholder="Latte, croissant, matcha"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+      <div ref={listTop} className="scroll-mt-[73px]" />
+      {/* Category bar: stays under the header while scrolling, scrolls sideways on phones */}
+      <div className="menu-toolbar sticky top-[73px] z-30 -mx-6 border-b hairline bg-ivory px-6 py-3 md:-mx-10 md:px-10">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <nav aria-label="Menu categories" className="-mx-1 flex gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+            {[{ id: "all", name: "All" }, ...usedCategories].map((c) => {
+              const active = category === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => choose(c.id)}
+                  aria-pressed={active}
+                  className={`menu-tab ${active ? "is-active" : ""}`}
+                >
+                  {c.name}
+                  <span className="tabular ml-1.5 text-[0.8125rem] opacity-60">{countFor(c.id)}</span>
+                </button>
+              );
+            })}
+          </nav>
+          <div className="relative w-full lg:w-72">
+            <label htmlFor="menu-search" className="sr-only">
+              Search the menu
+            </label>
+            <SearchIcon size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-warmgray" />
+            <input
+              id="menu-search"
+              type="search"
+              className="input min-h-10 py-2 pl-10"
+              placeholder="Latte, croissant, matcha"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
         </div>
       </div>
+
+      {anyPending && (
+        <p className="mt-6 flex flex-wrap items-center gap-x-2 text-[0.9375rem] text-warmgray">
+          <span>Items marked &ldquo;Price to be confirmed&rdquo; can&apos;t be ordered online yet.</span>
+          {phone && (
+            <a href={telHref(phone)} className="link tabular">
+              Call {phone} to order them
+            </a>
+          )}
+        </p>
+      )}
 
       <p className="sr-only" aria-live="polite">
         {visible.length} item{visible.length === 1 ? "" : "s"} shown
@@ -86,52 +126,56 @@ export function MenuBrowser({
 
       {visible.length === 0 ? (
         <div className="py-20 text-center">
-          <p className="display text-2xl">Nothing matches “{query}”.</p>
+          <p className="display text-2xl">Nothing matches &ldquo;{query}&rdquo;.</p>
           <p className="mt-2 text-warmgray">Try another word, or browse all items.</p>
-          <button type="button" className="btn btn-secondary mt-6" onClick={() => { setQuery(""); choose("all"); }}>
+          <button
+            type="button"
+            className="btn btn-secondary mt-6"
+            onClick={() => {
+              setQuery("");
+              choose("all");
+            }}
+          >
             Show all items
           </button>
         </div>
       ) : (
-        <div className="space-y-16 pt-10">
+        <div key={category} className="menu-list space-y-16 pt-10">
           {showBest && (
             <section aria-labelledby="best-sellers" className="rounded-sm bg-cream/60 p-5 sm:p-8">
               <h2 id="best-sellers" className="text-[2rem] leading-tight">
                 Best sellers
               </h2>
               <p className="mt-2 text-warmgray">Not sure what to get? Start with what customers order most.</p>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {bestSellers.map((p) => (
-                  <ProductCard key={p.id} product={p} categoryName={p.category_id ? catName.get(p.category_id) : undefined} />
-                ))}
-              </div>
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{bestSellers.map((p) => card(p, true))}</div>
             </section>
           )}
           {groups.map((g) => (
             <section key={g.category.id} aria-labelledby={`cat-${g.category.id}`}>
-              <h2 id={`cat-${g.category.id}`} className="text-[2rem] leading-tight">
-                {g.category.name}
-              </h2>
-              {g.category.description && <p className="mt-2 max-w-2xl text-warmgray">{g.category.description}</p>}
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {g.items.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b hairline pb-4">
+                <h2 id={`cat-${g.category.id}`} className="text-[clamp(1.9rem,3.4vw,2.5rem)] leading-tight">
+                  {g.category.name}
+                </h2>
+                {g.category.description && <p className="text-[0.9375rem] text-warmgray">{g.category.description}</p>}
               </div>
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{g.items.map((p) => card(p))}</div>
             </section>
           ))}
           {uncategorised.length > 0 && (
             <section>
-              <h2 className="text-[2rem] leading-tight">More</h2>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {uncategorised.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
+              <h2 className="border-b hairline pb-4 text-[2rem] leading-tight">More</h2>
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{uncategorised.map((p) => card(p))}</div>
             </section>
           )}
         </div>
       )}
+
+      <ProductDialog
+        product={open}
+        phone={phone}
+        categoryName={open?.category_id ? catName.get(open.category_id) : undefined}
+        onClose={closeDetails}
+      />
     </div>
   );
 }

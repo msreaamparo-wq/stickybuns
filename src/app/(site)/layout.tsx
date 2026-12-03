@@ -2,6 +2,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getSettings } from "@/lib/data";
 import { OrderChoiceProvider, type OrderChoiceInfo } from "@/components/order-choice";
+import { CartToast } from "@/components/cart-toast";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const settings = await getSettings();
@@ -25,6 +26,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} />
+      <CartToast />
     </OrderChoiceProvider>
   );
 }
