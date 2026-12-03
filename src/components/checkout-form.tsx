@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { placeOrder } from "@/app/actions/orders";
-import { cart, cartSubtotal, useCart } from "@/lib/cart";
+import { cart, cartSubtotal, setOrderMethod, useCart, useOrderMethod } from "@/lib/cart";
 import { formatPeso, ORDER_TYPE_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/format";
 import { saveRecentOrder, trackingPath } from "@/lib/recent-orders";
 import type { OrderType, PaymentMethod } from "@/lib/types";
+import type { PickupDay } from "@/lib/pickup-slots";
 
 type Props = {
   orderTypes: OrderType[];
@@ -16,22 +17,44 @@ type Props = {
   gcash: { name: string; number: string } | null;
   prefill: { name: string; phone: string };
   signedIn: boolean;
+  deliveryFee: number;
+  deliveryArea: string | null;
+  pickupDays: PickupDay[];
 };
 
 const ORDER_TYPE_HINT: Record<OrderType, string> = {
   pickup: "Collect at the counter when it's ready.",
   dine_in: "We'll bring it to your table.",
-  delivery: "Delivered to you.",
+  delivery: "Brought to your address.",
 };
 
-export function CheckoutForm({ orderTypes, paymentMethods, serviceFee, acceptingOrders, gcash, prefill, signedIn }: Props) {
+export function CheckoutForm({
+  orderTypes,
+  paymentMethods,
+  serviceFee,
+  acceptingOrders,
+  gcash,
+  prefill,
+  signedIn,
+  deliveryFee,
+  deliveryArea,
+  pickupDays,
+}: Props) {
   const items = useCart();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [orderType, setOrderType] = useState<OrderType>(orderTypes[0] ?? "pickup");
+  // The method chosen in the "How would you like to order?" dialog carries over here.
+  const stored = useOrderMethod();
+  const [picked, setPicked] = useState<OrderType | null>(null);
+  const orderType: OrderType = picked ?? (stored && orderTypes.includes(stored) ? stored : (orderTypes[0] ?? "pickup"));
+  const setOrderType = (t: OrderType) => {
+    setPicked(t);
+    setOrderMethod(t);
+  };
   const [payment, setPayment] = useState<PaymentMethod>(paymentMethods[0] ?? "cash");
   const subtotal = cartSubtotal(items);
+  const deliveryCharge = orderType === "delivery" ? deliveryFee : 0;
 
   if (items.length === 0) {
     return (
@@ -55,6 +78,8 @@ export function CheckoutForm({ orderTypes, paymentMethods, serviceFee, accepting
         tableNumber: String(form.get("table") ?? ""),
         paymentMethod: payment,
         instructions: String(form.get("instructions") ?? ""),
+        deliveryAddress: String(form.get("address") ?? ""),
+        pickupAt: orderType === "pickup" ? String(form.get("pickupAt") ?? "") : "",
       });
       if (!res.ok) {
         setError(res.error);
@@ -122,6 +147,47 @@ export function CheckoutForm({ orderTypes, paymentMethods, serviceFee, accepting
               </label>
             ))}
           </div>
+          {orderType === "pickup" && pickupDays.length > 0 && (
+            <div className="mt-5 max-w-sm">
+              <label htmlFor="pickupAt" className="field-label">
+                Pickup time
+              </label>
+              <select id="pickupAt" name="pickupAt" className="input" defaultValue="">
+                <option value="">As soon as possible</option>
+                {pickupDays.map((d) => (
+                  <optgroup key={d.label} label={d.label}>
+                    {d.slots.map((s) => (
+                      <option key={s.iso} value={s.iso}>
+                        {d.label}, {s.time}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <p className="field-hint">Times are within the café&apos;s opening hours.</p>
+            </div>
+          )}
+          {orderType === "delivery" && (
+            <div className="mt-5">
+              <label htmlFor="address" className="field-label">
+                Delivery address
+              </label>
+              <textarea
+                id="address"
+                name="address"
+                required
+                minLength={10}
+                maxLength={300}
+                rows={3}
+                autoComplete="street-address"
+                className="input"
+                placeholder="House number, street or purok, barangay, and a landmark"
+              />
+              <p className="field-hint">
+                {deliveryArea ? `The café delivers to ${deliveryArea}. ` : ""}They will call the number above if they need directions.
+              </p>
+            </div>
+          )}
           {orderType === "dine_in" && (
             <div className="mt-5 max-w-48">
               <label htmlFor="table" className="field-label">
@@ -146,7 +212,7 @@ export function CheckoutForm({ orderTypes, paymentMethods, serviceFee, accepting
                 <span>
                   <span className="block font-semibold">{PAYMENT_METHOD_LABEL[m]}</span>
                   <span className="block text-[0.9375rem] text-warmgray">
-                    {m === "cash" ? "Pay at the counter." : "Send to the café's GCash. Staff confirm it before marking it paid."}
+                    {m === "cash" ? (orderType === "delivery" ? "Pay in cash when your order arrives." : "Pay at the counter.") : "Send to the café's GCash. Staff confirm it before marking it paid."}
                   </span>
                 </span>
               </label>
@@ -163,7 +229,7 @@ export function CheckoutForm({ orderTypes, paymentMethods, serviceFee, accepting
           <label htmlFor="instructions" className="field-label">
             Special instructions <span className="font-normal text-warmgray">(optional)</span>
           </label>
-          <textarea id="instructions" name="instructions" maxLength={500} rows={3} className="input" placeholder="Allergies, pickup time" />
+          <textarea id="instructions" name="instructions" maxLength={500} rows={3} className="input" placeholder="Allergies, or anything the café should know" />
         </div>
       </div>
 
@@ -192,9 +258,15 @@ export function CheckoutForm({ orderTypes, paymentMethods, serviceFee, accepting
               <dd className="tabular">{formatPeso(serviceFee)}</dd>
             </div>
           )}
+          {deliveryCharge > 0 && (
+            <div className="flex justify-between">
+              <dt className="text-warmgray">Delivery fee</dt>
+              <dd className="tabular">{formatPeso(deliveryCharge)}</dd>
+            </div>
+          )}
           <div className="flex justify-between pt-2 text-lg font-semibold">
             <dt>Total</dt>
-            <dd className="tabular">{formatPeso(subtotal + serviceFee)}</dd>
+            <dd className="tabular">{formatPeso(subtotal + serviceFee + deliveryCharge)}</dd>
           </div>
         </dl>
         {error && (

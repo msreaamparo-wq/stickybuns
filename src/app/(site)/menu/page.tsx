@@ -5,6 +5,7 @@ import { summarizeHours, telHref } from "@/lib/format";
 import { MenuBrowser } from "@/components/menu-browser";
 import { PageIntro } from "@/components/page-intro";
 import { OrderSteps } from "@/components/order-steps";
+import { OrderMethodBar } from "@/components/order-method-bar";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -92,6 +93,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
           </div>
         ) : (
           <>
+            <OrderMethodBar />
             <MenuBrowser
               products={products}
               categories={categories}

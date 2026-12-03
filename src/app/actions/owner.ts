@@ -222,6 +222,9 @@ const settingsSchema = z
     gcash_account_name: z.string().trim().max(120),
     gcash_number: z.string().trim().max(20),
     service_fee: z.coerce.number().min(0).max(1000),
+    delivery_fee: z.coerce.number().min(0, "Delivery fee can't be negative").max(1000),
+    delivery_area: z.string().trim().max(200),
+    scheduled_pickup: z.boolean(),
   })
   .superRefine((v, ctx) => {
     v.opening_hours.forEach((h, i) => {
@@ -230,6 +233,8 @@ const settingsSchema = z
     });
     if (v.enabled_order_types.includes("delivery") && !v.delivery_confirmed)
       ctx.addIssue({ code: "custom", message: "Confirm the café offers delivery before turning it on", path: ["delivery_confirmed"] });
+    if (v.enabled_order_types.includes("delivery") && !v.delivery_area)
+      ctx.addIssue({ code: "custom", message: "Describe where the café delivers before turning delivery on", path: ["delivery_area"] });
     if (v.enabled_payment_methods.includes("gcash") && (!v.gcash_account_name || !/^(09|\+639)\d{9}$/.test(v.gcash_number.replace(/\s/g, ""))))
       ctx.addIssue({ code: "custom", message: "Add the verified GCash account name and number before turning GCash on", path: ["gcash_number"] });
   });
@@ -249,6 +254,7 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
       instagram_url: v.instagram_url || null,
       gcash_account_name: v.gcash_account_name || null,
       gcash_number: v.gcash_number.replace(/\s/g, "") || null,
+      delivery_area: v.delivery_area || null,
     })
     .eq("id", 1);
   if (error) return fail(error);

@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import type { OrderType } from "./types";
 
 /** One line in the cart. Prices here are for display only; the database recalculates every total. */
 export type CartLine = {
@@ -105,4 +106,52 @@ export function cartCount(items: CartLine[]) {
 
 export function cartSubtotal(items: CartLine[]) {
   return items.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
+}
+
+/* ---------- How the customer wants to order (pickup, delivery or dine-in) ---------- */
+
+
+const METHOD_KEY = "sb-order-method-v1";
+const METHODS: OrderType[] = ["pickup", "delivery", "dine_in"];
+let method: OrderType | null = null;
+let methodLoaded = false;
+const methodListeners = new Set<() => void>();
+
+function loadMethod() {
+  if (methodLoaded || typeof window === "undefined") return;
+  methodLoaded = true;
+  try {
+    const raw = window.localStorage.getItem(METHOD_KEY) as OrderType | null;
+    method = raw && METHODS.includes(raw) ? raw : null;
+  } catch {
+    method = null;
+  }
+}
+
+export function setOrderMethod(next: OrderType | null) {
+  method = next;
+  try {
+    if (next) window.localStorage.setItem(METHOD_KEY, next);
+    else window.localStorage.removeItem(METHOD_KEY);
+  } catch {
+    // Storage unavailable: the choice still lasts for this visit.
+  }
+  methodListeners.forEach((l) => l());
+}
+
+function subscribeMethod(listener: () => void) {
+  methodListeners.add(listener);
+  return () => methodListeners.delete(listener);
+}
+
+/** The order method chosen in the "How would you like to order?" dialog, or at checkout. */
+export function useOrderMethod() {
+  return useSyncExternalStore(
+    subscribeMethod,
+    () => {
+      loadMethod();
+      return method;
+    },
+    () => null,
+  );
 }

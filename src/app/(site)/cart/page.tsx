@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getMenu, getSettings } from "@/lib/data";
 import { PageIntro } from "@/components/page-intro";
 import { CartView } from "@/components/cart-view";
+import { OrderMethodBar } from "@/components/order-method-bar";
 
 export const metadata: Metadata = { title: "Cart", robots: { index: false } };
 
@@ -13,7 +14,12 @@ export default async function CartPage() {
     <>
       <PageIntro title="Your cart" />
       <div className="container-cafe pb-24">
-        <CartView serviceFee={settings?.service_fee ?? 0} suggestions={suggestions} />
+        <OrderMethodBar />
+        <CartView
+          serviceFee={settings?.service_fee ?? 0}
+          deliveryFee={settings?.delivery_confirmed ? Number(settings.delivery_fee ?? 0) : 0}
+          suggestions={suggestions}
+        />
       </div>
     </>
   );

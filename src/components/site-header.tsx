@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { cartCount, useCart } from "@/lib/cart";
 import { BagIcon, CloseIcon, MenuIcon } from "./icons";
 import { LogoMark } from "./logo-mark";
+import { OrderNowButton } from "./order-choice";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -54,7 +55,7 @@ export function SiteHeader() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-40 border-b hairline bg-ivory/95 backdrop-blur-[2px]">
+    <header className="sticky top-0 z-40 border-b hairline bg-ivory">
       <div className="container-cafe flex h-[72px] items-center justify-between gap-6">
         <Link href="/" className="shrink-0" aria-label="Stickybuns Cafe, home">
           <Wordmark />
@@ -77,9 +78,7 @@ export function SiteHeader() {
             Account
           </Link>
           <CartLink />
-          <Link href="/menu" className="btn btn-primary btn-sm">
-            Order now
-          </Link>
+          <OrderNowButton className="btn btn-primary btn-sm" />
         </div>
 
         <div className="flex items-center gap-4 lg:hidden">
@@ -124,9 +123,7 @@ export function SiteHeader() {
                 </Link>
               </li>
             </ul>
-            <Link href="/menu" onClick={() => setOpen(false)} className="btn btn-primary mt-8 w-full">
-              Order now
-            </Link>
+            <OrderNowButton className="btn btn-primary mt-8 w-full" onBeforeOpen={() => setOpen(false)} />
           </nav>
         </div>
       )}

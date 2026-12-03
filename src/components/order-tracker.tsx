@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { FulfillmentDetails } from "./fulfillment";
 import { useCallback, useEffect, useState } from "react";
 import { trackOrder } from "@/app/actions/public";
 import {
@@ -127,6 +128,7 @@ export function OrderTracker({ initialOrder, placed }: { initialOrder?: string; 
               Placed {formatDateTime(order.created_at)} · {ORDER_TYPE_LABEL[order.order_type]}
               {order.table_number && `, table ${order.table_number}`}
             </p>
+            {order.order_type !== "dine_in" && <FulfillmentDetails order={order} className="mt-1" />}
 
             {order.status === "cancelled" ? (
               <p className="mt-8 rounded-sm border border-danger/30 bg-[#f8e8e5] p-5 text-danger">
@@ -149,7 +151,11 @@ export function OrderTracker({ initialOrder, placed }: { initialOrder?: string; 
             )}
             {order.status === "ready" && (
               <p className="mt-6 display text-2xl text-success">
-                {order.order_type === "dine_in" ? "Your order is on its way to your table." : "Your order is ready at the counter."}
+                {order.order_type === "dine_in"
+                  ? "Your order is on its way to your table."
+                  : order.order_type === "delivery"
+                    ? "Your order is ready and will be on its way soon."
+                    : "Your order is ready at the counter."}
               </p>
             )}
 
@@ -167,10 +173,16 @@ export function OrderTracker({ initialOrder, placed }: { initialOrder?: string; 
               ))}
             </ul>
             <dl className="mt-4 space-y-1.5 text-[0.9375rem]">
-              {Number(order.fees) > 0 && (
+              {Number(order.delivery_fee) > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-warmgray">Fees</dt>
-                  <dd className="tabular">{formatPeso(order.fees)}</dd>
+                  <dt className="text-warmgray">Delivery fee</dt>
+                  <dd className="tabular">{formatPeso(order.delivery_fee)}</dd>
+                </div>
+              )}
+              {Number(order.fees) - Number(order.delivery_fee ?? 0) > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-warmgray">Service fee</dt>
+                  <dd className="tabular">{formatPeso(Number(order.fees) - Number(order.delivery_fee ?? 0))}</dd>
                 </div>
               )}
               <div className="flex justify-between text-lg font-semibold">

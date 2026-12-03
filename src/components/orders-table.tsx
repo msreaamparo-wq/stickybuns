@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { formatDateTime, formatPeso, ORDER_TYPE_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { formatDateTime, formatPeso, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { FulfillmentDetails, OrderTypeTag } from "./fulfillment";
 import type { Order } from "@/lib/types";
 import { OrderStatusBadge, PaymentBadge } from "./status-badges";
 
@@ -28,9 +29,10 @@ export function OrdersTable({ orders, detailHref }: { orders: Order[]; detailHre
                   <span className="tabular font-semibold">{o.order_number}</span>
                 )}
                 <span className="block text-[0.8125rem] text-warmgray">{formatDateTime(o.created_at)}</span>
-                <span className="block text-[0.8125rem] text-warmgray">
-                  {ORDER_TYPE_LABEL[o.order_type]}{o.table_number && ` · Table ${o.table_number}`}
+                <span className="mt-1 block">
+                  <OrderTypeTag type={o.order_type} table={o.table_number} />
                 </span>
+                <FulfillmentDetails order={o} className="mt-1 max-w-56 text-[0.8125rem]" />
               </td>
               <td className="px-4 py-3">
                 {o.customer_name}

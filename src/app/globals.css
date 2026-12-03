@@ -362,6 +362,120 @@
   .hairline {
     border-color: var(--color-beige);
   }
+
+  /* "How would you like to order?" dialog */
+  .order-dialog {
+    margin: auto;
+    width: min(760px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-ivory);
+    color: var(--color-espresso);
+    box-shadow: 0 30px 80px -30px rgb(34 20 13 / 0.55);
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition:
+      opacity 220ms var(--ease-cafe),
+      transform 220ms var(--ease-cafe),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+  .order-dialog[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .order-dialog[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  .order-dialog::backdrop {
+    background: rgb(34 20 13 / 0);
+    transition:
+      background-color 220ms var(--ease-cafe),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+  .order-dialog[open]::backdrop {
+    background: rgb(34 20 13 / 0.5);
+  }
+  @starting-style {
+    .order-dialog[open]::backdrop {
+      background: rgb(34 20 13 / 0);
+    }
+  }
+  .order-dialog-panel {
+    padding: 24px;
+  }
+  @media (min-width: 640px) {
+    .order-dialog-panel {
+      padding: 36px 40px 40px;
+    }
+  }
+  .order-option {
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    border: 1px solid var(--color-beige);
+    border-radius: var(--radius-sm);
+    background: #fffdf9;
+    cursor: pointer;
+    transition:
+      border-color var(--dur) var(--ease-cafe),
+      box-shadow var(--dur) var(--ease-cafe),
+      transform var(--dur) var(--ease-cafe);
+  }
+  .order-option:hover {
+    border-color: var(--color-caramel-soft);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+  }
+  .order-option.is-selected {
+    border-color: var(--color-espresso);
+    box-shadow: inset 0 0 0 1px var(--color-espresso);
+  }
+  .order-option.is-unavailable {
+    cursor: default;
+    background: color-mix(in srgb, var(--color-cream) 45%, #fffdf9);
+  }
+  .order-option.is-unavailable:hover {
+    border-color: var(--color-beige);
+    box-shadow: none;
+    transform: none;
+  }
+  .order-option.is-unavailable .order-option-icon,
+  .order-option.is-unavailable h3 {
+    color: var(--color-warmgray);
+  }
+  .order-option-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    background: var(--color-cream);
+    color: var(--color-caramel);
+    transition: background-color var(--dur) var(--ease-cafe);
+  }
+  .order-option:hover:not(.is-unavailable) .order-option-icon,
+  .order-option.is-selected .order-option-icon {
+    background: #ecd9bd;
+  }
+  .order-option-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--color-espresso);
+    color: var(--color-ivory);
+    transition: opacity var(--dur) var(--ease-cafe);
+  }
 }
 
 /* One orchestrated entrance for the hero, and a scroll reveal for the ordering steps.
@@ -400,6 +514,7 @@
     animation-duration: 1ms !important;
   }
   .btn:hover,
+  .order-option:hover,
   .card-lift:hover,
   .zoom-host:hover .zoom-frame img,
   .gallery-tile:hover img {

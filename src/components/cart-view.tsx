@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { cart, cartSubtotal, useCart } from "@/lib/cart";
+import { cart, cartSubtotal, useCart, useOrderMethod } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { ProductImage } from "./photo";
@@ -48,13 +48,17 @@ export function QuantityStepper({
 
 export function CartView({
   serviceFee,
+  deliveryFee = 0,
   suggestions = [],
 }: {
   serviceFee: number;
+  deliveryFee?: number;
   suggestions?: Product[];
 }) {
   const items = useCart();
+  const method = useOrderMethod();
   const subtotal = cartSubtotal(items);
+  const deliveryCharge = method === "delivery" ? deliveryFee : 0;
   const inCart = new Set(items.map((l) => l.productId));
   const extras = suggestions.filter((p) => !inCart.has(p.id)).slice(0, 4);
 
@@ -157,9 +161,15 @@ export function CartView({
                 <dd className="tabular">{formatPeso(serviceFee)}</dd>
               </div>
             )}
+            {deliveryCharge > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-warmgray">Delivery fee</dt>
+                <dd className="tabular">{formatPeso(deliveryCharge)}</dd>
+              </div>
+            )}
             <div className="flex justify-between border-t hairline pt-3 text-lg font-semibold">
               <dt>Estimated total</dt>
-              <dd className="tabular">{formatPeso(subtotal + serviceFee)}</dd>
+              <dd className="tabular">{formatPeso(subtotal + serviceFee + deliveryCharge)}</dd>
             </div>
           </dl>
           <p className="mt-3 text-[0.8125rem] text-warmgray">

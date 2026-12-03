@@ -27,6 +27,9 @@ export type BusinessSettings = {
   background_text: string | null;
   hero_image_url: string | null;
   delivery_confirmed: boolean;
+  delivery_fee: number;
+  delivery_area: string | null;
+  scheduled_pickup: boolean;
   updated_at: string;
 };
 
@@ -120,6 +123,9 @@ export type Order = {
   total: number;
   special_instructions: string | null;
   cancel_reason: string | null;
+  pickup_at: string | null;
+  delivery_address: string | null;
+  delivery_fee: number;
   created_at: string;
   updated_at: string;
   items?: OrderItem[];
@@ -152,6 +158,9 @@ export type TrackedOrder = {
   total: number;
   special_instructions: string | null;
   cancel_reason: string | null;
+  pickup_at: string | null;
+  delivery_address: string | null;
+  delivery_fee: number;
   created_at: string;
   updated_at: string;
   items: { name: string; variant: string | null; price: number; quantity: number; subtotal: number; instructions: string | null }[];

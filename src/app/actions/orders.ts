@@ -24,8 +24,15 @@ const orderSchema = z
     tableNumber: z.string().trim().max(10).optional().default(""),
     paymentMethod: z.enum(["cash", "gcash"]),
     instructions: z.string().trim().max(500).optional().default(""),
+    deliveryAddress: z.string().trim().max(300, "Delivery address is too long").optional().default(""),
+    // ISO timestamp of a chosen pickup slot; empty means as soon as possible.
+    pickupAt: z.union([z.literal(""), z.iso.datetime()]).optional().default(""),
   })
-  .refine((v) => v.orderType !== "dine_in" || v.tableNumber.length > 0, { message: "Enter your table number", path: ["tableNumber"] });
+  .refine((v) => v.orderType !== "dine_in" || v.tableNumber.length > 0, { message: "Enter your table number", path: ["tableNumber"] })
+  .refine((v) => v.orderType !== "delivery" || v.deliveryAddress.length >= 10, {
+    message: "Enter your full delivery address, with a landmark",
+    path: ["deliveryAddress"],
+  });
 
 export type PlaceOrderInput = z.input<typeof orderSchema>;
 export type PlacedOrder = { orderNumber: string; trackingToken: string; total: number };
@@ -52,6 +59,8 @@ export async function placeOrder(input: PlaceOrderInput): Promise<ActionResult<P
     p_table_number: v.orderType === "dine_in" ? v.tableNumber : null,
     p_payment_method: v.paymentMethod,
     p_instructions: v.instructions || null,
+    p_delivery_address: v.orderType === "delivery" ? v.deliveryAddress : null,
+    p_pickup_at: v.orderType === "pickup" && v.pickupAt ? v.pickupAt : null,
   });
   if (error || !data) return { ok: false, error: friendlyError(error?.message) };
   return {

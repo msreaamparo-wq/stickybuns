@@ -5,13 +5,13 @@ import {
   formatPeso,
   formatTime,
   NEXT_STATUS,
-  ORDER_TYPE_LABEL,
   PAYMENT_METHOD_LABEL,
   telHref,
 } from "@/lib/format";
 import type { LiveOrder } from "@/lib/use-live-orders";
 import type { OrderStatus } from "@/lib/types";
 import { OrderStatusBadge, PaymentBadge } from "../status-badges";
+import { OrderTypeTag, FulfillmentDetails } from "../fulfillment";
 import { PhoneIcon } from "../icons";
 
 const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
@@ -110,10 +110,11 @@ export function StaffOrderCard({
             <PhoneIcon size={14} /> {order.customer_phone}
           </a>
         </p>
-        <p className="text-warmgray">
-          {ORDER_TYPE_LABEL[order.order_type]}
-          {order.table_number && <strong className="text-espresso"> · Table {order.table_number}</strong>} · {PAYMENT_METHOD_LABEL[order.payment_method]}
+        <p className="flex flex-wrap items-center gap-2 text-warmgray">
+          <OrderTypeTag type={order.order_type} table={order.table_number} />
+          <span>{PAYMENT_METHOD_LABEL[order.payment_method]}</span>
         </p>
+        <FulfillmentDetails order={order} />
       </div>
 
       <ul className="mt-4 divide-y divide-beige border-y hairline text-[0.9375rem]">
@@ -130,6 +131,12 @@ export function StaffOrderCard({
       </ul>
       {order.special_instructions && (
         <p className="mt-3 rounded-xs bg-[#f8efdc] px-3 py-2 text-[0.9375rem] text-warning">Order note: {order.special_instructions}</p>
+      )}
+      {Number(order.delivery_fee) > 0 && (
+        <p className="mt-3 flex justify-between text-[0.9375rem] text-warmgray">
+          <span>Includes delivery fee</span>
+          <span className="tabular">{formatPeso(order.delivery_fee)}</span>
+        </p>
       )}
       <p className="mt-3 flex justify-between text-lg font-semibold">
         <span>Total</span>

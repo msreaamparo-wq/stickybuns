@@ -3,6 +3,7 @@ import { getSettings } from "@/lib/data";
 import { getSession } from "@/lib/auth";
 import { PageIntro } from "@/components/page-intro";
 import { CheckoutForm } from "@/components/checkout-form";
+import { pickupSlots } from "@/lib/pickup-slots";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
@@ -29,6 +30,9 @@ export default async function CheckoutPage() {
           gcash={gcashReady}
           prefill={{ name: customer?.full_name ?? "", phone: customer?.phone ?? "" }}
           signedIn={Boolean(customer)}
+          deliveryFee={Number(settings?.delivery_fee ?? 0)}
+          deliveryArea={settings?.delivery_area ?? null}
+          pickupDays={settings?.scheduled_pickup ? pickupSlots(settings.opening_hours ?? []) : []}
         />
       </div>
     </>

@@ -120,3 +120,23 @@ export const RefreshIcon = (p: IconProps) => (
     <path d="M20 11a8 8 0 0 0-14.6-4.4L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.4L20 16M20 20v-4h-4" />
   </Base>
 );
+/** A paper pastry box with handle, for pickup. */
+export const PastryBoxIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3.5 10h17l-1.5 9.5a1 1 0 0 1-1 .5H6a1 1 0 0 1-1-.5L3.5 10Z" />
+    <path d="M3.5 10 6 6h12l2.5 4" />
+    <path d="M9.5 6c0-1.7 1.1-3 2.5-3s2.5 1.3 2.5 3" />
+    <path d="M9 14.5h6" />
+  </Base>
+);
+/** A scooter, for delivery. */
+export const ScooterIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="6" cy="17" r="2.5" />
+    <circle cx="18" cy="17" r="2.5" />
+    <path d="M8.5 17h6.2l2.3-6.5" />
+    <path d="M15 5h2.5l1.5 5.5" />
+    <path d="M3 13.5h6.5l1.5 3.5" />
+    <path d="M4 10h5v3.5" />
+  </Base>
+);

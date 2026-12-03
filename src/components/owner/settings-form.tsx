@@ -29,6 +29,9 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
     gcash_account_name: s.gcash_account_name ?? "",
     gcash_number: s.gcash_number ?? "",
     service_fee: String(s.service_fee ?? 0),
+    delivery_fee: String(s.delivery_fee ?? 0),
+    delivery_area: s.delivery_area ?? "",
+    scheduled_pickup: s.scheduled_pickup ?? true,
   });
   const [hours, setHours] = useState(
     DAYS.map((day) => {
@@ -130,6 +133,23 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
             <input type="checkbox" className="mt-1" checked={v.delivery_confirmed}
               onChange={(e) => { set("delivery_confirmed", e.target.checked); if (!e.target.checked) set("enabled_order_types", v.enabled_order_types.filter((x) => x !== "delivery")); }} />
             <span className="text-[0.9375rem]">I confirm Stickybuns Cafe offers delivery. Leave this off if you only do takeaway and dine-in.</span>
+          </label>
+          {v.delivery_confirmed && (
+            <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_12rem]">
+              <div>
+                <label htmlFor="s-darea" className="field-label">Where the café delivers</label>
+                <input id="s-darea" className="input" maxLength={200} placeholder="Guindulman town proper" value={v.delivery_area} onChange={(e) => set("delivery_area", e.target.value)} />
+                <p className="field-hint">Shown to customers before they choose delivery. Required to turn delivery on.</p>
+              </div>
+              <div>
+                <label htmlFor="s-dfee" className="field-label">Delivery fee (₱)</label>
+                <input id="s-dfee" type="number" min="0" max="1000" step="0.01" className="input tabular" value={v.delivery_fee} onChange={(e) => set("delivery_fee", e.target.value)} />
+              </div>
+            </div>
+          )}
+          <label className="mt-4 flex items-start gap-3">
+            <input type="checkbox" className="mt-1" checked={v.scheduled_pickup} onChange={(e) => set("scheduled_pickup", e.target.checked)} />
+            <span><span className="font-medium">Let customers choose a pickup time</span><span className="block text-[0.875rem] text-warmgray">Times are offered within opening hours, up to 3 open days ahead. Off means pickup as soon as possible only.</span></span>
           </label>
         </fieldset>
         <fieldset>

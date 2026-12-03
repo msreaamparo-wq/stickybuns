@@ -9,6 +9,7 @@ import { OpenNow } from "@/components/hours";
 import { OrderSteps } from "@/components/order-steps";
 import { GlazeEdge } from "@/components/glaze-edge";
 import { PhoneIcon } from "@/components/icons";
+import { OrderNowButton } from "@/components/order-choice";
 
 /**
  * Landing page, in the order a first-time customer needs it:
@@ -25,12 +26,13 @@ export default async function HomePage() {
   const todayName = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, weekday: "long" }).format(new Date());
   const today = hours.find((h) => h.day === todayName);
   const orderTypes = (settings?.enabled_order_types ?? ["pickup"]).filter((t) => t !== "delivery" || settings?.delivery_confirmed);
-  const orderTypeText =
-    orderTypes.includes("pickup") && orderTypes.includes("dine_in")
-      ? "Pickup at the counter or dine-in"
-      : orderTypes.includes("dine_in")
-        ? "Dine-in"
-        : "Pickup at the counter";
+  const methodWords = [
+    orderTypes.includes("pickup") && "pickup at the counter",
+    orderTypes.includes("delivery") && "delivery",
+    orderTypes.includes("dine_in") && "dine-in",
+  ].filter(Boolean) as string[];
+  const joined = methodWords.length > 1 ? `${methodWords.slice(0, -1).join(", ")} or ${methodWords.at(-1)}` : (methodWords[0] ?? "pickup");
+  const orderTypeText = joined.charAt(0).toUpperCase() + joined.slice(1);
 
   const intro = settings?.intro_text ?? "Coffee, pastries, cakes and desserts made to enjoy slowly.";
   const ownPhoto = gallery[0];
@@ -44,9 +46,7 @@ export default async function HomePage() {
           <h1 className="mt-5 text-[clamp(3.25rem,7.4vw,6rem)] leading-[0.98]">Freshly baked. Always delightful.</h1>
           <p className="mt-7 max-w-[44ch] text-lg leading-relaxed text-warmgray">{intro}</p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <Link href="/menu" className="btn btn-primary btn-lg">
-              Order now
-            </Link>
+            <OrderNowButton className="btn btn-primary btn-lg" />
             <Link href="/menu" className="btn btn-secondary btn-lg">
               Explore the menu
             </Link>
@@ -213,9 +213,7 @@ export default async function HomePage() {
               Order ahead for pickup, or come in and stay a while.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/menu" className="btn btn-light btn-lg">
-                Order now
-              </Link>
+              <OrderNowButton className="btn btn-light btn-lg" />
               <Link href="/visit-us" className="btn btn-outline-light btn-lg">
                 Visit us
               </Link>

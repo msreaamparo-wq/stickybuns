@@ -1,7 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { updateOrderStatus } from "@/app/actions/staff";
-import { formatTime, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL } from "@/lib/format";
+import { formatTime, ORDER_STATUS_LABEL } from "@/lib/format";
+import { FulfillmentDetails, OrderTypeTag } from "../fulfillment";
 import { useLiveOrders, type LiveOrder } from "@/lib/use-live-orders";
 import type { OrderStatus } from "@/lib/types";
 import { LiveIndicator } from "./live-indicator";
@@ -30,10 +31,11 @@ function KitchenTile({ order, onDone }: { order: LiveOrder; onDone: () => void }
           {formatTime(order.created_at)} · {mins} min
         </p>
       </header>
-      <p className="mt-1 text-[0.9375rem] text-warmgray">
-        {ORDER_TYPE_LABEL[order.order_type]}
-        {order.table_number && <strong className="text-espresso"> · Table {order.table_number}</strong>} · {order.customer_name}
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-[0.9375rem] text-warmgray">
+        <OrderTypeTag type={order.order_type} table={order.table_number} />
+        <span>{order.customer_name}</span>
       </p>
+      {order.order_type === "pickup" && order.pickup_at && <FulfillmentDetails order={order} className="mt-1 text-[0.9375rem]" />}
       <ul className="mt-4 space-y-2 text-lg">
         {order.items.map((it) => (
           <li key={it.id}>
