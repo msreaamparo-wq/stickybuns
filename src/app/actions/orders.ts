@@ -65,7 +65,9 @@ const profileSchema = z.object({
   phone: z.string().trim().max(30).regex(/^[+\d\s()-]*$/, "Enter a valid phone number"),
 });
 
-export async function updateCustomerProfile(_prev: { error?: string; message?: string }, form: FormData) {
+export type ProfileState = { error?: string; message?: string };
+
+export async function updateCustomerProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
   const parsed = profileSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();

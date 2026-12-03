@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useActionState } from "react";
-import { updateCustomerProfile } from "@/app/actions/orders";
+import { updateCustomerProfile, type ProfileState } from "@/app/actions/orders";
+
+const initial: ProfileState = {};
 
 export function ProfileForm({ name, phone, email }: { name: string; phone: string; email: string }) {
-  const [state, action, pending] = useActionState(updateCustomerProfile, {});
+  const [state, action, pending] = useActionState(updateCustomerProfile, initial);
   return (
     <form action={action} className="space-y-5">
       {state.error && <p role="alert" className="text-danger">{state.error}</p>}
