@@ -36,18 +36,20 @@ export function StockImage({
   sizes,
   className = "",
   priority = false,
+  creditAtTop = false,
 }: {
   photo: StockPhoto;
   sizes: string;
   className?: string;
   priority?: boolean;
+  creditAtTop?: boolean;
 }) {
   return (
     <figure className={`relative ${className}`}>
       <div className="zoom-frame relative h-full w-full">
         <Image src={photo.src} alt={photo.alt} fill sizes={sizes} className="object-cover" priority={priority} />
       </div>
-      <figcaption className="absolute right-2 bottom-2 rounded-xs bg-ivory/90 px-2 py-0.5 text-[0.75rem] text-warmgray">
+      <figcaption className={`absolute right-2 ${creditAtTop ? "top-2" : "bottom-2"} rounded-xs bg-ivory/90 px-2 py-0.5 text-[0.75rem] text-warmgray`}>
         Stock photo ·{" "}
         <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
           {photo.credit}

@@ -72,6 +72,7 @@ export default async function HomePage() {
             ) : (
               <StockImage
                 photo={STOCK.latte}
+                creditAtTop
                 priority
                 sizes="(min-width: 1024px) 46vw, 92vw"
                 className="aspect-[4/3] w-full sm:aspect-[5/4] lg:aspect-[4/5]"
