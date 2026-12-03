@@ -181,6 +181,29 @@
   .btn-danger:hover {
     background: #f6e4e1;
   }
+  .btn-lg {
+    min-height: 52px;
+    padding: 14px 28px;
+    font-size: 1rem;
+  }
+  /* Buttons on the dark espresso band */
+  .btn-light {
+    background: var(--color-ivory);
+    color: var(--color-espresso);
+  }
+  .btn-light:hover {
+    background: var(--color-cream);
+    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.6);
+  }
+  .btn-outline-light {
+    background: transparent;
+    color: var(--color-ivory);
+    border-color: color-mix(in srgb, var(--color-ivory) 55%, transparent);
+  }
+  .btn-outline-light:hover {
+    border-color: var(--color-ivory);
+    background: color-mix(in srgb, var(--color-ivory) 8%, transparent);
+  }
   .btn-sm {
     min-height: 36px;
     padding: 6px 14px;
@@ -338,6 +361,34 @@
 
   .hairline {
     border-color: var(--color-beige);
+  }
+}
+
+/* One orchestrated entrance for the hero, and a scroll reveal for the ordering steps.
+   Both are skipped entirely when the visitor prefers reduced motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: rise 700ms var(--ease-cafe) both;
+  }
+  .hero-in-late {
+    animation-delay: 140ms;
+  }
+  @supports (animation-timeline: view()) {
+    .reveal-step {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 4%) entry calc(45% + var(--i, 0) * 4%);
+    }
   }
 }
 

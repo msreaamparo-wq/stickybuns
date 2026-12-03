@@ -9,9 +9,9 @@ import { LogoMark } from "./logo-mark";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/menu", label: "Menu" },
-  { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
   { href: "/visit-us", label: "Visit us" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -73,9 +73,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-6 text-[0.9375rem] lg:flex">
+          <Link href="/customer/dashboard" className="nav-link py-1" aria-current={isActive("/customer") ? "page" : undefined}>
+            Account
+          </Link>
           <CartLink />
           <Link href="/menu" className="btn btn-primary btn-sm">
-            Order online
+            Order now
           </Link>
         </div>
 
@@ -111,13 +114,18 @@ export function SiteHeader() {
                 </li>
               ))}
               <li className="border-b hairline">
-                <Link href="/contact" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
-                  Contact
+                <Link href="/gallery" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
+                  Gallery
+                </Link>
+              </li>
+              <li className="border-b hairline">
+                <Link href="/customer/dashboard" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
+                  Account and orders
                 </Link>
               </li>
             </ul>
             <Link href="/menu" onClick={() => setOpen(false)} className="btn btn-primary mt-8 w-full">
-              Order online
+              Order now
             </Link>
           </nav>
         </div>
