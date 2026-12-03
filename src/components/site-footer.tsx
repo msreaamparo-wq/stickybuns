@@ -7,7 +7,7 @@ export function SiteFooter({ settings }: { settings: BusinessSettings | null }) 
   const year = new Date().getFullYear();
   return (
     <footer className="bg-chocolate text-cream">
-      <div className="container-cafe grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr]">
+      <div className="container-cafe grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-3">
             <LogoMark size={34} />
@@ -22,6 +22,27 @@ export function SiteFooter({ settings }: { settings: BusinessSettings | null }) 
             </a>
           )}
         </div>
+
+        <nav aria-label="Footer">
+          <h2 className="text-sm font-semibold text-ivory" style={{ fontFamily: "var(--font-sans)" }}>
+            Explore
+          </h2>
+          <ul className="mt-4 space-y-2 text-[0.9375rem]">
+            {[
+              ["/menu", "Menu"],
+              ["/about", "About"],
+              ["/gallery", "Gallery"],
+              ["/visit-us", "Visit us"],
+              ["/contact", "Contact"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="footer-link">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div>
           <h2 className="text-sm font-semibold text-ivory" style={{ fontFamily: "var(--font-sans)" }}>
@@ -60,17 +81,12 @@ export function SiteFooter({ settings }: { settings: BusinessSettings | null }) 
               </li>
             )}
             <li>
-              <Link href="/contact" className="footer-link">
-                Send a message
-              </Link>
-            </li>
-            <li>
               <Link href="/order-tracking" className="footer-link">
                 Track an order
               </Link>
             </li>
             <li>
-              <Link href="/customer/login" className="footer-link">
+              <Link href="/customer/dashboard" className="footer-link">
                 Your account
               </Link>
             </li>
