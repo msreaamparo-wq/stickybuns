@@ -25,9 +25,9 @@ export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
     <>
       <PageIntro title="Menu">
         <p>
-          {products.length > 0
+          {products.some((p) => !p.price_pending)
             ? "Choose your drinks and pastries, add them to your cart, and pick them up at the counter or have them at your table."
-            : "Coffee, frappes, pastries and cakes, freshly made in Guindulman."}
+            : "Coffee, frappes, barista specials, pastries and cakes, freshly made in Guindulman."}
         </p>
       </PageIntro>
       <div className="container-cafe pb-24">
