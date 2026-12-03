@@ -9,6 +9,11 @@ The project has four parts:
 - **Staff dashboard:** live incoming orders, a kitchen/barista view and payment recording.
 - **Owner dashboard:** menu, gallery, staff, transactions, sales reports with CSV/PDF export, business settings and an activity log.
 
+**Live site:** https://stickybuns.vercel.app (hosted on Vercel; every push to `main` deploys automatically)
+
+- Staff sign-in: https://stickybuns.vercel.app/staff/login
+- Owner sign-in: https://stickybuns.vercel.app/owner/login
+
 It is built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4. Supabase provides PostgreSQL, Auth, Storage, Realtime and Edge Functions, with Row Level Security on every table.
 
 ---
@@ -30,6 +35,12 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_SITE_URL` | The address the site runs at, for example `http://localhost:3000` or your live domain |
 
 Both Supabase values are safe in the browser. **Never** put the service-role key in this app or in `.env.local`. Admin work (creating staff accounts) runs in the `sb-staff-admin` Edge Function, which reads the key from Supabase itself.
+
+---
+
+## Deploying on Vercel
+
+Import the GitHub repository in Vercel (framework preset: Next.js) and set three environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SITE_URL` (the live address, e.g. `https://stickybuns.vercel.app`). After changing a variable, redeploy so it takes effect.
 
 ---
 
