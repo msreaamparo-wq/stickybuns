@@ -31,3 +31,14 @@ export function manilaDayEnd(day: string) {
 export function safeSearch(q: string) {
   return q.replace(/[^\p{L}\p{N}\s+-]/gu, "").slice(0, 60);
 }
+
+/** Manila calendar day for a date, as YYYY-MM-DD. */
+export function manilaDay(d: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(d);
+}
+
+/** The last `days` days up to today, in Manila time. */
+export function lastDays(days: number) {
+  const now = new Date();
+  return { from: manilaDay(new Date(now.getTime() - (days - 1) * 86400_000)), to: manilaDay(now) };
+}

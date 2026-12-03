@@ -31,6 +31,7 @@
 
 @layer base {
   html {
+    accent-color: var(--color-espresso);
     background: var(--color-ivory);
     color: var(--color-espresso);
     -webkit-text-size-adjust: 100%;
