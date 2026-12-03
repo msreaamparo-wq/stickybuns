@@ -35,7 +35,7 @@ export default async function HomePage() {
       <section className="home-hero container-cafe">
         <div className="home-hero-copy">
           <p className="home-eyebrow"><span /> Café and bakery · Guindulman, Bohol</p>
-          <h1 className="home-title">A little sweetness<br /><em.>in every moment.</em></h1>
+          <h1 className="home-title">A little sweetness<br /><em>in every moment.</em></h1>
           <p className="home-lead">
             {settings?.intro_text ?? "Coffee, freshly baked treats, and comforting favourites made to enjoy slowly."}
           </p>
