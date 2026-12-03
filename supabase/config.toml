@@ -1,0 +1,8 @@
+# Minimal Supabase CLI config for this project's Edge Functions.
+project_id = "stickybuns"
+
+[functions.sb-track-order]
+verify_jwt = false   # guests track orders with a secret token; the function checks it
+
+[functions.sb-staff-admin]
+verify_jwt = false   # the function verifies the caller's JWT itself and requires an active owner
