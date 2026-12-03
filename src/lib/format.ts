@@ -126,3 +126,25 @@ export function instagramHandle(url: string) {
   const m = url.match(/instagram\.com\/([^/?#]+)/i);
   return m ? `@${m[1]}` : "Instagram";
 }
+
+const SHORT_DAY: Record<string, string> = {
+  Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri", Saturday: "Sat", Sunday: "Sun",
+};
+
+/**
+ * Groups consecutive days with the same hours, e.g. "Tue–Sun · 8:00 AM – 6:00 PM" and "Mon · Closed".
+ * Used where a full seven-line list would repeat what the Visit us section already shows.
+ */
+export function summarizeHours(hours: OpeningHour[]) {
+  const groups: { days: string[]; label: string }[] = [];
+  for (const h of hours) {
+    const label = formatHours(h);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.days.push(h.day);
+    else groups.push({ days: [h.day], label });
+  }
+  return groups.map((g) => ({
+    days: g.days.length > 2 ? `${SHORT_DAY[g.days[0]]}–${SHORT_DAY[g.days[g.days.length - 1]]}` : g.days.map((d) => SHORT_DAY[d] ?? d).join(", "),
+    hours: g.label,
+  }));
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { BusinessSettings } from "@/lib/types";
-import { directionsUrl, formatHours, telHref } from "@/lib/format";
+import { directionsUrl, summarizeHours, telHref } from "@/lib/format";
+import { LogoMark } from "./logo-mark";
 
 export function SiteFooter({ settings }: { settings: BusinessSettings | null }) {
   const year = new Date().getFullYear();
@@ -8,7 +9,10 @@ export function SiteFooter({ settings }: { settings: BusinessSettings | null }) 
     <footer className="bg-chocolate text-cream">
       <div className="container-cafe grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <p className="display text-3xl text-ivory">Stickybuns Cafe</p>
+          <p className="flex items-center gap-3">
+            <LogoMark size={34} />
+            <span className="display text-3xl text-ivory">Stickybuns Cafe</span>
+          </p>
           <p className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-cream/80">
             {settings?.tagline ?? "Coffee, pastries and cakes in Guindulman, Bohol."}
           </p>
@@ -24,13 +28,16 @@ export function SiteFooter({ settings }: { settings: BusinessSettings | null }) 
             Opening hours
           </h2>
           <dl className="mt-4 space-y-1.5 text-[0.9375rem]">
-            {(settings?.opening_hours ?? []).map((h) => (
-              <div key={h.day} className="flex justify-between gap-6">
-                <dt className="text-cream/80">{h.day}</dt>
-                <dd className="tabular">{formatHours(h)}</dd>
+            {summarizeHours(settings?.opening_hours ?? []).map((g) => (
+              <div key={g.days} className="flex justify-between gap-6">
+                <dt className="text-cream/80">{g.days}</dt>
+                <dd className="tabular">{g.hours}</dd>
               </div>
             ))}
           </dl>
+          <Link href="/visit-us" className="footer-link mt-4 inline-block text-[0.9375rem]">
+            Map and directions
+          </Link>
         </div>
 
         <div>

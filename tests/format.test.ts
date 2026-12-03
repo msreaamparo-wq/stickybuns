@@ -49,3 +49,13 @@ describe("format", () => {
     expect(friendlyError(undefined)).toMatch(/Try again/);
   });
 });
+
+describe("hours summary", () => {
+  it("groups consecutive days with the same hours", async () => {
+    const { summarizeHours } = await import("@/lib/format");
+    expect(summarizeHours(hours)).toEqual([
+      { days: "Mon", hours: "Closed" },
+      { days: "Tue–Sun", hours: "8:00 AM – 6:00 PM" },
+    ]);
+  });
+});

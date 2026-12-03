@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/product-card";
 import { DirectionButtons, LocationMap } from "@/components/location-map";
 import { HoursList, OpenNow } from "@/components/hours";
 import { InstagramIcon, PhoneIcon, PinIcon } from "@/components/icons";
+import { GlazeEdge } from "@/components/glaze-edge";
 
 export default async function HomePage() {
   const [settings, categories, menu, gallery] = await Promise.all([getSettings(), getCategories(), getMenu(), getGallery(6)]);
@@ -22,7 +23,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero: name, line, one sentence, two actions, one photograph. Nothing else. */}
-      <section className="container-cafe grid items-center gap-10 pt-10 pb-16 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24">
+      <section className="container-cafe grid items-center gap-8 pt-8 pb-20 md:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-28">
         <div className="max-w-xl">
           <p className="text-[0.9375rem] text-warmgray">Café and bakery in Guindulman, Bohol</p>
           <h1 className="mt-5 text-[clamp(3.5rem,9vw,7rem)] leading-[0.95]">Stickybuns Cafe</h1>
@@ -31,17 +32,17 @@ export default async function HomePage() {
             {settings?.intro_text ?? "Coffee, pastries, cakes and desserts made to enjoy slowly."}
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/menu" className="btn btn-secondary">
-              Explore menu
-            </Link>
             <Link href="/menu" className="btn btn-primary">
-              Order online
+              See the menu
+            </Link>
+            <Link href="/visit-us" className="btn btn-secondary">
+              Visit us
             </Link>
           </div>
         </div>
         <div className="relative">
           {settings?.hero_image_url ? (
-            <div className="zoom-frame relative aspect-[4/5] w-full">
+            <div className="zoom-frame relative aspect-[4/3] w-full lg:aspect-[4/5]">
               <Image
                 src={settings.hero_image_url}
                 alt="Coffee and pastries at Stickybuns Cafe"
@@ -52,14 +53,15 @@ export default async function HomePage() {
               />
             </div>
           ) : (
-            <StockImage photo={STOCK.latte} priority sizes="(min-width: 1024px) 45vw, 92vw" className="aspect-[4/5] w-full" />
+            <StockImage photo={STOCK.latte} priority sizes="(min-width: 1024px) 45vw, 92vw" className="aspect-[4/3] w-full lg:aspect-[4/5]" />
           )}
         </div>
       </section>
 
       {/* Featured menu: a short, readable list */}
-      <section className="border-t hairline bg-cream/60">
-        <div className="container-cafe section grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+      <section className="relative bg-[#f6eee1]">
+        <GlazeEdge />
+        <div className="container-cafe section grid gap-12 pt-24 lg:grid-cols-[1fr_1.4fr] lg:pt-32">
           <div>
             <h2 className="text-[2.5rem] leading-[1.1]">From the menu</h2>
             <p className="mt-4 max-w-sm text-warmgray">
@@ -101,11 +103,11 @@ export default async function HomePage() {
       </section>
 
       {/* Coffee and pastry categories */}
-      {categories.length > 0 && (
+      {menu.length > 0 && (
         <section className="container-cafe section">
           <h2 className="text-[2.5rem] leading-[1.1]">Coffee and pastries</h2>
           <ul className="mt-10 grid gap-x-10 border-t hairline sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((c) => {
+            {categories.filter((c) => (countByCategory.get(c.id) ?? 0) > 0).map((c) => {
               const n = countByCategory.get(c.id) ?? 0;
               return (
                 <li key={c.id} className="border-b hairline">
@@ -114,7 +116,7 @@ export default async function HomePage() {
                     className="group flex items-baseline justify-between gap-4 py-6"
                   >
                     <span className="display text-[1.45rem] transition-colors duration-200 group-hover:text-caramel">{c.name}</span>
-                    <span className="tabular text-[0.8125rem] text-warmgray">{n > 0 ? `${n} item${n === 1 ? "" : "s"}` : "Coming soon"}</span>
+                    <span className="tabular text-[0.8125rem] text-warmgray">{`${n} item${n === 1 ? "" : "s"}`}</span>
                   </Link>
                 </li>
               );
@@ -123,14 +125,17 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* About */}
+      {/* About: words only, until the café has its own photos */}
       <section className="border-t hairline">
-        <div className="container-cafe section grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <StockImage photo={STOCK.croissants} sizes="(min-width: 1024px) 45vw, 92vw" className="aspect-[5/4] w-full" />
-          <div className="max-w-lg">
+        <div className="container-cafe section grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
+          <div>
             <h2 className="text-[2.5rem] leading-[1.1]">About Stickybuns</h2>
-            {settings?.background_text && <p className="mt-6 text-lg leading-relaxed">{settings.background_text}</p>}
-            {settings?.about_text && <p className="mt-4 leading-relaxed text-warmgray">{settings.about_text}</p>}
+            {settings?.background_text && (
+              <p className="display mt-8 max-w-[22ch] text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.18]">{settings.background_text}</p>
+            )}
+          </div>
+          <div className="max-w-md self-end">
+            {settings?.about_text && <p className="text-lg leading-relaxed text-warmgray">{settings.about_text}</p>}
             <Link href="/about" className="btn btn-quiet mt-7">
               Read our story
             </Link>
@@ -175,10 +180,15 @@ export default async function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            <StockImage photo={STOCK.latteTop} sizes="(min-width: 640px) 30vw, 92vw" className="aspect-square" />
-            <StockImage photo={STOCK.croissantPlate} sizes="(min-width: 640px) 30vw, 92vw" className="aspect-square" />
-            <StockImage photo={STOCK.tarts} sizes="(min-width: 640px) 30vw, 92vw" className="aspect-square" />
+          <div className="mt-8 flex flex-col gap-5 border-y hairline py-10 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-xl text-lg leading-relaxed text-warmgray">
+              Photos from the café are on the way. For now, the latest coffee and pastries are on Instagram.
+            </p>
+            {settings?.instagram_url && (
+              <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer" className="btn btn-secondary shrink-0">
+                <InstagramIcon size={18} /> See photos on Instagram
+              </a>
+            )}
           </div>
         )}
       </section>
@@ -193,7 +203,7 @@ export default async function HomePage() {
           </blockquote>
           <div className="text-cream/85">
             <p className="leading-relaxed">Come in for a slow morning cup, a slice of cake in the afternoon, or a box of pastries to take home.</p>
-            {settings?.instagram_url && (
+            {settings?.instagram_url && gallery.length > 0 && (
               <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer" className="footer-link mt-5 inline-flex items-center gap-2">
                 <InstagramIcon size={18} /> See photos on Instagram
               </a>
