@@ -31,6 +31,8 @@ export function MenuBrowser({
     .map((c) => ({ category: c, items: visible.filter((p) => p.category_id === c.id) }))
     .filter((g) => g.items.length > 0);
   const uncategorised = visible.filter((p) => !p.category_id || !catName.has(p.category_id));
+  const bestSellers = products.filter((p) => p.is_featured && p.is_available).slice(0, 4);
+  const showBest = category === "all" && query.trim() === "" && bestSellers.length > 0;
   const usedCategories = categories.filter((c) => products.some((p) => p.category_id === c.id));
 
   function choose(id: string) {
@@ -92,6 +94,19 @@ export function MenuBrowser({
         </div>
       ) : (
         <div className="space-y-16 pt-10">
+          {showBest && (
+            <section aria-labelledby="best-sellers" className="rounded-sm bg-cream/60 p-5 sm:p-8">
+              <h2 id="best-sellers" className="text-[2rem] leading-tight">
+                Best sellers
+              </h2>
+              <p className="mt-2 text-warmgray">Not sure what to get? Start with what customers order most.</p>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {bestSellers.map((p) => (
+                  <ProductCard key={p.id} product={p} categoryName={p.category_id ? catName.get(p.category_id) : undefined} />
+                ))}
+              </div>
+            </section>
+          )}
           {groups.map((g) => (
             <section key={g.category.id} aria-labelledby={`cat-${g.category.id}`}>
               <h2 id={`cat-${g.category.id}`} className="text-[2rem] leading-tight">

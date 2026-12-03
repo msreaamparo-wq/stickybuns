@@ -1,50 +1,108 @@
 import type { Metadata } from "next";
 import { getCategories, getMenu, getSettings } from "@/lib/data";
-import { telHref } from "@/lib/format";
+import Link from "next/link";
+import { summarizeHours, telHref } from "@/lib/format";
 import { MenuBrowser } from "@/components/menu-browser";
 import { PageIntro } from "@/components/page-intro";
+import { OrderSteps } from "@/components/order-steps";
 
 export const metadata: Metadata = {
   title: "Menu",
-  description: "Coffee, barista drinks, frappes, pastries and cakes at Stickybuns Cafe, Guindulman. Order online for pickup or dine-in.",
+  description:
+    "Coffee, barista drinks, frappes, pastries and cakes at Stickybuns Cafe, Guindulman. Order online for pickup or dine-in.",
 };
 
 export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
   const { category } = await searchParams;
-  const [products, categories, settings] = await Promise.all([getMenu(), getCategories(), getSettings()]);
+  const [products, categories, settings] = await Promise.all([
+    getMenu(),
+    getCategories(),
+    getSettings(),
+  ]);
 
   return (
     <>
       <PageIntro title="Menu">
         <p>
-          Choose your drinks and pastries, add them to your cart, and pick them up at the counter or have them at your table.
+          {products.length > 0
+            ? "Choose your drinks and pastries, add them to your cart, and pick them up at the counter or have them at your table."
+            : "Coffee, frappes, pastries and cakes, freshly made in Guindulman."}
         </p>
       </PageIntro>
       <div className="container-cafe pb-24">
         {settings && !settings.accepting_orders && (
-          <p role="status" className="mb-8 rounded-sm border border-warning/30 bg-[#f8efdc] px-4 py-3 text-[0.9375rem] text-warning">
+          <p
+            role="status"
+            className="mb-8 rounded-sm border border-warning/30 bg-[#f8efdc] px-4 py-3 text-[0.9375rem] text-warning"
+          >
             Online ordering is paused right now. You can still browse the menu.
           </p>
         )}
         {products.length === 0 ? (
-          <div className="border-y hairline py-20 text-center">
-            <p className="display text-3xl">The online menu is being finalised.</p>
-            <p className="mx-auto mt-3 max-w-md text-warmgray">
-              Items appear here once the café confirms their prices.
-              {settings?.phone && (
-                <>
-                  {" "}
-                  To order now, call{" "}
-                  <a href={telHref(settings.phone)} className="link tabular">
-                    {settings.phone}
+          <div className="grid gap-10 border-y hairline py-14 lg:grid-cols-[1.4fr_1fr]">
+            <div>
+              <h2 className="text-[2rem] leading-tight">
+                Order by phone for now
+              </h2>
+              <p className="mt-3 max-w-xl text-warmgray">
+                The café serves espresso drinks, frappes, barista specials,
+                pastries and cakes. Prices appear here once the café adds them;
+                until then, call to order or ask what is fresh today.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                {settings?.phone && (
+                  <a
+                    href={telHref(settings.phone)}
+                    className="btn btn-primary tabular"
+                  >
+                    Call {settings.phone}
                   </a>
-                  .
-                </>
-              )}
-            </p>
+                )}
+                {settings?.instagram_url && (
+                  <a
+                    href={settings.instagram_url}
+                    className="btn btn-secondary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    See today on Instagram
+                  </a>
+                )}
+                <Link href="/visit-us" className="btn btn-quiet">
+                  Map and directions
+                </Link>
+              </div>
+            </div>
+            {settings && settings.opening_hours.length > 0 && (
+              <div>
+                <h2 className="text-[1.5rem] leading-tight">Opening hours</h2>
+                <dl className="mt-4 space-y-2 text-[0.9375rem]">
+                  {summarizeHours(settings.opening_hours).map((h) => (
+                    <div
+                      key={h.days}
+                      className="flex justify-between gap-6 border-b hairline pb-2"
+                    >
+                      <dt>{h.days}</dt>
+                      <dd className="tabular text-warmgray">{h.hours}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
         ) : (
-          <MenuBrowser products={products} categories={categories} initialCategory={typeof category === "string" ? category : undefined} />
+          <>
+            <MenuBrowser
+              products={products}
+              categories={categories}
+              initialCategory={
+                typeof category === "string" ? category : undefined
+              }
+            />
+            <div className="mt-20">
+              <OrderSteps />
+            </div>
+          </>
         )}
       </div>
     </>

@@ -148,7 +148,7 @@ export default async function HomePage() {
         <section className="border-t hairline bg-cream/60">
           <div className="container-cafe section">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-[2.5rem] leading-[1.1]">Order a favourite</h2>
+              <h2 className="text-[2.5rem] leading-[1.1]">{menu.some((p) => p.is_featured) ? "Best sellers" : "Order from the menu"}</h2>
               <Link href="/menu" className="btn btn-quiet">
                 Browse everything
               </Link>

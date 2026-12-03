@@ -144,7 +144,7 @@ export function ProductForm({ product, categories }: { product: Product | null; 
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" className="mt-1" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
-            <span><span className="font-medium">Featured on the homepage</span></span>
+            <span><span className="font-medium">Best seller</span><span className="block text-[0.875rem] text-warmgray">Labelled on the menu and shown first on the homepage and menu. Tick only items that really sell the most.</span></span>
           </label>
           <div className="max-w-32 pt-2">
             <label htmlFor="p-order" className="field-label">Sort order</label>
