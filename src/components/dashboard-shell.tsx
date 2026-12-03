@@ -1,0 +1,112 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { signOut } from "@/app/actions/auth";
+import { Wordmark } from "./site-header";
+import { CloseIcon, MenuIcon } from "./icons";
+
+export type NavItem = { href: string; label: string };
+
+export function DashboardShell({
+  area,
+  nav,
+  userName,
+  roleLabel,
+  children,
+}: {
+  area: "staff" | "owner";
+  nav: NavItem[];
+  userName: string;
+  roleLabel: string;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const isActive = (href: string) => pathname === href || (href !== `/${area}/dashboard` && pathname.startsWith(href));
+
+  const links = (
+    <ul className="space-y-0.5">
+      {nav.map((n) => (
+        <li key={n.href}>
+          <Link
+            href={n.href}
+            onClick={() => setOpen(false)}
+            aria-current={isActive(n.href) ? "page" : undefined}
+            className={`block rounded-xs px-3 py-2 text-[0.9375rem] transition-colors duration-200 ${
+              isActive(n.href) ? "bg-espresso text-ivory" : "text-espresso hover:bg-cream"
+            }`}
+          >
+            {n.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const footer = (
+    <div className="border-t hairline pt-4 text-[0.875rem]">
+      <p className="font-semibold">{userName}</p>
+      <p className="text-warmgray">{roleLabel}</p>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+        <Link href="/" className="btn btn-quiet text-[0.875rem]">
+          View website
+        </Link>
+        <form action={signOut}>
+          <input type="hidden" name="to" value={`/${area}/login`} />
+          <button type="submit" className="btn btn-quiet text-[0.875rem]">
+            Sign out
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-dvh bg-ivory lg:grid lg:grid-cols-[240px_1fr]">
+      <aside className="hidden border-r hairline bg-[#f7f1e7] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-8 lg:p-5">
+        <Link href={`/${area}/dashboard`} aria-label="Dashboard home" className="px-3 pt-2">
+          <Wordmark />
+        </Link>
+        <nav aria-label={`${roleLabel} navigation`} className="flex-1 overflow-y-auto">
+          {links}
+        </nav>
+        {footer}
+      </aside>
+
+      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b hairline bg-[#f7f1e7] px-4 lg:hidden">
+        <Link href={`/${area}/dashboard`}>
+          <Wordmark />
+        </Link>
+        <button
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xs hover:bg-cream"
+          aria-expanded={open}
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <CloseIcon size={22} /> : <MenuIcon size={22} />}
+        </button>
+      </div>
+      {open && (
+        <div className="fixed inset-x-0 top-16 bottom-0 z-30 flex flex-col gap-6 overflow-y-auto bg-[#f7f1e7] p-5 lg:hidden">
+          <nav aria-label={`${roleLabel} navigation`}>{links}</nav>
+          {footer}
+        </div>
+      )}
+
+      <main id="main" className="min-w-0 px-4 py-8 sm:px-8 lg:px-10">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+export function PanelHeader({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <h1 className="text-[2.25rem] leading-tight">{title}</h1>
+      {children && <div className="flex flex-wrap items-center gap-3">{children}</div>}
+    </div>
+  );
+}
