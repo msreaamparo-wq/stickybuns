@@ -41,3 +41,28 @@ def test_owner_reaches_the_overview(new_page):
     expect(page).to_have_url(re.compile(r"/owner/dashboard"))
     expect(page.get_by_role("heading", name="Waiting to be accepted")).to_be_visible()
     expect(page.get_by_role("heading", name="To do")).to_be_visible()
+
+
+def _sign_in(page, path, email, password):
+    page.goto(path)
+    page.get_by_label("Email").fill(email)
+    page.get_by_label("Password").fill(password)
+    page.get_by_role("button", name=re.compile("sign in", re.I)).click()
+
+
+def test_staff_signing_in_on_the_owner_page_reaches_the_staff_area(new_page):
+    page = new_page()
+    _sign_in(page, "/owner/login", "staff@example.test", "right-password-1")
+    expect(page).to_have_url(re.compile(r"/staff/dashboard"))
+
+
+def test_staff_sign_in_works(new_page):
+    page = new_page()
+    _sign_in(page, "/staff/login", "staff@example.test", "right-password-1")
+    expect(page).to_have_url(re.compile(r"/staff/dashboard"))
+
+
+def test_wrong_password_is_refused(new_page):
+    page = new_page()
+    _sign_in(page, "/staff/login", "staff@example.test", "not-it")
+    expect(page.get_by_text("Email or password is incorrect")).to_be_visible()
