@@ -4,17 +4,19 @@ import type { Category, MenuProduct } from "@/lib/types";
 import { groupItems, matchesSearch } from "@/lib/menu";
 import { ProductCard } from "./product-card";
 import { ProductDialog } from "./product-dialog";
-import { OrderPanel } from "./order-panel";
+import { OrderPanel, type PanelCheckout } from "./order-panel";
 import { SearchIcon } from "./icons";
 
 export function MenuBrowser({
   products,
   categories,
   phone,
+  checkout,
 }: {
   products: MenuProduct[];
   categories: Category[];
   phone?: string | null;
+  checkout: PanelCheckout;
 }) {
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -252,7 +254,7 @@ export function MenuBrowser({
           )}
         </div>
         <div className="lg:pt-10">
-          <OrderPanel />
+          <OrderPanel checkout={checkout} />
         </div>
       </div>
 

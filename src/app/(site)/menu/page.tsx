@@ -101,6 +101,11 @@ export default async function MenuPage() {
               products={products}
               categories={categories}
               phone={settings?.phone}
+              checkout={{
+                orderTypes: (settings?.enabled_order_types ?? ["pickup"]).filter((t) => t !== "delivery" || settings?.delivery_confirmed),
+                acceptingOrders: Boolean(settings?.accepting_orders),
+                serviceFee: Number(settings?.service_fee ?? 0),
+              }}
             />
             {settings?.accepting_orders && products.some(isOrderable) && (
               <div className="mt-20">

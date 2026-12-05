@@ -26,3 +26,21 @@ def test_order_for_pickup(new_page):
     order = mock_state()["lastOrder"]
     assert order["p_customer_name"] == "Test Customer"
     assert order["p_payment_method"] == "cash"
+
+
+def test_order_from_the_menu_panel(new_page):
+    page = new_page()
+    page.goto("/menu")
+    card = page.locator("article", has=page.get_by_role("heading", name="Cappuccino", exact=True)).first
+    card.get_by_role("button", name="Add to cart").click()
+    panel = page.locator("aside", has=page.get_by_role("heading", name="Your order"))
+    expect(panel).to_contain_text("₱130.00 each")
+    panel.get_by_role("button", name="Place order").click()
+    expect(panel.get_by_role("alert")).to_contain_text("your name, a valid phone number")
+    panel.get_by_label("Full name").fill("Panel Customer")
+    panel.get_by_label("Phone number").fill("0917 765 4321")
+    panel.get_by_role("button", name="Place order").click()
+    page.wait_for_url(re.compile(r"/order-tracking"))
+    order = mock_state()["lastOrder"]
+    assert order["p_customer_name"] == "Panel Customer"
+    assert order["p_order_type"] == "pickup"
