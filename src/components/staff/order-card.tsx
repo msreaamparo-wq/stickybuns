@@ -121,46 +121,64 @@ export function StaffOrderCard({
         className="absolute inset-y-0 left-0 w-[5px]"
         style={{ background: STATUS_TONE[order.status].strip }}
       />
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="tabular text-[1.125rem] font-semibold tracking-[0.01em]">
-            {order.order_number}
-          </p>
-          <p className="text-[0.875rem] text-warmgray">
-            {formatTime(order.created_at)}, {minutesAgo(order.created_at)}
-          </p>
-          <p className="mt-2">
-            <OrderTypeTag type={order.order_type} table={order.table_number} />
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {!compact && <OrderStatusBadge status={order.status} />}
-          <PaymentBadge status={order.payment_status} />
-        </div>
-      </header>
-
-      <div className="mt-4 grid gap-1 text-[0.9375rem]">
-        <p>
-          <span className="font-semibold">{order.customer_name}</span>
-          <a
-            href={telHref(order.customer_phone)}
-            className="link tabular ml-2 inline-flex items-center gap-1"
-          >
-            <PhoneIcon size={14} /> {order.customer_phone}
-          </a>
+      <header className="flex items-baseline justify-between gap-3">
+        <p
+          className="tabular text-[1.0625rem] font-semibold tracking-[0.01em]"
+          title={order.order_number}
+        >
+          {compact ? (
+            <>
+              <span className="sr-only">{order.order_number}</span>
+              <span aria-hidden="true">#{order.order_number.slice(-5)}</span>
+            </>
+          ) : (
+            order.order_number
+          )}
         </p>
-        {!(compact && order.payment_method === "cash") && (
-          <p className="text-warmgray">
+        <p
+          className="tabular shrink-0 text-[0.8125rem] text-warmgray"
+          title={formatTime(order.created_at)}
+        >
+          {minutesAgo(order.created_at)}
+        </p>
+      </header>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <OrderTypeTag type={order.order_type} table={order.table_number} />
+        {!compact && <OrderStatusBadge status={order.status} />}
+        <PaymentBadge status={order.payment_status} />
+        {order.payment_method !== "cash" && (
+          <span className="badge bg-cream text-espresso">
             {PAYMENT_METHOD_LABEL[order.payment_method]}
-          </p>
+          </span>
         )}
-        <FulfillmentDetails order={order} />
       </div>
 
-      <ul className="mt-4 divide-y divide-beige border-y hairline text-[0.9375rem]">
+      <p className="mt-2.5 flex min-w-0 items-start justify-between gap-2 text-[0.9375rem]">
+        <span className={`font-semibold ${compact ? "" : "truncate"}`}>
+          {order.customer_name}
+        </span>
+        <a
+          href={telHref(order.customer_phone)}
+          className={
+            compact
+              ? "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-caramel hover:bg-beige/60"
+              : "link tabular inline-flex shrink-0 items-center gap-1 text-[0.8125rem]"
+          }
+          aria-label={`Call ${order.customer_name}, ${order.customer_phone}`}
+          title={order.customer_phone}
+        >
+          <PhoneIcon size={compact ? 15 : 13} />
+          {!compact && order.customer_phone}
+        </a>
+      </p>
+      {(order.order_type === "delivery" || order.pickup_at) && (
+        <FulfillmentDetails order={order} className="mt-1 text-[0.8125rem]" />
+      )}
+
+      <ul className="mt-3 space-y-1 text-[0.9375rem]">
         {order.items.map((it) => (
-          <li key={it.id} className="flex justify-between gap-3 py-2">
-            <span>
+          <li key={it.id} className="flex justify-between gap-3">
+            <span className="min-w-0">
               <span className="tabular font-semibold">{it.quantity}×</span>{" "}
               {it.product_name_snapshot}
               {it.variant_name_snapshot && (
@@ -170,13 +188,13 @@ export function StaffOrderCard({
                 </span>
               )}
               {it.instructions && (
-                <span className="block text-[0.875rem] text-caramel">
+                <span className="block text-[0.8125rem] text-caramel">
                   Note: {it.instructions}
                 </span>
               )}
             </span>
             {!compact && (
-              <span className="tabular text-warmgray">
+              <span className="tabular shrink-0 text-warmgray">
                 {formatPeso(it.subtotal)}
               </span>
             )}
@@ -184,19 +202,20 @@ export function StaffOrderCard({
         ))}
       </ul>
       {order.special_instructions && (
-        <p className="mt-3 rounded-xs bg-[#f8efdc] px-3 py-2 text-[0.9375rem] text-warning">
-          Order note: {order.special_instructions}
+        <p className="mt-2 rounded-[var(--radius-xs)] bg-[#f8efdc] px-2.5 py-1.5 text-[0.8125rem] text-warning">
+          {order.special_instructions}
         </p>
       )}
-      {Number(order.delivery_fee) > 0 && (
-        <p className="mt-3 flex justify-between text-[0.9375rem] text-warmgray">
-          <span>Includes delivery fee</span>
-          <span className="tabular">{formatPeso(order.delivery_fee)}</span>
-        </p>
-      )}
-      <p className="mt-3 flex justify-between text-lg font-semibold">
-        <span>Total</span>
-        <span className="tabular">{formatPeso(total)}</span>
+      <p className="mt-3 flex items-baseline justify-between border-t hairline pt-2.5 font-semibold">
+        <span>
+          Total
+          {Number(order.delivery_fee) > 0 && (
+            <span className="ml-1.5 text-[0.75rem] font-normal text-warmgray">
+              incl. {formatPeso(order.delivery_fee)} delivery
+            </span>
+          )}
+        </span>
+        <span className="tabular text-[1.0625rem]">{formatPeso(total)}</span>
       </p>
       {change !== null && (
         <p
@@ -310,50 +329,55 @@ export function StaffOrderCard({
       )}
 
       {mode === "idle" && (
-        <div className="mt-auto flex flex-wrap gap-2 pt-4">
-          {next.map((s) => {
+        <div className="mt-auto pt-3">
+          {next.map((st) => {
             const needsPay =
-              s === "completed" && order.payment_status !== "paid";
+              st === "completed" && order.payment_status !== "paid";
             return (
               <button
-                key={s}
+                key={st}
                 type="button"
-                className="btn btn-primary btn-sm min-w-[9rem] flex-1"
+                className="btn btn-primary btn-sm w-full"
                 disabled={pending || needsPay}
                 title={needsPay ? "Record the payment first" : undefined}
-                onClick={() => act(s)}
+                onClick={() => act(st)}
               >
-                {ACTION_LABEL[s]}
+                {ACTION_LABEL[st]}
               </button>
             );
           })}
-          {order.status === "ready" && order.order_type !== "dine_in" && (
-            // Free: opens the staff phone's own messaging app with the text filled in. No SMS service is used.
-            <a href={readyTextHref(order)} className="btn btn-secondary btn-sm">
-              Text customer
-            </a>
-          )}
-          {canRecordPayments &&
-            order.payment_status === "unpaid" &&
-            order.status !== "cancelled" && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] font-medium">
+            {canRecordPayments &&
+              order.payment_status === "unpaid" &&
+              order.status !== "cancelled" && (
+                <button
+                  type="button"
+                  className="py-1 text-espresso underline-offset-4 hover:underline"
+                  disabled={pending}
+                  onClick={() => setMode("pay")}
+                >
+                  Record payment
+                </button>
+              )}
+            {order.status === "ready" && order.order_type !== "dine_in" && (
+              // Free: opens the staff phone's own messaging app with the text filled in. No SMS service is used.
+              <a
+                href={readyTextHref(order)}
+                className="py-1 text-espresso underline-offset-4 hover:underline"
+              >
+                Text customer
+              </a>
+            )}
+            {canCancel && (
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
-                disabled={pending}
-                onClick={() => setMode("pay")}
+                className="ml-auto py-1 text-danger underline-offset-4 hover:underline"
+                onClick={() => setMode("reject")}
               >
-                Record payment
+                {order.status === "pending" ? "Reject" : "Cancel"}
               </button>
             )}
-          {canCancel && (
-            <button
-              type="button"
-              className="btn btn-quiet ml-auto self-center text-[0.875rem] text-danger"
-              onClick={() => setMode("reject")}
-            >
-              {order.status === "pending" ? "Reject" : "Cancel"}
-            </button>
-          )}
+          </div>
         </div>
       )}
     </article>
