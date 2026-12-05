@@ -105,6 +105,8 @@ export default async function MenuPage() {
                 orderTypes: (settings?.enabled_order_types ?? ["pickup"]).filter((t) => t !== "delivery" || settings?.delivery_confirmed),
                 acceptingOrders: Boolean(settings?.accepting_orders),
                 serviceFee: Number(settings?.service_fee ?? 0),
+                deliveryFee: Number(settings?.delivery_fee ?? 0),
+                deliveryArea: settings?.delivery_area ?? null,
               }}
             />
             {settings?.accepting_orders && products.some(isOrderable) && (

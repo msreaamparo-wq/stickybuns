@@ -41,9 +41,23 @@ export function FulfillmentDetails({
     return (
       <p className={className}>
         <span className="text-warmgray">Deliver to: </span>
-        <strong className="whitespace-pre-line">{order.delivery_address}</strong>
+        <AddressWithPin text={order.delivery_address ?? ""} />
       </p>
     );
   }
   return null;
+}
+
+/** Shows the delivery address, with the customer's map pin (if any) as a tappable link. */
+function AddressWithPin({ text }: { text: string }) {
+  const m = text.match(/^([\s\S]*?)\s*·\s*Map pin:\s*(https:\/\/www\.google\.com\/maps\?q=[-\d.]+,[-\d.]+)\s*$/);
+  if (!m) return <strong className="whitespace-pre-line">{text}</strong>;
+  return (
+    <>
+      <strong className="whitespace-pre-line">{m[1]}</strong>{" "}
+      <a href={m[2]} target="_blank" rel="noopener noreferrer" className="link whitespace-nowrap">
+        Open map pin
+      </a>
+    </>
+  );
 }
