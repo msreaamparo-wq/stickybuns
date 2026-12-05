@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { BusinessSettings } from "@/lib/types";
 import { directionsUrl, summarizeHours, telHref } from "@/lib/format";
-import { LogoMark } from "./logo-mark";
+import { BrandLogo } from "./brand-logo";
 
 export function SiteFooter({ settings }: { settings: BusinessSettings | null }) {
   const year = new Date().getFullYear();
@@ -9,9 +9,8 @@ export function SiteFooter({ settings }: { settings: BusinessSettings | null }) 
     <footer className="bg-chocolate text-cream">
       <div className="container-cafe grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1fr]">
         <div>
-          <p className="flex items-center gap-3">
-            <LogoMark size={34} />
-            <span className="display text-3xl text-ivory">Stickybuns Cafe</span>
+          <p>
+            <BrandLogo tone="dark" height={42} />
           </p>
           <p className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-cream/80">
             {settings?.tagline ?? "Coffee, pastries and cakes in Guindulman, Bohol."}

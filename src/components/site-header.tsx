@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cartCount, useCart } from "@/lib/cart";
 import { BagIcon, CloseIcon, MenuIcon } from "./icons";
-import { LogoMark } from "./logo-mark";
+import { BrandLogo } from "./brand-logo";
 import { OrderNowButton } from "./order-choice";
 
 const NAV = [
@@ -16,15 +16,7 @@ const NAV = [
 ];
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMark size={30} />
-      <span className="inline-flex items-baseline gap-1.5">
-        <span className="display text-[1.65rem] leading-none">Stickybuns</span>
-        <span className="text-[0.8125rem] font-medium text-warmgray">Cafe</span>
-      </span>
-    </span>
-  );
+  return <BrandLogo height={38} className={`block ${className}`} />;
 }
 
 function CartLink({ onNavigate }: { onNavigate?: () => void }) {
