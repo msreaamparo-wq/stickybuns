@@ -5,6 +5,7 @@ import { summarizeHours, telHref } from "@/lib/format";
 import { MenuBrowser } from "@/components/menu-browser";
 import { isOrderable } from "@/lib/menu";
 import { PageIntro } from "@/components/page-intro";
+import { STOCK } from "@/lib/stock-photos";
 import { OrderSteps } from "@/components/order-steps";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default async function MenuPage() {
 
   return (
     <>
-      <PageIntro title="Menu">
+      <PageIntro title="Menu" photo={STOCK.latte} hidePhotoOnPhones compact>
         <p>
           Coffee, frappes, barista specials, pastries and cakes, freshly made in
           Guindulman.

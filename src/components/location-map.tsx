@@ -6,11 +6,14 @@ import { DirectionsIcon, ExternalIcon } from "./icons";
  * The pin comes from Google's own place search for the business name, so no coordinates
  * are invented here. No API key is needed for this embed.
  */
-const EMBED_SRC = "https://www.google.com/maps?q=Stickybuns+Cafe+Guindulman,+Bohol&hl=en&z=16&output=embed";
+const EMBED_SRC =
+  "https://www.google.com/maps?q=Stickybuns+Cafe+Guindulman,+Bohol&hl=en&z=16&output=embed";
 
 export function LocationMap({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative overflow-hidden rounded-sm border hairline bg-cream ${className}`}>
+    <div
+      className={`relative overflow-hidden rounded-sm border hairline bg-cream ${className}`}
+    >
       <iframe
         title="Map showing Stickybuns Cafe in Canhaway, Guindulman, Bohol"
         src={EMBED_SRC}
@@ -25,11 +28,21 @@ export function LocationMap({ className = "" }: { className?: string }) {
 
 export function DirectionButtons({ stacked = false }: { stacked?: boolean }) {
   return (
-    <div className={`flex gap-3 ${stacked ? "flex-col sm:flex-row" : "flex-wrap"}`}>
-      <a href={directionsUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+    <div className={`flex gap-3 ${stacked ? "flex-col" : "flex-wrap"}`}>
+      <a
+        href={directionsUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn-primary"
+      >
         <DirectionsIcon size={18} /> Get directions
       </a>
-      <a href={mapsSearchUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+      <a
+        href={mapsSearchUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn-secondary"
+      >
         <ExternalIcon size={18} /> Open in Google Maps
       </a>
     </div>
