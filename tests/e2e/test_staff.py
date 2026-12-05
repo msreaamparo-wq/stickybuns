@@ -17,7 +17,7 @@ def test_accept_a_waiting_order(new_page):
     expect(page.get_by_role("heading", name=re.compile("^Waiting"))).to_be_visible()
     order = card(page, "SB-261205-7F3A1")
     expect(order).to_contain_text("Pickup")
-    order.get_by_role("button", name="Accept order").click()
+    order.get_by_role("button", name="Accept", exact=True).click()
     page.wait_for_timeout(500)
     calls = [c for c in mock_state()["calls"] if c.get("rpc") == "sb_update_order_status"]
     assert calls and calls[-1]["args"]["p_new_status"] == "confirmed"
@@ -27,7 +27,8 @@ def test_accept_a_waiting_order(new_page):
 def test_ready_pickup_order_offers_a_free_text_message(new_page):
     page = new_page("staff")
     page.goto("/staff/orders")
-    link = card(page, "SB-261205-9C2D3").get_by_role("link", name="Text customer")
+    card(page, "SB-261205-9C2D3").get_by_role("button", name="Open order SB-261205-9C2D3").click()
+    link = page.get_by_role("dialog").get_by_role("link", name="Text customer")
     expect(link).to_have_attribute("href", re.compile(r"^sms:09170001111\?&body="))
 
 
@@ -67,3 +68,21 @@ def test_sidebar_profile_card(new_page):
     nav = page.locator("aside").first
     expect(nav.get_by_role("link", name="Website")).to_have_count(0)
     expect(nav.get_by_role("button", name="Sign out")).to_be_visible()
+
+
+def test_board_boxes_are_the_same_size_and_open_details(new_page):
+    page = new_page("staff")
+    page.goto("/staff/orders")
+    page.get_by_role("article", name="Order SB-261205-7F3A1").wait_for()
+    heights = page.evaluate(
+        "[...document.querySelectorAll('article[aria-label^=\"Order \"]')].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().height))"
+    )
+    assert len(heights) >= 4 and len(set(heights)) == 1, heights
+    box = card(page, "SB-261205-7F3A1")
+    expect(box).to_contain_text("Spanish Latte")
+    box.get_by_role("button", name="Open order SB-261205-7F3A1").click()
+    panel = page.get_by_role("dialog", name=re.compile("SB-261205-7F3A1"))
+    expect(panel).to_contain_text("Less sugar")
+    expect(panel.get_by_role("button", name="Accept order")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog")).to_have_count(0)

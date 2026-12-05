@@ -107,6 +107,10 @@ The site has no dark mode. Dashboards use the same palette on ivory, with cream 
   colour and a full-width next-step button. The board shows status columns from tablet width up
   and pill tabs with counts on phones. The overview has count tiles with a coloured top edge; the
   Waiting tile fills amber when anything waits. "Live" is a green pill (amber while reconnecting).
+- **Order boxes (board and overview):** every box is the same size (`OrderSummaryCard`): short number
+  and time, type and payment, name, a one-line item summary, the total and one next-step button.
+  Tapping a box opens every detail in a panel from the right (full screen on phones): phone and
+  call, items with notes and prices, order note, payment and reject/cancel.
 - **Kitchen view:** the same light palette as the other staff pages: cream columns (To make,
   Preparing, Ready), white cards with large item text and one espresso button per card.
 - **Dashboard sidebar:** a line icon on every link (`src/components/nav-icons.tsx`), active link as a pill,

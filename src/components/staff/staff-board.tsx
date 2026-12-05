@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { playChime, useLiveOrders } from "@/lib/use-live-orders";
 import { TIME_ZONE } from "@/lib/format";
 import type { OrderStatus } from "@/lib/types";
-import { StaffOrderCard } from "./order-card";
+import { OrderSummaryCard } from "./order-summary";
 import { LiveIndicator } from "./live-indicator";
 import { STATUS_TONE } from "@/lib/status-tone";
 import {
@@ -136,10 +136,10 @@ export function StaffOverview({
           No new orders right now. New orders appear here on their own.
         </p>
       ) : (
-        <div className="mt-4 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {waiting.map((o) => (
             <div key={o.id} onPointerDown={() => acknowledge(o.id)}>
-              <StaffOrderCard
+              <OrderSummaryCard
                 order={o}
                 canRecordPayments={canRecordPayments}
                 highlight={newIds.includes(o.id)}
@@ -178,11 +178,10 @@ export function StaffOrders({
         ) : (
           list.map((o) => (
             <div key={o.id} onPointerDown={() => acknowledge(o.id)}>
-              <StaffOrderCard
+              <OrderSummaryCard
                 order={o}
                 canRecordPayments={canRecordPayments}
                 highlight={newIds.includes(o.id)}
-                compact
                 onDone={() => void reload()}
               />
             </div>
