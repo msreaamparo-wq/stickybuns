@@ -36,6 +36,16 @@ function CartLink({ onNavigate }: { onNavigate?: () => void }) {
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  // On the homepage the header floats over the hero photo until the visitor scrolls.
+  const overlay = pathname === "/" && !scrolled && !open;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -47,10 +57,10 @@ export function SiteHeader() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-40 border-b hairline bg-ivory">
+    <header className={`site-header sticky top-0 z-40 border-b ${overlay ? "is-overlay" : ""}`}>
       <div className="container-cafe flex h-[72px] items-center justify-between gap-6">
         <Link href="/" className="shrink-0" aria-label="Stickybuns Cafe, home">
-          <Wordmark />
+          <BrandLogo height={38} tone={overlay ? "dark" : "light"} className="block" />
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -70,14 +80,14 @@ export function SiteHeader() {
             Account
           </Link>
           <CartLink />
-          <OrderNowButton className="btn btn-primary btn-sm" />
+          <OrderNowButton className={`btn btn-sm ${overlay ? "btn-light" : "btn-primary"}`} />
         </div>
 
         <div className="flex items-center gap-4 lg:hidden">
           <CartLink />
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xs text-espresso transition-colors duration-200 hover:bg-cream"
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-xs transition-colors duration-200 ${overlay ? "hover:bg-ivory/10" : "hover:bg-cream"}`}
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}

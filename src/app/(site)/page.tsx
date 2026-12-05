@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCategories, getGallery, getMenu, getSettings } from "@/lib/data";
-import { formatHours, telHref, TIME_ZONE } from "@/lib/format";
+import { formatHours, isOpenAt, telHref, TIME_ZONE } from "@/lib/format";
 import { STOCK } from "@/lib/stock-photos";
 import { StockImage } from "@/components/photo";
 import { ProductCard } from "@/components/product-card";
-import { OpenNow } from "@/components/hours";
 import { OrderSteps } from "@/components/order-steps";
 import { GlazeEdge } from "@/components/glaze-edge";
 import { PhoneIcon } from "@/components/icons";
@@ -27,6 +26,7 @@ export default async function HomePage() {
   const hours = settings?.opening_hours ?? [];
   const todayName = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, weekday: "long" }).format(new Date());
   const today = hours.find((h) => h.day === todayName);
+  const openNow = hours.length > 0 && isOpenAt(hours);
   const orderTypes = (settings?.enabled_order_types ?? ["pickup"]).filter((t) => t !== "delivery" || settings?.delivery_confirmed);
   const methodWords = [
     orderTypes.includes("pickup") && "pickup at the counter",
@@ -41,54 +41,40 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. Hero: one composition of words, photograph and today's hours */}
-      <section className="container-cafe grid items-center gap-14 pt-10 pb-24 md:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-20 lg:pb-32">
-        <div className="hero-in max-w-xl">
-          <p className="text-[0.9375rem] text-warmgray">Stickybuns Cafe, Guindulman, Bohol</p>
-          <h1 className="mt-5 text-[clamp(3.25rem,7.4vw,6rem)] leading-[0.98]">Freshly baked. Always delightful.</h1>
-          <p className="mt-7 max-w-[44ch] text-lg leading-relaxed text-warmgray">{intro}</p>
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <OrderNowButton className="btn btn-primary btn-lg" />
-            <Link href="/menu" className="btn btn-secondary btn-lg">
-              Explore the menu
-            </Link>
-          </div>
-          <p className="mt-6 text-[0.9375rem] text-warmgray">{orderTypeText}. No account needed.</p>
-        </div>
-
-        <div className="hero-in hero-in-late relative pb-8 sm:pr-6 lg:pr-0">
-          {/* Offset cream block anchors the photo to the page instead of floating on it */}
-          <div aria-hidden="true" className="absolute top-8 right-0 bottom-0 left-10 rounded-sm bg-[#ecd9bd] lg:-right-8" />
-          <div className="zoom-host relative mr-6 lg:mr-0">
-            {settings?.hero_image_url ? (
-              <div className="zoom-frame relative aspect-[4/3] w-full sm:aspect-[5/4] lg:aspect-[4/5]">
-                <Image
-                  src={settings.hero_image_url}
-                  alt="Coffee and pastries at Stickybuns Cafe"
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 46vw, 92vw"
-                  className="object-cover"
-                />
-              </div>
-            ) : (
-              <StockImage
-                photo={STOCK.latte}
-                priority
-                sizes="(min-width: 1024px) 46vw, 92vw"
-                className="aspect-[4/3] w-full sm:aspect-[5/4] lg:aspect-[4/5]"
-              />
-            )}
-          </div>
-          {hours.length > 0 && (
-            <div className="panel absolute bottom-0 left-0 px-5 py-4 shadow-[var(--shadow-lift)]">
-              <OpenNow hours={hours} />
-              <p className="tabular mt-2 text-[0.9375rem]">
-                <span className="text-warmgray">Today </span>
-                {today ? formatHours(today) : "See hours"}
-              </p>
+      {/* 1. Hero: a full-width coffee and pastry photograph behind the words */}
+      <section className="hero-photo relative -mt-[73px] flex min-h-[min(92svh,880px)] items-end overflow-hidden bg-espresso text-ivory md:items-center">
+        <Image
+          src={settings?.hero_image_url ?? STOCK.coffeeAndBreads.src}
+          alt={settings?.hero_image_url ? "Coffee and pastries at Stickybuns Cafe" : STOCK.coffeeAndBreads.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="hero-photo-img object-cover object-[65%_50%]"
+        />
+        {/* Espresso fade: dark behind the words, lighter where the food is */}
+        <div aria-hidden="true" className="hero-photo-shade absolute inset-0" />
+        <div className="container-cafe relative w-full pt-[140px] pb-16 md:pb-20">
+          <div className="hero-in max-w-[40rem]">
+            <p className="text-[0.9375rem] tracking-[0.02em] text-[#ecd9bd]">Stickybuns Cafe, Guindulman, Bohol</p>
+            <h1 className="mt-5 text-[clamp(3.25rem,7.4vw,6.25rem)] leading-[0.98] text-ivory">Freshly baked. Always delightful.</h1>
+            <p className="mt-7 max-w-[44ch] text-lg leading-relaxed text-cream/90">{intro}</p>
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <OrderNowButton className="btn btn-light btn-lg" />
+              <Link href="/menu" className="btn btn-outline-light btn-lg">
+                Explore the menu
+              </Link>
             </div>
-          )}
+            <p className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem] text-cream/85">
+              {hours.length > 0 && (
+                <span className="inline-flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${openNow ? "bg-[#8fd19e]" : "bg-cream/60"}`} aria-hidden="true" />
+                  <span>{openNow ? "Open now" : "Closed now"}</span>
+                  <span className="tabular text-cream/70">Today {today ? formatHours(today) : "closed"}</span>
+                </span>
+              )}
+              <span>{orderTypeText}. No account needed.</span>
+            </p>
+          </div>
         </div>
       </section>
 
