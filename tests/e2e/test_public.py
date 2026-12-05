@@ -60,3 +60,21 @@ def test_not_found_has_a_title(new_page):
     page = new_page()
     page.goto("/no-such-page")
     expect(page).to_have_title(re.compile("Page not found"))
+
+
+def test_header_is_tidy(new_page):
+    page = new_page()
+    page.goto("/about")
+    bar = page.get_by_role("navigation", name="Main")
+    expect(bar.get_by_role("link", name="Home")).to_have_count(0)
+    expect(page.locator("header").get_by_role("link", name="Sign in", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Order now").or_(page.get_by_role("link", name="Order now")).first).to_be_visible()
+    page.goto("/menu")
+    expect(page.locator("header").get_by_role("link", name="Sign in", exact=True)).to_be_visible()
+    expect(page.locator("header").get_by_text("Order now")).to_have_count(0)
+
+
+def test_signed_in_customer_sees_my_orders(new_page):
+    page = new_page("customer")
+    page.goto("/about")
+    expect(page.get_by_role("link", name="My orders")).to_be_visible()

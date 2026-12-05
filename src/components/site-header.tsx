@@ -6,9 +6,11 @@ import { cartCount, useCart } from "@/lib/cart";
 import { BagIcon, CloseIcon, MenuIcon } from "./icons";
 import { BrandLogo } from "./brand-logo";
 import { OrderNowButton } from "./order-choice";
+import { createClient } from "@/lib/supabase/client";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 
+// The logo goes home, so the desktop bar leaves out a Home link; the phone menu keeps it.
 const NAV = [
-  { href: "/", label: "Home" },
   { href: "/menu", label: "Menu" },
   { href: "/about", label: "About" },
   { href: "/visit-us", label: "Visit us" },
@@ -23,22 +25,54 @@ function CartLink({ onNavigate }: { onNavigate?: () => void }) {
   const items = useCart();
   const count = cartCount(items);
   return (
-    <Link href="/cart" onClick={onNavigate} className="nav-link inline-flex items-center gap-2 py-1" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
+    <Link
+      href="/cart"
+      onClick={onNavigate}
+      className="nav-link inline-flex items-center gap-2 py-1"
+      aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
+    >
       <BagIcon />
       <span>Cart</span>
       {count > 0 && (
-        <span className="tabular min-w-5 rounded-full bg-espresso px-1.5 text-center text-xs leading-5 text-ivory">{count}</span>
+        <span className="tabular min-w-5 rounded-full bg-espresso px-1.5 text-center text-xs leading-5 text-ivory">
+          {count}
+        </span>
       )}
     </Link>
   );
 }
 
-export function SiteHeader({ canOrder = true, showGallery = true }: { canOrder?: boolean; showGallery?: boolean }) {
+export function SiteHeader({
+  canOrder = true,
+  showGallery = true,
+}: {
+  canOrder?: boolean;
+  showGallery?: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // On the homepage the header floats over the hero photo until the visitor scrolls.
   const overlay = pathname === "/" && !scrolled && !open;
+  // "Sign in" for visitors, "My orders" once signed in. Read from the local session (no network call).
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const supabase = createClient();
+    void supabase.auth
+      .getSession()
+      .then(({ data }: { data: { session: Session | null } }) =>
+        setSignedIn(Boolean(data.session)),
+      );
+    const { data } = supabase.auth.onAuthStateChange(
+      (_e: AuthChangeEvent, session: Session | null) =>
+        setSignedIn(Boolean(session)),
+    );
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const accountLabel = signedIn ? "My orders" : "Sign in";
+  const accountHref = signedIn ? "/customer/dashboard" : "/customer/login";
+  // On the menu page "Order now" would only point back to the same page.
+  const showOrderNow = canOrder && !pathname.startsWith("/menu");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -54,14 +88,28 @@ export function SiteHeader({ canOrder = true, showGallery = true }: { canOrder?:
     };
   }, [open]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className={`site-header sticky top-0 z-40 border-b ${overlay ? "is-overlay" : ""}`}>
-      <div className="container-cafe flex h-[72px] items-center justify-between gap-6">
-        <Link href="/" className="shrink-0" aria-label="Stickybuns Cafe, home">
+    <header
+      className={`site-header sticky top-0 z-40 border-b ${overlay ? "is-overlay" : ""}`}
+    >
+      <div className="container-cafe flex h-[72px] items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <Link
+          href="/"
+          className="shrink-0 justify-self-start"
+          aria-label="Stickybuns Cafe, home"
+        >
           {/* Over the homepage photo the logo is the reversed file; elsewhere only the regular one is loaded. */}
-          {pathname === "/" && <BrandLogo height={38} tone="dark" className="logo-on-photo" priority />}
+          {pathname === "/" && (
+            <BrandLogo
+              height={38}
+              tone="dark"
+              className="logo-on-photo"
+              priority
+            />
+          )}
           <BrandLogo height={38} className="logo-regular" priority />
         </Link>
 
@@ -69,7 +117,11 @@ export function SiteHeader({ canOrder = true, showGallery = true }: { canOrder?:
           <ul className="flex items-center gap-8 text-[0.9375rem]">
             {NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="nav-link py-1" aria-current={isActive(item.href) ? "page" : undefined}>
+                <Link
+                  href={item.href}
+                  className="nav-link py-1"
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                >
                   {item.label}
                 </Link>
               </li>
@@ -77,12 +129,20 @@ export function SiteHeader({ canOrder = true, showGallery = true }: { canOrder?:
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-6 text-[0.9375rem] lg:flex">
-          <Link href="/customer/dashboard" className="nav-link py-1" aria-current={isActive("/customer") ? "page" : undefined}>
-            Account
+        <div className="hidden items-center justify-end gap-6 text-[0.9375rem] lg:flex">
+          <Link
+            href={accountHref}
+            className="nav-link py-1"
+            aria-current={isActive("/customer") ? "page" : undefined}
+          >
+            {accountLabel}
           </Link>
           <CartLink />
-          {canOrder && <OrderNowButton className={`btn btn-sm ${overlay ? "btn-light" : "btn-primary"}`} />}
+          {showOrderNow && (
+            <OrderNowButton
+              className={`btn btn-sm ${overlay ? "btn-light" : "btn-primary"}`}
+            />
+          )}
         </div>
 
         <div className="flex items-center gap-4 lg:hidden">
@@ -101,10 +161,13 @@ export function SiteHeader({ canOrder = true, showGallery = true }: { canOrder?:
       </div>
 
       {open && (
-        <div id="mobile-nav" className="fixed inset-x-0 top-[73px] bottom-0 z-40 overflow-y-auto bg-ivory lg:hidden">
+        <div
+          id="mobile-nav"
+          className="fixed inset-x-0 top-[73px] bottom-0 z-40 overflow-y-auto bg-ivory lg:hidden"
+        >
           <nav aria-label="Main" className="container-cafe py-8">
             <ul className="flex flex-col">
-              {NAV.map((item) => (
+              {[{ href: "/", label: "Home" }, ...NAV].map((item) => (
                 <li key={item.href} className="border-b hairline">
                   <Link
                     href={item.href}
@@ -118,21 +181,38 @@ export function SiteHeader({ canOrder = true, showGallery = true }: { canOrder?:
               ))}
               {showGallery && (
                 <li className="border-b hairline">
-                  <Link href="/gallery" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
+                  <Link
+                    href="/gallery"
+                    onClick={() => setOpen(false)}
+                    className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel"
+                  >
                     Gallery
                   </Link>
                 </li>
               )}
               <li className="border-b hairline">
-                <Link href="/customer/dashboard" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
-                  Account and orders
+                <Link
+                  href={accountHref}
+                  onClick={() => setOpen(false)}
+                  className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel"
+                >
+                  {accountLabel}
                 </Link>
               </li>
             </ul>
             {canOrder ? (
-              <OrderNowButton className="btn btn-primary mt-8 w-full" onBeforeOpen={() => setOpen(false)} />
+              <OrderNowButton
+                className="btn btn-primary mt-8 w-full"
+                onBeforeOpen={() => setOpen(false)}
+              />
             ) : (
-              <Link href="/menu" onClick={() => setOpen(false)} className="btn btn-primary mt-8 w-full">See the menu</Link>
+              <Link
+                href="/menu"
+                onClick={() => setOpen(false)}
+                className="btn btn-primary mt-8 w-full"
+              >
+                See the menu
+              </Link>
             )}
           </nav>
         </div>
