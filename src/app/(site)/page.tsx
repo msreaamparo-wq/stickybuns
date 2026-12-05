@@ -245,11 +245,11 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. How to order: a dark band, only when something can be ordered online */}
+      {/* 4. How to order: light, so dark stays at the top and bottom only; when something can be ordered online */}
       {canOrder && (
-        <div id="how-to-order" className="bg-chocolate">
+        <div id="how-to-order" className="border-t hairline">
           <div className="container-cafe section">
-            <OrderSteps heading="How to order" id="how-heading" dark />
+            <OrderSteps heading="How to order" id="how-heading" />
           </div>
         </div>
       )}
