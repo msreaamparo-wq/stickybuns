@@ -24,7 +24,7 @@ export default async function MenuPage() {
 
   return (
     <>
-      <PageIntro title="Menu" photo={STOCK.latte} hidePhotoOnPhones compact>
+      <PageIntro title="Menu" photo={STOCK.latte} compact>
         <p>
           Coffee, frappes, barista specials, pastries and cakes, freshly made in
           Guindulman.

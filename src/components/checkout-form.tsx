@@ -3,8 +3,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { placeOrder } from "@/app/actions/orders";
-import { cart, cartSubtotal, setOrderMethod, useCart, useOrderMethod } from "@/lib/cart";
-import { formatPeso, ORDER_TYPE_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import {
+  cart,
+  cartSubtotal,
+  setOrderMethod,
+  useCart,
+  useOrderMethod,
+} from "@/lib/cart";
+import {
+  formatPeso,
+  ORDER_TYPE_LABEL,
+  PAYMENT_METHOD_LABEL,
+} from "@/lib/format";
 import { saveRecentOrder, trackingPath } from "@/lib/recent-orders";
 import type { OrderType, PaymentMethod } from "@/lib/types";
 import type { PickupDay } from "@/lib/pickup-slots";
@@ -24,7 +34,7 @@ type Props = {
 
 const ORDER_TYPE_HINT: Record<OrderType, string> = {
   pickup: "Collect at the counter when it's ready.",
-  dine_in: "We'll bring it to your table.",
+  dine_in: "We'll bring it to you.",
   delivery: "Brought to your address.",
 };
 
@@ -47,12 +57,18 @@ export function CheckoutForm({
   // The method chosen in the "How would you like to order?" dialog carries over here.
   const stored = useOrderMethod();
   const [picked, setPicked] = useState<OrderType | null>(null);
-  const orderType: OrderType = picked ?? (stored && orderTypes.includes(stored) ? stored : (orderTypes[0] ?? "pickup"));
+  const orderType: OrderType =
+    picked ??
+    (stored && orderTypes.includes(stored)
+      ? stored
+      : (orderTypes[0] ?? "pickup"));
   const setOrderType = (t: OrderType) => {
     setPicked(t);
     setOrderMethod(t);
   };
-  const [payment, setPayment] = useState<PaymentMethod>(paymentMethods[0] ?? "cash");
+  const [payment, setPayment] = useState<PaymentMethod>(
+    paymentMethods[0] ?? "cash",
+  );
   const subtotal = cartSubtotal(items);
   const deliveryCharge = orderType === "delivery" ? deliveryFee : 0;
 
@@ -71,7 +87,12 @@ export function CheckoutForm({
     setError(null);
     start(async () => {
       const res = await placeOrder({
-        items: items.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity, instructions: l.instructions })),
+        items: items.map((l) => ({
+          productId: l.productId,
+          variantId: l.variantId,
+          quantity: l.quantity,
+          instructions: l.instructions,
+        })),
         name: String(form.get("name") ?? ""),
         phone: String(form.get("phone") ?? ""),
         orderType,
@@ -79,16 +100,24 @@ export function CheckoutForm({
         paymentMethod: payment,
         instructions: String(form.get("instructions") ?? ""),
         deliveryAddress: String(form.get("address") ?? ""),
-        pickupAt: orderType === "pickup" ? String(form.get("pickupAt") ?? "") : "",
+        pickupAt:
+          orderType === "pickup" ? String(form.get("pickupAt") ?? "") : "",
       });
       if (!res.ok) {
         setError(res.error);
         return;
       }
       const o = res.data!;
-      saveRecentOrder({ orderNumber: o.orderNumber, token: o.trackingToken, placedAt: new Date().toISOString(), total: o.total });
+      saveRecentOrder({
+        orderNumber: o.orderNumber,
+        token: o.trackingToken,
+        placedAt: new Date().toISOString(),
+        total: o.total,
+      });
       cart.clear();
-      router.push(`${trackingPath(o.orderNumber, o.trackingToken).replace("#", "&placed=1#")}`);
+      router.push(
+        `${trackingPath(o.orderNumber, o.trackingToken).replace("#", "&placed=1#")}`,
+      );
     });
   }
 
@@ -96,7 +125,10 @@ export function CheckoutForm({
     <form action={submit} className="grid gap-12 lg:grid-cols-[1.5fr_1fr]">
       <div className="space-y-10">
         {!acceptingOrders && (
-          <p role="alert" className="rounded-sm border border-warning/30 bg-[#f8efdc] px-4 py-3 text-warning">
+          <p
+            role="alert"
+            className="rounded-sm border border-warning/30 bg-[#f8efdc] px-4 py-3 text-warning"
+          >
             Online ordering is paused right now. Please call the café to order.
           </p>
         )}
@@ -117,14 +149,34 @@ export function CheckoutForm({
               <label htmlFor="name" className="field-label">
                 Name
               </label>
-              <input id="name" name="name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={prefill.name} className="input" />
+              <input
+                id="name"
+                name="name"
+                required
+                minLength={2}
+                maxLength={120}
+                autoComplete="name"
+                defaultValue={prefill.name}
+                className="input"
+              />
             </div>
             <div>
               <label htmlFor="phone" className="field-label">
                 Contact number
               </label>
-              <input id="phone" name="phone" type="tel" required autoComplete="tel" defaultValue={prefill.phone} placeholder="0917 123 4567" className="input" />
-              <p className="field-hint">So the café can reach you about this order.</p>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                required
+                autoComplete="tel"
+                defaultValue={prefill.phone}
+                placeholder="0917 123 4567"
+                className="input"
+              />
+              <p className="field-hint">
+                So the café can reach you about this order.
+              </p>
             </div>
           </div>
         </fieldset>
@@ -136,13 +188,26 @@ export function CheckoutForm({
               <label
                 key={t}
                 className={`flex cursor-pointer gap-3 rounded-xs border p-4 transition-colors duration-200 ${
-                  orderType === t ? "border-espresso bg-cream/60" : "hairline hover:border-caramel-soft"
+                  orderType === t
+                    ? "border-espresso bg-cream/60"
+                    : "hairline hover:border-caramel-soft"
                 }`}
               >
-                <input type="radio" name="orderType" value={t} checked={orderType === t} onChange={() => setOrderType(t)} className="mt-1 accent-[#3a2419]" />
+                <input
+                  type="radio"
+                  name="orderType"
+                  value={t}
+                  checked={orderType === t}
+                  onChange={() => setOrderType(t)}
+                  className="mt-1 accent-[#3a2419]"
+                />
                 <span>
-                  <span className="block font-semibold">{ORDER_TYPE_LABEL[t]}</span>
-                  <span className="block text-[0.9375rem] text-warmgray">{ORDER_TYPE_HINT[t]}</span>
+                  <span className="block font-semibold">
+                    {ORDER_TYPE_LABEL[t]}
+                  </span>
+                  <span className="block text-[0.9375rem] text-warmgray">
+                    {ORDER_TYPE_HINT[t]}
+                  </span>
                 </span>
               </label>
             ))}
@@ -152,7 +217,12 @@ export function CheckoutForm({
               <label htmlFor="pickupAt" className="field-label">
                 Pickup time
               </label>
-              <select id="pickupAt" name="pickupAt" className="input" defaultValue="">
+              <select
+                id="pickupAt"
+                name="pickupAt"
+                className="input"
+                defaultValue=""
+              >
                 <option value="">As soon as possible</option>
                 {pickupDays.map((d) => (
                   <optgroup key={d.label} label={d.label}>
@@ -164,7 +234,9 @@ export function CheckoutForm({
                   </optgroup>
                 ))}
               </select>
-              <p className="field-hint">Times are within the café&apos;s opening hours.</p>
+              <p className="field-hint">
+                Times are within the café&apos;s opening hours.
+              </p>
             </div>
           )}
           {orderType === "delivery" && (
@@ -184,16 +256,9 @@ export function CheckoutForm({
                 placeholder="House number, street or purok, barangay, and a landmark"
               />
               <p className="field-hint">
-                {deliveryArea ? `The café delivers to ${deliveryArea}. ` : ""}They will call the number above if they need directions.
+                {deliveryArea ? `The café delivers to ${deliveryArea}. ` : ""}
+                They will call the number above if they need directions.
               </p>
-            </div>
-          )}
-          {orderType === "dine_in" && (
-            <div className="mt-5 max-w-48">
-              <label htmlFor="table" className="field-label">
-                Table number
-              </label>
-              <input id="table" name="table" required maxLength={10} className="input" inputMode="numeric" />
             </div>
           )}
         </fieldset>
@@ -205,14 +270,29 @@ export function CheckoutForm({
               <label
                 key={m}
                 className={`flex cursor-pointer gap-3 rounded-xs border p-4 transition-colors duration-200 ${
-                  payment === m ? "border-espresso bg-cream/60" : "hairline hover:border-caramel-soft"
+                  payment === m
+                    ? "border-espresso bg-cream/60"
+                    : "hairline hover:border-caramel-soft"
                 }`}
               >
-                <input type="radio" name="payment" value={m} checked={payment === m} onChange={() => setPayment(m)} className="mt-1 accent-[#3a2419]" />
+                <input
+                  type="radio"
+                  name="payment"
+                  value={m}
+                  checked={payment === m}
+                  onChange={() => setPayment(m)}
+                  className="mt-1 accent-[#3a2419]"
+                />
                 <span>
-                  <span className="block font-semibold">{PAYMENT_METHOD_LABEL[m]}</span>
+                  <span className="block font-semibold">
+                    {PAYMENT_METHOD_LABEL[m]}
+                  </span>
                   <span className="block text-[0.9375rem] text-warmgray">
-                    {m === "cash" ? (orderType === "delivery" ? "Pay in cash when your order arrives." : "Pay at the counter.") : "Send to the café's GCash. Staff confirm it before marking it paid."}
+                    {m === "cash"
+                      ? orderType === "delivery"
+                        ? "Pay in cash when your order arrives."
+                        : "Pay at the counter."
+                      : "Send to the café's GCash. Staff confirm it before marking it paid."}
                   </span>
                 </span>
               </label>
@@ -220,30 +300,51 @@ export function CheckoutForm({
           </div>
           {payment === "gcash" && gcash && (
             <p className="mt-4 rounded-xs bg-cream/70 px-4 py-3 text-[0.9375rem]">
-              GCash: <strong>{gcash.name}</strong> · <span className="tabular">{gcash.number}</span>. Keep your reference number.
+              GCash: <strong>{gcash.name}</strong> ·{" "}
+              <span className="tabular">{gcash.number}</span>. Keep your
+              reference number.
             </p>
           )}
         </fieldset>
 
         <div>
           <label htmlFor="instructions" className="field-label">
-            Special instructions <span className="font-normal text-warmgray">(optional)</span>
+            Special instructions{" "}
+            <span className="font-normal text-warmgray">(optional)</span>
           </label>
-          <textarea id="instructions" name="instructions" maxLength={500} rows={3} className="input" placeholder="Allergies, or anything the café should know" />
+          <textarea
+            id="instructions"
+            name="instructions"
+            maxLength={500}
+            rows={3}
+            className="input"
+            placeholder="Allergies, or anything the café should know"
+          />
         </div>
       </div>
 
-      <aside className="panel h-fit p-6 lg:sticky lg:top-28" aria-label="Order summary">
+      <aside
+        className="panel h-fit p-6 lg:sticky lg:top-28"
+        aria-label="Order summary"
+      >
         <h2 className="text-2xl">Your order</h2>
         <ul className="mt-5 space-y-3 text-[0.9375rem]">
           {items.map((l) => (
             <li key={l.key} className="flex justify-between gap-4">
               <span>
                 <span className="tabular">{l.quantity}×</span> {l.name}
-                {l.variantName && <span className="text-warmgray"> · {l.variantName}</span>}
-                {l.instructions && <span className="block text-[0.8125rem] text-warmgray">“{l.instructions}”</span>}
+                {l.variantName && (
+                  <span className="text-warmgray"> · {l.variantName}</span>
+                )}
+                {l.instructions && (
+                  <span className="block text-[0.8125rem] text-warmgray">
+                    “{l.instructions}”
+                  </span>
+                )}
               </span>
-              <span className="tabular shrink-0">{formatPeso(l.unitPrice * l.quantity)}</span>
+              <span className="tabular shrink-0">
+                {formatPeso(l.unitPrice * l.quantity)}
+              </span>
             </li>
           ))}
         </ul>
@@ -266,18 +367,29 @@ export function CheckoutForm({
           )}
           <div className="flex justify-between pt-2 text-lg font-semibold">
             <dt>Total</dt>
-            <dd className="tabular">{formatPeso(subtotal + serviceFee + deliveryCharge)}</dd>
+            <dd className="tabular">
+              {formatPeso(subtotal + serviceFee + deliveryCharge)}
+            </dd>
           </div>
         </dl>
         {error && (
-          <p role="alert" className="mt-4 rounded-xs border border-danger/30 bg-[#f8e8e5] px-3 py-2 text-[0.9375rem] text-danger">
+          <p
+            role="alert"
+            className="mt-4 rounded-xs border border-danger/30 bg-[#f8e8e5] px-3 py-2 text-[0.9375rem] text-danger"
+          >
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn-primary mt-6 w-full" disabled={pending || !acceptingOrders}>
+        <button
+          type="submit"
+          className="btn btn-primary mt-6 w-full"
+          disabled={pending || !acceptingOrders}
+        >
           {pending ? "Placing order…" : "Place order"}
         </button>
-        <p className="mt-3 text-[0.8125rem] text-warmgray">The café checks prices and availability when you place the order.</p>
+        <p className="mt-3 text-[0.8125rem] text-warmgray">
+          The café checks prices and availability when you place the order.
+        </p>
       </aside>
     </form>
   );

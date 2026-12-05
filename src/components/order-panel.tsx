@@ -93,7 +93,6 @@ function OrderContent({
   );
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [table, setTable] = useState("");
   const [note, setNote] = useState("");
   const [address, setAddress] = useState("");
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
@@ -120,7 +119,6 @@ function OrderContent({
   const missing = [
     name.trim().length < 2 && "your name",
     !PHONE.test(phone.replace(/[^\d+]/g, "")) && "a valid phone number",
-    type === "dine_in" && !table.trim() && "your table number",
     delivering && address.trim().length < 10 && "your delivery address",
     delivering && !pin && !noMap && "your location on the map",
     quote && !quote.ok && "a location within our delivery area",
@@ -141,7 +139,7 @@ function OrderContent({
         name,
         phone,
         orderType: type,
-        tableNumber: type === "dine_in" ? table : "",
+        tableNumber: "",
         deliveryLat: delivering && pin ? pin.lat : null,
         deliveryLng: delivering && pin ? pin.lng : null,
         paymentMethod: "cash",
@@ -340,25 +338,6 @@ function OrderContent({
           )}
         </fieldset>
       )}
-      {type === "dine_in" && (
-        <div className="mt-3">
-          <label
-            htmlFor={`${headingId}-table`}
-            className="field-label text-[0.875rem]"
-          >
-            Table number
-          </label>
-          <input
-            id={`${headingId}-table`}
-            className="input min-h-10 py-2"
-            value={table}
-            onChange={(e) => setTable(e.target.value)}
-            maxLength={10}
-            inputMode="numeric"
-          />
-        </div>
-      )}
-
       <fieldset className="mt-6 space-y-3">
         <legend className="text-[0.8125rem] font-semibold tracking-wide text-warmgray">
           Your details

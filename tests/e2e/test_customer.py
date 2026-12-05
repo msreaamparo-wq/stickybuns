@@ -67,3 +67,20 @@ def test_order_stays_findable_after_leaving_and_refreshing(new_page):
     # The tracking page with no order in the link opens the latest order by itself.
     page.goto("/order-tracking")
     expect(page.get_by_role("heading", name=number)).to_be_visible()
+
+
+def test_dine_in_needs_no_table_number(new_page):
+    page = new_page()
+    page.goto("/menu")
+    card = page.locator("article", has=page.get_by_role("heading", name="Cappuccino", exact=True)).first
+    card.get_by_role("button", name="Add to cart").click()
+    panel = page.locator("aside", has=page.get_by_role("heading", name="Your order"))
+    panel.get_by_role("button", name=re.compile("Dine-in")).click()
+    expect(panel.get_by_label("Table number")).to_have_count(0)
+    panel.get_by_label("Full name").fill("Dine In Guest")
+    panel.get_by_label("Phone number").fill("0917 765 4321")
+    panel.get_by_role("button", name="Place order").click()
+    page.wait_for_url(re.compile(r"/order-tracking"))
+    order = mock_state()["lastOrder"]
+    assert order["p_order_type"] == "dine_in"
+    assert not order.get("p_table_number")

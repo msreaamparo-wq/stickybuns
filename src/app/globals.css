@@ -403,12 +403,11 @@
   }
 
   /* Menu: category tabs with an underline that marks the active one */
-  /* Soft cream band behind page titles that carry a photo */
-  .page-band {
+  /* Shade over full-width page photos so the white title reads on any picture */
+  .page-photo-shade {
     background:
-      radial-gradient(120% 90% at 100% 0%, rgba(201, 148, 94, 0.18), transparent 60%),
-      var(--color-cream);
-    border-bottom: 1px solid rgba(220, 201, 172, 0.6);
+      linear-gradient(180deg, rgb(34 20 13 / 0.15) 0%, rgb(34 20 13 / 0.55) 55%, rgb(34 20 13 / 0.85) 100%),
+      linear-gradient(90deg, rgb(34 20 13 / 0.55) 0%, rgb(34 20 13 / 0) 70%);
   }
   /* Category pills: rounded chips, filled espresso when chosen */
   .menu-tab {

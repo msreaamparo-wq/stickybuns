@@ -49,7 +49,10 @@ The site has no dark mode. Dashboards use the same palette on ivory, with cream 
 
 ## Shape and depth
 
-- **Radius:** 2px on buttons and inputs, 4px on images and cards. No pills, except for status badges.
+- **Radius:** soft and rounded, so every page feels like one family.
+  - Buttons, category filters and status badges: full pill (`999px`).
+  - Inputs and small boxes: `--radius-xs` 10px. Cards and panels: `--radius-sm` 16px.
+  - Large photos and the map: `--radius-lg` 24px.
 - **Shadows:** there are two.
   - `lift`: `0 10px 30px -18px rgb(34 20 13 / 0.35)` for card hover only.
   - `panel`: `0 1px 0 rgb(34 20 13 / 0.06)` for dashboard panels.
@@ -76,11 +79,24 @@ The site has no dark mode. Dashboards use the same palette on ivory, with cream 
 - **Header:**
   - On desktop, the wordmark is on the left, the links are centered, and Cart and Order Online are on the right.
   - On mobile, a menu button opens a sheet.
-- **Footer:** chocolate background with cream text, in three columns: visit, hours and contact.
+- **Page title with a photo** (Menu, About, Contact): the photo fills the full width under the header,
+  with a warm shade (`.page-photo-shade`) and the title in ivory. The menu uses the shorter `compact` band.
+  Pages without a photo keep a plain title on ivory.
+- **Info card:** an icon in a cream circle, a short label, then the detail. Used for phone, address and hours.
+- **Order steps:** five cream cards, each with its number in a circle. Only on the home page.
+- **Footer:** chocolate background with cream text, kept slim: logo and tagline, Track an order and
+  Sign in, then address, phone and Instagram; staff and owner sign-in in the bottom bar. Hours and
+  the map are not repeated here.
+- **Page rhythm:** dark only at the top (hero photo) and the bottom (footer). Sections in between
+  alternate ivory and cream, never dark, so scrolling stays calm.
+- **Delivery location:** a full-screen map that opens at the phone's GPS, in satellite view (Esri
+  World Imagery with place names) with a street-map switch, a fixed pin in the middle, a
+  "My location" button and a "Use this location" button.
+- **Dine-in:** no table number is asked; staff bring the order to the customer.
 - **Status badge:** a small rounded pill with a tinted background and the status color.
 
 ## Imagery and icons
 
 - Real Stickybuns photos uploaded by the owner come first.
-- Until then, use clearly-labelled placeholder frames in cream with a line icon. Never use stock photos presented as the café.
+- Until then, representative food photos (Unsplash, listed in IMAGE_ATTRIBUTIONS.md) may be used, with a note that they show similar drinks and bakes. Never use stock photos of interiors or people presented as the café.
 - Icons are Lucide-style 1.5px line icons, drawn inline as SVG.

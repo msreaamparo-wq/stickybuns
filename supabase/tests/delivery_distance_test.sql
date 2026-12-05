@@ -51,6 +51,14 @@ begin
         'Test Customer', '09171234570', 'pickup');
   if (r->>'delivery_fee')::numeric = 0 then passed := passed + 1; else failed := failed + 1; failures := failures || ' pickup_fee;'; end if;
 
+  -- Dine-in needs no table number.
+  begin
+    r := public.sb_place_order(jsonb_build_array(jsonb_build_object('product_id', v_prod, 'quantity', 1)),
+          'Test Customer', '09171234571', 'dine_in');
+    ok := r ? 'order_number';
+  exception when others then ok := false; failures := failures || ' dine_in_error ' || sqlerrm || ';'; end;
+  if ok then passed := passed + 1; else failed := failed + 1; failures := failures || ' dine_in_no_table;'; end if;
+
   execute 'reset role';
   raise exception 'SB_TEST_RESULTS passed=% failed=% |%', passed, failed, coalesce(nullif(failures, ''), ' none');
 end
