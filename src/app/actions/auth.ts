@@ -1,4 +1,5 @@
 "use server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -7,8 +8,21 @@ import type { Role } from "@/lib/types";
 
 export type AuthState = { error?: string; message?: string };
 
-const siteUrl = () =>
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/**
+ * The address the visitor is on (Preview or live), so email links come back to the same site.
+ * Falls back to NEXT_PUBLIC_SITE_URL, then localhost for development.
+ */
+async function siteUrl() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (host && /^[a-z0-9.-]+(:\d+)?$/i.test(host)) {
+    const proto =
+      h.get("x-forwarded-proto") ??
+      (host.startsWith("localhost") ? "http" : "https");
+    return `${proto === "http" ? "http" : "https"}://${host}`;
+  }
+  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+}
 
 const credentials = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
@@ -60,7 +74,6 @@ export async function signIn(
   // sent to their own area instead of being refused; every area still checks the role itself.
   if (
     profile?.is_active &&
-    area !== "customer" &&
     (profile.role === "staff" || profile.role === "owner") &&
     !allowed[area].includes(profile.role)
   ) {
@@ -120,7 +133,7 @@ export async function registerCustomer(
     password: v.password,
     options: {
       data: { full_name: v.full_name, phone: v.phone },
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/customer/dashboard`,
+      emailRedirectTo: `${await siteUrl()}/auth/callback?next=/customer/dashboard`,
     },
   });
   if (error)
@@ -152,7 +165,7 @@ export async function requestPasswordReset(
   if (!email.success) return { error: "Enter a valid email" };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email.data, {
-    redirectTo: `${siteUrl()}/auth/callback?next=/auth/update-password`,
+    redirectTo: `${await siteUrl()}/auth/callback?next=/auth/update-password`,
   });
   // Same answer whether or not the account exists, so emails can't be probed.
   return {

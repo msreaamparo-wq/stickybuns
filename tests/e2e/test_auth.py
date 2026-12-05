@@ -66,3 +66,21 @@ def test_wrong_password_is_refused(new_page):
     page = new_page()
     _sign_in(page, "/staff/login", "staff@example.test", "not-it")
     expect(page.get_by_text("Email or password is incorrect")).to_be_visible()
+
+
+def test_staff_on_the_customer_sign_in_reaches_the_staff_area(new_page):
+    page = new_page()
+    _sign_in(page, "/customer/login", "staff@example.test", "right-password-1")
+    expect(page).to_have_url(re.compile(r"/staff/dashboard"))
+
+
+def test_customer_sign_in_works(new_page):
+    page = new_page()
+    _sign_in(page, "/customer/login", "customer@example.test", "right-password-1")
+    expect(page).to_have_url(re.compile(r"/customer/dashboard"))
+
+
+def test_customer_on_the_staff_sign_in_is_pointed_to_the_customer_sign_in(new_page):
+    page = new_page()
+    _sign_in(page, "/staff/login", "customer@example.test", "right-password-1")
+    expect(page.get_by_text("Customers, use the customer sign-in")).to_be_visible()
