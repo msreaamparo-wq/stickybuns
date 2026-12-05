@@ -12,6 +12,7 @@ export async function queryOrders(f: OrderFilters, opts: { onlyStatuses?: OrderS
   if (f.status) q = q.eq("status", f.status);
   else if (opts.onlyStatuses) q = q.in("status", opts.onlyStatuses);
   if (f.payment) q = q.eq("payment_status", f.payment);
+  if (f.type) q = q.eq("order_type", f.type);
   if (f.from) q = q.gte("created_at", manilaDayStart(f.from));
   if (f.to) q = q.lt("created_at", manilaDayEnd(f.to));
   if (f.q) {

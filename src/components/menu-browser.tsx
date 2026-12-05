@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useMemo, useRef, useState } from "react";
-import type { Category, Product } from "@/lib/types";
-import { matchesSearch } from "@/lib/menu";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Category, MenuProduct } from "@/lib/types";
+import { groupItems, matchesSearch } from "@/lib/menu";
 import { telHref } from "@/lib/format";
 import { ProductCard } from "./product-card";
 import { ProductDialog } from "./product-dialog";
@@ -10,19 +10,15 @@ import { SearchIcon } from "./icons";
 export function MenuBrowser({
   products,
   categories,
-  initialCategory,
   phone,
 }: {
-  products: Product[];
+  products: MenuProduct[];
   categories: Category[];
-  initialCategory?: string;
   phone?: string | null;
 }) {
-  const [category, setCategory] = useState<string>(
-    initialCategory && categories.some((c) => c.id === initialCategory) ? initialCategory : "all",
-  );
+  const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<Product | null>(null);
+  const [open, setOpen] = useState<MenuProduct | null>(null);
   const listTop = useRef<HTMLDivElement>(null);
   const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const closeDetails = useCallback(() => setOpen(null), []);
@@ -44,6 +40,14 @@ export function MenuBrowser({
   const countFor = (id: string) => (id === "all" ? products.length : products.filter((p) => p.category_id === id).length);
   const anyPending = products.some((p) => p.price_pending);
 
+  // The page is cached and shared, so a ?category= link is applied in the browser.
+  useEffect(() => {
+    const wanted = new URL(window.location.href).searchParams.get("category");
+    // Reading the address bar is an external system; this runs once after the page loads.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted && categories.some((c) => c.id === wanted)) setCategory(wanted);
+  }, [categories]);
+
   function choose(id: string) {
     setCategory(id);
     const url = new URL(window.location.href);
@@ -58,7 +62,7 @@ export function MenuBrowser({
     }
   }
 
-  const card = (p: Product, showCategory = false) => (
+  const card = (p: MenuProduct, showCategory = false) => (
     <ProductCard
       key={p.id}
       product={p}
@@ -154,12 +158,21 @@ export function MenuBrowser({
           {groups.map((g) => (
             <section key={g.category.id} aria-labelledby={`cat-${g.category.id}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b hairline pb-4">
-                <h2 id={`cat-${g.category.id}`} className="text-[clamp(1.9rem,3.4vw,2.5rem)] leading-tight">
+                <h2 id={`cat-${g.category.id}`} className="scroll-mt-[150px] text-[clamp(1.9rem,3.4vw,2.5rem)] leading-tight">
                   {g.category.name}
                 </h2>
                 {g.category.description && <p className="text-[0.9375rem] text-warmgray">{g.category.description}</p>}
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{g.items.map((p) => card(p))}</div>
+              {groupItems(g.items).map((sub) =>
+                sub.name ? (
+                  <div key={sub.name} className="mt-8">
+                    <h3 className="text-[1.25rem] leading-tight">{sub.name}</h3>
+                    <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{sub.items.map((p) => card(p))}</div>
+                  </div>
+                ) : (
+                  <div key="all" className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{sub.items.map((p) => card(p))}</div>
+                ),
+              )}
             </section>
           ))}
           {uncategorised.length > 0 && (

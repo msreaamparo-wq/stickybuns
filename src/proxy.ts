@@ -22,5 +22,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)"],
+  // Only the routes that read the signed-in user. Public pages never use cookies, so they are
+  // served straight from the cache without running this first.
+  matcher: ["/owner/:path*", "/staff/:path*", "/customer/:path*", "/checkout/:path*", "/auth/:path*"],
 };

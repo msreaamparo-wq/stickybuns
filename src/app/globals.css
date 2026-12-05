@@ -463,6 +463,17 @@
   }
 
   /* "How would you like to order?" dialog */
+  /* Header logo: the reversed file shows only while the header floats over the homepage photo. */
+  .site-header .logo-on-photo {
+    display: none;
+  }
+  .site-header.is-overlay .logo-on-photo {
+    display: block;
+  }
+  .site-header.is-overlay .logo-regular {
+    display: none;
+  }
+
   .order-dialog {
     margin: auto;
     width: min(760px, calc(100% - 24px));

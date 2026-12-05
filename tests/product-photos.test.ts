@@ -14,14 +14,23 @@ describe("menu photos", () => {
     expect(all.length).toBeGreaterThan(30);
   });
 
-  it("gives every seeded item its own matched photo", () => {
+  // No close stock match exists for these, so they show the drawn category art instead of a
+  // photo of something else (cake pops for cakesicles, a bread shelf for "Pastries").
+  const drawn = ["Cakesicles", "Pastries"];
+
+  it("gives every other seeded item its own matched photo", () => {
     const missing = all.filter((n) => !productPhoto(n));
-    expect(missing).toEqual([]);
+    expect(missing.filter((n) => !drawn.includes(n))).toEqual([]);
   });
 
   it("does not reuse one photo across items", () => {
-    const srcs = all.map((n) => productPhoto(n)!.src);
+    const srcs = all.filter((n) => !drawn.includes(n)).map((n) => productPhoto(n)!.src);
     expect(new Set(srcs).size).toBe(srcs.length);
+  });
+
+  it("never falls back to a photo of a different item", () => {
+    expect(productPhoto("Ensaymada", "Pastries")).toBeNull();
+    expect(productPhoto("Cakesicles", "Cakes")).toBeNull();
   });
 
   it("prefers the owner's uploaded photo", () => {
@@ -30,6 +39,7 @@ describe("menu photos", () => {
       alt: "Espresso",
       representative: false,
     });
-    expect(displayImage({ name: "Something new", image_url: null }, "Cakes")?.representative).toBe(true);
+    expect(displayImage({ name: "Something new", image_url: null }, "Cakes")).toBeNull();
+    expect(displayImage({ name: "Spanish Latte", image_url: null }, "Coffee")?.representative).toBe(true);
   });
 });

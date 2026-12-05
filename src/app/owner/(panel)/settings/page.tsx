@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
-import { getSettings } from "@/lib/data";
+import { getSettingsFresh } from "@/lib/data";
 import { PanelHeader } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/owner/settings-form";
 
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Business settings", robots: { index:
 
 export default async function OwnerSettings() {
   await requireRole(["owner"]);
-  const s = await getSettings();
+  const s = await getSettingsFresh();
   return (
     <>
       <PanelHeader title="Business settings" />

@@ -1,5 +1,5 @@
 "use client";
-import type { Product } from "@/lib/types";
+import type { MenuProduct } from "@/lib/types";
 import { formatPeso, telHref } from "@/lib/format";
 import { lowestPrice } from "@/lib/menu";
 import { displayImage } from "@/lib/stock-photos";
@@ -15,13 +15,13 @@ export function ProductCard({
   onOpen,
   showCategory = true,
 }: {
-  product: Product;
+  product: MenuProduct;
   categoryName?: string;
   /** Hide the category label when the card already sits under its category heading. */
   showCategory?: boolean;
   phone?: string | null;
   /** Opens the product details. Without it the card has no details view. */
-  onOpen?: (p: Product) => void;
+  onOpen?: (p: MenuProduct) => void;
 }) {
   const from = lowestPrice(product);
   const hasOptions = (product.variants?.length ?? 0) > 1;

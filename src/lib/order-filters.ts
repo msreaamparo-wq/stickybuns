@@ -6,6 +6,7 @@ const filters = z.object({
   q: z.string().trim().max(60).optional().catch(undefined),
   status: z.enum(["pending", "confirmed", "preparing", "ready", "completed", "cancelled"]).optional().catch(undefined),
   payment: z.enum(["unpaid", "paid", "refunded"]).optional().catch(undefined),
+  type: z.enum(["pickup", "dine_in", "delivery"]).optional().catch(undefined),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(10000).optional().catch(1),

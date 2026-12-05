@@ -16,7 +16,7 @@ const NAV = [
 ];
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <BrandLogo height={38} className={`block ${className}`} />;
+  return <BrandLogo height={38} className={`block ${className}`} priority />;
 }
 
 function CartLink({ onNavigate }: { onNavigate?: () => void }) {
@@ -33,7 +33,7 @@ function CartLink({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ canOrder = true, showGallery = true }: { canOrder?: boolean; showGallery?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -60,7 +60,9 @@ export function SiteHeader() {
     <header className={`site-header sticky top-0 z-40 border-b ${overlay ? "is-overlay" : ""}`}>
       <div className="container-cafe flex h-[72px] items-center justify-between gap-6">
         <Link href="/" className="shrink-0" aria-label="Stickybuns Cafe, home">
-          <BrandLogo height={38} tone={overlay ? "dark" : "light"} className="block" />
+          {/* Over the homepage photo the logo is the reversed file; elsewhere only the regular one is loaded. */}
+          {pathname === "/" && <BrandLogo height={38} tone="dark" className="logo-on-photo" priority />}
+          <BrandLogo height={38} className="logo-regular" priority />
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -80,7 +82,7 @@ export function SiteHeader() {
             Account
           </Link>
           <CartLink />
-          <OrderNowButton className={`btn btn-sm ${overlay ? "btn-light" : "btn-primary"}`} />
+          {canOrder && <OrderNowButton className={`btn btn-sm ${overlay ? "btn-light" : "btn-primary"}`} />}
         </div>
 
         <div className="flex items-center gap-4 lg:hidden">
@@ -114,18 +116,24 @@ export function SiteHeader() {
                   </Link>
                 </li>
               ))}
-              <li className="border-b hairline">
-                <Link href="/gallery" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
-                  Gallery
-                </Link>
-              </li>
+              {showGallery && (
+                <li className="border-b hairline">
+                  <Link href="/gallery" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
+                    Gallery
+                  </Link>
+                </li>
+              )}
               <li className="border-b hairline">
                 <Link href="/customer/dashboard" onClick={() => setOpen(false)} className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel">
                   Account and orders
                 </Link>
               </li>
             </ul>
-            <OrderNowButton className="btn btn-primary mt-8 w-full" onBeforeOpen={() => setOpen(false)} />
+            {canOrder ? (
+              <OrderNowButton className="btn btn-primary mt-8 w-full" onBeforeOpen={() => setOpen(false)} />
+            ) : (
+              <Link href="/menu" onClick={() => setOpen(false)} className="btn btn-primary mt-8 w-full">See the menu</Link>
+            )}
           </nav>
         </div>
       )}

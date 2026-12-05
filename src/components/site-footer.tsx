@@ -3,7 +3,7 @@ import type { BusinessSettings } from "@/lib/types";
 import { directionsUrl, summarizeHours, telHref } from "@/lib/format";
 import { BrandLogo } from "./brand-logo";
 
-export function SiteFooter({ settings }: { settings: BusinessSettings | null }) {
+export function SiteFooter({ settings, showGallery = true }: { settings: BusinessSettings | null; showGallery?: boolean }) {
   const year = new Date().getFullYear();
   return (
     <footer className="bg-chocolate text-cream">
@@ -30,7 +30,7 @@ export function SiteFooter({ settings }: { settings: BusinessSettings | null }) 
             {[
               ["/menu", "Menu"],
               ["/about", "About"],
-              ["/gallery", "Gallery"],
+              ...(showGallery ? [["/gallery", "Gallery"]] : []),
               ["/visit-us", "Visit us"],
               ["/contact", "Contact"],
             ].map(([href, label]) => (

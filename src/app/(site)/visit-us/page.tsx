@@ -6,6 +6,9 @@ import { DirectionButtons, LocationMap } from "@/components/location-map";
 import { HoursList, OpenNow } from "@/components/hours";
 import { PhoneIcon, PinIcon } from "@/components/icons";
 
+// Public and the same for everyone: served from the cache, refreshed when the owner saves changes.
+export const revalidate = 600;
+
 export const metadata: Metadata = {
   title: "Visit us",
   description: "Find Stickybuns Cafe at 84 San Antonio, Canhaway, Guindulman, Bohol. Map, directions and opening hours.",

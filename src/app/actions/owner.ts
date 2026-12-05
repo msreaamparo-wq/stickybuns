@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
+import { refreshPublic } from "@/lib/revalidate";
+import { PLACEHOLDER_OPTION } from "@/lib/menu-review";
 import { friendlyError } from "@/lib/format";
 import type { ActionResult } from "@/lib/types";
 
@@ -14,14 +16,14 @@ async function ownerClient() {
 
 const fail = (e: { message: string } | null | undefined): ActionResult<never> => ({ ok: false, error: friendlyError(e?.message) });
 
-const money = z.union([z.literal(""), z.coerce.number().min(0, "Prices can't be negative").max(100000)]).transform((v) => (v === "" ? null : v));
-
-/* ----------------------------- Menu ----------------------------- */
+const money = z
+  .union([z.literal(""), z.coerce.number().gt(0, "Prices must be more than ₱0").max(100000, "That price looks too high")])
+  .transform((v) => (v === "" ? null : v));
 
 const variantSchema = z.object({
   id: z.string().uuid().optional(),
   variant_name: z.string().trim().min(1, "Name each option").max(60),
-  price: z.coerce.number().min(0).max(100000),
+  price: z.coerce.number().gt(0, "Every option needs a price above ₱0").max(100000, "That price looks too high"),
   is_active: z.boolean().default(true),
 });
 
@@ -30,6 +32,7 @@ const productSchema = z.object({
   name: z.string().trim().min(1, "Enter a name").max(120),
   category_id: z.string().uuid().nullable(),
   description: z.string().trim().max(1000).optional().default(""),
+  menu_group: z.string().trim().max(40, "Keep the group name under 40 characters").optional().default(""),
   base_price: money,
   image_url: z.string().url().nullable().optional(),
   is_available: z.boolean(),
@@ -42,55 +45,54 @@ const productSchema = z.object({
 
 export type ProductInput = z.input<typeof productSchema>;
 
+/** Turns the database's list of menu problems into a readable result. */
+function menuFail(e: { message: string } | null | undefined): ActionResult<never> {
+  const m = e?.message?.match(/SB_MENU_ERRORS ([\s\S]*)$/);
+  if (!m) return fail(e);
+  const details = m[1].split(" | ").map((d) => d.trim()).filter(Boolean);
+  return { ok: false, error: details.length === 1 ? details[0] : `${details.length} problems need fixing. Nothing was saved.`, details };
+}
+
 export async function saveProduct(input: ProductInput): Promise<ActionResult<{ id: string }>> {
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
-  const hasVariants = v.variants.filter((x) => x.is_active).length > 0;
-  if (v.price_approved && !hasVariants && v.base_price === null) return { ok: false, error: "Set a price, or add options with prices, before approving." };
+  const active = v.variants.filter((x) => x.is_active);
+  if (v.price_approved && active.length === 0 && v.base_price === null) return { ok: false, error: "Set a price, or add options with prices, before approving." };
+  if (v.price_approved && active.some((o) => PLACEHOLDER_OPTION.test(o.variant_name)))
+    return { ok: false, error: "Rename the options (Option 1, Option 2…) before approving the price." };
 
   const supabase = await ownerClient();
-  const row = {
-    name: v.name,
-    category_id: v.category_id,
-    description: v.description || null,
-    base_price: hasVariants ? null : v.base_price,
-    image_url: v.image_url ?? null,
-    is_available: v.is_available,
-    is_featured: v.is_featured,
-    is_published: v.is_published,
-    price_approved: v.price_approved,
-    display_order: v.display_order,
-    verification_note: v.price_approved ? null : undefined,
-  };
-
-  let id = v.id;
-  if (id) {
-    const { error } = await supabase.from("sb_products").update(row).eq("id", id);
-    if (error) return fail(error);
-  } else {
-    const { data, error } = await supabase.from("sb_products").insert(row).select("id").single();
-    if (error) return fail(error);
-    id = data.id as string;
-  }
-
-  // Sync options: update existing, add new, deactivate removed (kept for old order references).
-  const { data: existing } = await supabase.from("sb_product_variants").select("id").eq("product_id", id);
-  const keep = new Set(v.variants.filter((x) => x.id).map((x) => x.id!));
-  for (const [i, opt] of v.variants.entries()) {
-    const payload = { product_id: id, variant_name: opt.variant_name, price: opt.price, is_active: opt.is_active, display_order: i };
-    const { error } = opt.id
-      ? await supabase.from("sb_product_variants").update(payload).eq("id", opt.id)
-      : await supabase.from("sb_product_variants").insert(payload);
-    if (error) return fail(error);
-  }
-  const removed = (existing ?? []).map((r) => r.id as string).filter((x) => !keep.has(x));
-  if (removed.length) {
-    const { error } = await supabase.from("sb_product_variants").delete().in("id", removed);
-    if (error) return fail(error);
-  }
-  revalidatePath("/", "layout");
-  return { ok: true, data: { id } };
+  // One atomic save: the item, its options and approval succeed or fail together.
+  const { data, error } = await supabase.rpc("sb_save_menu_items", {
+    p_items: [
+      {
+        ...(v.id ? { id: v.id } : {}),
+        name: v.name,
+        category_id: v.category_id,
+        description: v.description,
+        menu_group: v.menu_group,
+        base_price: active.length ? null : v.base_price,
+        image_url: v.image_url ?? null,
+        is_available: v.is_available,
+        is_featured: v.is_featured,
+        is_published: v.is_published,
+        price_approved: v.price_approved,
+        display_order: v.display_order,
+        variants: v.variants.map((o, i) => ({
+          ...(o.id ? { id: o.id } : {}),
+          variant_name: o.variant_name,
+          price: o.price,
+          is_active: o.is_active,
+          display_order: i,
+        })),
+        remove_missing_variants: true,
+      },
+    ],
+  });
+  if (error) return menuFail(error);
+  refreshPublic("menu");
+  return { ok: true, data: { id: (data as { ids: string[] }).ids[0] } };
 }
 
 export async function setProductFlags(
@@ -105,8 +107,8 @@ export async function setProductFlags(
     if (p && p.base_price === null && !(p.variants as unknown[])?.length) return { ok: false, error: "Set a price first." };
   }
   const { error } = await supabase.from("sb_products").update(flags).eq("id", id);
-  if (error) return fail(error);
-  revalidatePath("/", "layout");
+  if (error) return menuFail(error);
+  refreshPublic("menu");
   return { ok: true };
 }
 
@@ -117,7 +119,7 @@ export async function archiveProduct(id: string, archive: boolean): Promise<Acti
     .update(archive ? { archived_at: new Date().toISOString(), is_published: false } : { archived_at: null })
     .eq("id", id);
   if (error) return fail(error);
-  revalidatePath("/", "layout");
+  refreshPublic("menu");
   return { ok: true };
 }
 
@@ -139,7 +141,7 @@ export async function saveCategory(input: z.input<typeof categorySchema>): Promi
   const payload = { ...row, description: row.description || null };
   const { error } = id ? await supabase.from("sb_categories").update(payload).eq("id", id) : await supabase.from("sb_categories").insert(payload);
   if (error) return fail(error);
-  revalidatePath("/", "layout");
+  refreshPublic("menu");
   return { ok: true };
 }
 
@@ -149,7 +151,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   if (count) return { ok: false, error: "Move or archive the items in this category first, or hide the category instead." };
   const { error } = await supabase.from("sb_categories").delete().eq("id", id);
   if (error) return fail(error);
-  revalidatePath("/", "layout");
+  refreshPublic("menu");
   return { ok: true };
 }
 
@@ -176,7 +178,7 @@ export async function saveGalleryImage(input: z.input<typeof gallerySchema>): Pr
   const payload = { ...row, caption: row.caption || null };
   const { error } = id ? await supabase.from("sb_gallery_images").update(payload).eq("id", id) : await supabase.from("sb_gallery_images").insert(payload);
   if (error) return fail(error);
-  revalidatePath("/", "layout");
+  refreshPublic("gallery");
   return { ok: true };
 }
 
@@ -186,7 +188,7 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   const { error } = await supabase.from("sb_gallery_images").delete().eq("id", id);
   if (error) return fail(error);
   if (data?.storage_path) await supabase.storage.from("sb-gallery-photos").remove([data.storage_path]);
-  revalidatePath("/", "layout");
+  refreshPublic("gallery");
   return { ok: true };
 }
 
@@ -255,7 +257,7 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
     })
     .eq("id", 1);
   if (error) return fail(error);
-  revalidatePath("/", "layout");
+  refreshPublic("settings");
   return { ok: true };
 }
 

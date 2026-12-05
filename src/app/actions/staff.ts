@@ -1,5 +1,7 @@
 "use server";
 import { z } from "zod";
+import { refreshPublic } from "@/lib/revalidate";
+import { notify } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/format";
 import type { ActionResult } from "@/lib/types";
@@ -19,6 +21,7 @@ export async function updateOrderStatus(input: z.input<typeof statusSchema>): Pr
   const supabase = await createClient();
   const { error } = await supabase.rpc("sb_update_order_status", { p_order_id: orderId, p_new_status: status, p_reason: reason ?? null });
   if (error) return { ok: false, error: friendlyError(error.message) };
+  void notify({ type: "order_status", orderId, status });
   return { ok: true };
 }
 
@@ -55,5 +58,6 @@ export async function setProductAvailability(productId: string, available: boole
     .eq("id", productId);
   if (error) return { ok: false, error: friendlyError(error.message) };
   if (!count) return { ok: false, error: "You don't have access to change the menu." };
+  refreshPublic("menu");
   return { ok: true };
 }

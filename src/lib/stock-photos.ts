@@ -26,7 +26,7 @@ const PRODUCT_PHOTOS: Record<string, [id: string, alt: string]> = {
   // Coffee
   espresso: ["photo-1572286258217-40142c1c6a70", "An espresso in a cup on a saucer"],
   americano: ["photo-1514432324607-a09d9b4aefdd", "A mug of black coffee"],
-  "classic latte": ["photo-1509042239860-f550ce710b93", "A latte in a mug"],
+  "classic latte": ["photo-1529892485617-25f63cd7b1e9", "A café latte seen from above on a table"],
   "flat white": ["photo-1512568400610-62da28bc8a13", "A flat white with heart latte art, from above"],
   cappuccino: ["photo-1632845407875-10b4d85e6bf8", "A cappuccino on a saucer"],
   "spanish latte": ["photo-1461023058943-07fcbe16d735", "An iced latte in a glass"],
@@ -67,35 +67,20 @@ const PRODUCT_PHOTOS: Record<string, [id: string, alt: string]> = {
   "almond croissants": ["photo-1710220988376-16dbd51fd1de", "Croissants topped with almonds"],
   "banana loaf": ["photo-1767065887793-f68f736ea9d6", "Slices of banana bread on a board"],
   sandwiches: ["photo-1528736235302-52922df5c122", "A sandwich with cheese on a plate"],
-  pastries: ["photo-1568254183919-78a4f43a2877", "Pastries and breads on a display shelf"],
   "chocolate custard": ["photo-1673551494277-92204546b504", "Bowls of chocolate custard"],
   // Cakes
   cakes: ["photo-1571115177098-24ec42ed204d", "A layered cake"],
   "cake slices": ["photo-1517427294546-5aa121f68e8a", "A slice of chocolate cake with a fork"],
-  cakesicles: ["photo-1767129788040-7224b261ab0d", "Chocolate-coated cake on sticks"],
-};
-
-/** Fallback by category for items added later without a photo of their own. */
-const CATEGORY_PHOTOS: Record<string, [string, string]> = {
-  coffee: ["photo-1509042239860-f550ce710b93", "A latte in a mug"],
-  frappe: ["photo-1534449369274-82e4ad08bf35", "A blended coffee in a glass"],
-  barista: ["photo-1760662018512-e881f06d0fe0", "An iced coffee with caramel drizzle"],
-  pastr: ["photo-1623334044303-241021148842", "A tray of croissants"],
-  cake: ["photo-1517427294546-5aa121f68e8a", "A slice of chocolate cake"],
 };
 
 /**
- * The representative photo for a menu item: matched by name, else by its category.
- * Returns null when nothing fits, so the card shows the category drawing instead.
+ * The representative photo for a menu item, matched by its name. Items with no close match
+ * (Cakesicles, the generic "Pastries" record, anything added later) get null, so the card shows
+ * the category drawing rather than a photo of something else.
  */
-export function productPhoto(name: string, categoryName?: string | null, width = 900): StockPhoto | null {
+export function productPhoto(name: string, _categoryName?: string | null, width = 900): StockPhoto | null {
   const hit = PRODUCT_PHOTOS[name.trim().toLowerCase()];
-  if (hit) return { src: u(hit[0], width), alt: hit[1] };
-  const cat = (categoryName ?? "").toLowerCase();
-  const key = Object.keys(CATEGORY_PHOTOS).find((k) => cat.includes(k));
-  if (!key) return null;
-  const [id, alt] = CATEGORY_PHOTOS[key];
-  return { src: u(id, width), alt };
+  return hit ? { src: u(hit[0], width), alt: hit[1] } : null;
 }
 
 /** The product's own photo if the owner uploaded one, else its representative photo. */

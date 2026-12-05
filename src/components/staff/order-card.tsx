@@ -21,6 +21,16 @@ const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
   completed: "Complete order",
 };
 
+/** An sms: link that opens the device's messaging app with a ready-for-pickup message. */
+function readyTextHref(order: LiveOrder) {
+  const number = order.customer_phone.replace(/[^+\d]/g, "");
+  const body =
+    order.order_type === "delivery"
+      ? `Hi ${order.customer_name}, your Stickybuns Cafe order ${order.order_number} is ready and will be on its way soon.`
+      : `Hi ${order.customer_name}, your Stickybuns Cafe order ${order.order_number} is ready for pickup.`;
+  return `sms:${number}?&body=${encodeURIComponent(body)}`;
+}
+
 function minutesAgo(iso: string) {
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   return m < 1 ? "just now" : m === 1 ? "1 min ago" : `${m} min ago`;
@@ -94,7 +104,10 @@ export function StaffOrderCard({
         <div>
           <p className="tabular text-lg font-semibold">{order.order_number}</p>
           <p className="text-[0.875rem] text-warmgray">
-            {formatTime(order.created_at)} · {minutesAgo(order.created_at)}
+            {formatTime(order.created_at)}, {minutesAgo(order.created_at)}
+          </p>
+          <p className="mt-2">
+            <OrderTypeTag type={order.order_type} table={order.table_number} />
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -110,10 +123,7 @@ export function StaffOrderCard({
             <PhoneIcon size={14} /> {order.customer_phone}
           </a>
         </p>
-        <p className="flex flex-wrap items-center gap-2 text-warmgray">
-          <OrderTypeTag type={order.order_type} table={order.table_number} />
-          <span>{PAYMENT_METHOD_LABEL[order.payment_method]}</span>
-        </p>
+        <p className="text-warmgray">{PAYMENT_METHOD_LABEL[order.payment_method]}</p>
         <FulfillmentDetails order={order} />
       </div>
 
@@ -236,6 +246,12 @@ export function StaffOrderCard({
               </button>
             );
           })}
+          {order.status === "ready" && order.order_type !== "dine_in" && (
+            // Free: opens the staff phone's own messaging app with the text filled in. No SMS service is used.
+            <a href={readyTextHref(order)} className="btn btn-secondary btn-sm">
+              Text customer
+            </a>
+          )}
           {canRecordPayments && order.payment_status === "unpaid" && order.status !== "cancelled" && (
             <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => setMode("pay")}>
               Record payment

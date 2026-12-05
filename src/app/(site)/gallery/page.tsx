@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getGallery, getSettings } from "@/lib/data";
-import { STOCK } from "@/lib/stock-photos";
-import { StockImage } from "@/components/photo";
+import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
 import { InstagramIcon } from "@/components/icons";
+
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -35,26 +36,21 @@ export default async function GalleryPage() {
       </PageIntro>
       <div className="container-cafe pb-24">
         {images.length === 0 ? (
-          <>
-            <p className="max-w-2xl border-l-2 border-caramel-soft pl-5 text-warmgray">
-              Photos of the café are on their way. Until then, these stock photos give a feel for what we serve. They are not
-              pictures of Stickybuns Cafe.
-              {settings?.instagram_url && (
-                <>
-                  {" "}
-                  <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
-                    <InstagramIcon size={16} /> See real photos on Instagram
-                  </a>
-                  .
-                </>
-              )}
+          <div className="max-w-2xl border-y hairline py-10">
+            <h2 className="text-[1.75rem] leading-tight">Photos coming soon</h2>
+            <p className="mt-3 text-warmgray">
+              The café hasn&apos;t added its own photos here yet.
+              {settings?.instagram_url ? " You can see what's on the counter on Instagram." : ""}
             </p>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {Object.values(STOCK).map((p) => (
-                <StockImage key={p.src} photo={p} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw" className="aspect-square" />
-              ))}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {settings?.instagram_url && (
+                <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  <InstagramIcon size={18} /> Open Instagram
+                </a>
+              )}
+              <Link href="/menu" className="btn btn-secondary">See the menu</Link>
             </div>
-          </>
+          </div>
         ) : (
           <div className="space-y-16">
             {groups.map((g) => (

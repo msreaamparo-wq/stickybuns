@@ -3,6 +3,7 @@ import { getCategories, getMenu, getSettings } from "@/lib/data";
 import Link from "next/link";
 import { summarizeHours, telHref } from "@/lib/format";
 import { MenuBrowser } from "@/components/menu-browser";
+import { isOrderable } from "@/lib/menu";
 import { PageIntro } from "@/components/page-intro";
 import { OrderSteps } from "@/components/order-steps";
 import { OrderMethodBar } from "@/components/order-method-bar";
@@ -13,8 +14,10 @@ export const metadata: Metadata = {
     "Coffee, barista drinks, frappes, pastries and cakes at Stickybuns Cafe, Guindulman. Order online for pickup or dine-in.",
 };
 
-export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
-  const { category } = await searchParams;
+// Served from the cache; owner and staff changes (prices, sold out) refresh it at once.
+export const revalidate = 600;
+
+export default async function MenuPage() {
   const [products, categories, settings] = await Promise.all([
     getMenu(),
     getCategories(),
@@ -25,7 +28,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
     <>
       <PageIntro title="Menu">
         <p>
-          {products.some((p) => !p.price_pending)
+          {products.some(isOrderable) && settings?.accepting_orders
             ? "Choose your drinks and pastries, add them to your cart, and pick them up at the counter or have them at your table."
             : "Coffee, frappes, barista specials, pastries and cakes, freshly made in Guindulman."}
         </p>
@@ -93,18 +96,17 @@ export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
           </div>
         ) : (
           <>
-            <OrderMethodBar />
+            {settings?.accepting_orders && products.some(isOrderable) && <OrderMethodBar />}
             <MenuBrowser
               products={products}
               categories={categories}
               phone={settings?.phone}
-              initialCategory={
-                typeof category === "string" ? category : undefined
-              }
             />
-            <div className="mt-20">
-              <OrderSteps />
-            </div>
+            {settings?.accepting_orders && products.some(isOrderable) && (
+              <div className="mt-20">
+                <OrderSteps />
+              </div>
+            )}
           </>
         )}
       </div>

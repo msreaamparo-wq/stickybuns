@@ -6,6 +6,9 @@ import { PageIntro } from "@/components/page-intro";
 import { ContactForm } from "@/components/contact-form";
 import { InstagramIcon, PhoneIcon, PinIcon } from "@/components/icons";
 
+// Public and the same for everyone: served from the cache, refreshed when the owner saves changes.
+export const revalidate = 600;
+
 export const metadata: Metadata = {
   title: "Contact",
   description: "Call, message or visit Stickybuns Cafe in Guindulman, Bohol.",

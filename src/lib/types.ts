@@ -52,6 +52,8 @@ export type Variant = {
 
 export type Product = {
   id: string;
+  /** Optional group inside a category, set by the owner (null when not grouped). */
+  menu_group?: string | null;
   category_id: string | null;
   name: string;
   description: string | null;
@@ -169,4 +171,29 @@ export type TrackedOrder = {
   history: { status: OrderStatus; at: string; reason: string | null }[];
 };
 
-export type ActionResult<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; error: string };
+export type ActionResult<T = undefined> =
+  | { ok: true; data?: T; message?: string }
+  | { ok: false; error: string; details?: string[] };
+
+/** A menu option as sent to visitors: only what the page needs. */
+export type MenuVariant = { id: string; variant_name: string; price: number };
+
+/**
+ * A menu item as sent to visitors. Trimmed on the server so the page carries no internal
+ * fields (timestamps, review notes, unapproved prices).
+ */
+export type MenuProduct = {
+  id: string;
+  category_id: string | null;
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  base_price: number | null;
+  is_available: boolean;
+  is_featured: boolean;
+  display_order: number;
+  menu_group?: string | null;
+  /** Listed by the owner before the price is confirmed: shown, never orderable. */
+  price_pending?: boolean;
+  variants: MenuVariant[];
+};

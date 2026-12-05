@@ -29,7 +29,7 @@ export function StaffOverview({ canRecordPayments }: { canRecordPayments: boolea
           Refresh
         </button>
       </div>
-      {error && <p role="alert" className="mb-6 text-danger">{error}</p>}
+      {error && <LoadError message={error} onRetry={() => void reload()} />}
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {[{ key: "new", label: "New today", value: todays.length }, ...ALL.slice(0, 5).map((s) => ({ key: s, label: ORDER_STATUS_LABEL[s], value: count(s) }))].map((c) => (
           <div key={c.key} className="panel p-4">
@@ -45,7 +45,9 @@ export function StaffOverview({ canRecordPayments }: { canRecordPayments: boolea
           All active orders
         </Link>
       </div>
-      {!loading && waiting.length === 0 ? (
+      {loading ? (
+        <div className="mt-4"><BoardSkeleton /></div>
+      ) : waiting.length === 0 ? (
         <p className="mt-4 rounded-sm border border-dashed border-beige p-8 text-center text-warmgray">
           No new orders right now. New orders appear here on their own.
         </p>
@@ -74,9 +76,9 @@ export function StaffOrders({ canRecordPayments }: { canRecordPayments: boolean 
           Refresh
         </button>
       </div>
-      {error && <p role="alert" className="mb-6 text-danger">{error}</p>}
+      {error && <LoadError message={error} onRetry={() => void reload()} />}
       {loading ? (
-        <p className="text-warmgray">Loading orders…</p>
+        <BoardSkeleton />
       ) : orders.length === 0 ? (
         <p className="rounded-sm border border-dashed border-beige p-10 text-center text-warmgray">No active orders. New orders appear here on their own.</p>
       ) : (
@@ -85,9 +87,10 @@ export function StaffOrders({ canRecordPayments }: { canRecordPayments: boolean 
             const list = orders.filter((o) => o.status === s);
             if (!list.length) return null;
             return (
-              <section key={s} aria-labelledby={`st-${s}`}>
+              <section key={s} aria-labelledby={`st-${s}`} className={s === "pending" ? "rounded-sm bg-[#f8efdc] p-4 sm:p-5" : ""}>
                 <h2 id={`st-${s}`} className="text-[1.5rem]">
-                  {ORDER_STATUS_LABEL[s]} <span className="tabular text-warmgray">({list.length})</span>
+                  {s === "pending" ? "Waiting to be accepted" : ORDER_STATUS_LABEL[s]}{" "}
+                  <span className="tabular text-warmgray">({list.length})</span>
                 </h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                   {list.map((o) => (
@@ -101,6 +104,26 @@ export function StaffOrders({ canRecordPayments }: { canRecordPayments: boolean 
           })}
         </div>
       )}
+    </div>
+  );
+}
+
+function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xs bg-[#f9e6e1] px-4 py-3 text-danger">
+      <p>{message} The board keeps trying every 30 seconds.</p>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>Try again now</button>
+    </div>
+  );
+}
+
+/** Placeholder cards while the first load runs, so the layout doesn't jump. */
+function BoardSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading orders" className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="panel h-56 animate-pulse bg-cream/50 motion-reduce:animate-none" />
+      ))}
     </div>
   );
 }

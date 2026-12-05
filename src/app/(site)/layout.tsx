@@ -1,11 +1,16 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { getSettings } from "@/lib/data";
+import { getGallery, getMenu, getSettings } from "@/lib/data";
+import { isOrderable } from "@/lib/menu";
 import { OrderChoiceProvider, type OrderChoiceInfo } from "@/components/order-choice";
 import { CartToast } from "@/components/cart-toast";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
-  const settings = await getSettings();
+  const [settings, menu, gallery] = await Promise.all([getSettings(), getMenu(), getGallery(1)]);
+  // "Order now" appears only when something can actually be ordered online.
+  const canOrder = Boolean(settings?.accepting_orders) && menu.some(isOrderable);
+  // The gallery link appears once the café has added its own photos.
+  const showGallery = gallery.length > 0;
   const types = settings?.enabled_order_types ?? ["pickup"];
   const orderInfo: OrderChoiceInfo = {
     pickup: types.includes("pickup"),
@@ -16,16 +21,16 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     deliveryArea: settings?.delivery_area ?? null,
     deliveryFee: Number(settings?.delivery_fee ?? 0),
     phone: settings?.phone ?? null,
-    acceptingOrders: settings?.accepting_orders ?? false,
+    acceptingOrders: canOrder,
   };
   return (
     <OrderChoiceProvider info={orderInfo}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-espresso focus:px-4 focus:py-2 focus:text-ivory">
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader canOrder={canOrder} showGallery={showGallery} />
       <main id="main">{children}</main>
-      <SiteFooter settings={settings} />
+      <SiteFooter settings={settings} showGallery={showGallery} />
       <CartToast />
     </OrderChoiceProvider>
   );

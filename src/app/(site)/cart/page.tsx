@@ -4,6 +4,9 @@ import { PageIntro } from "@/components/page-intro";
 import { CartView } from "@/components/cart-view";
 import { OrderMethodBar } from "@/components/order-method-bar";
 
+// Public and the same for everyone: served from the cache, refreshed when the owner saves changes.
+export const revalidate = 600;
+
 export const metadata: Metadata = { title: "Cart", robots: { index: false } };
 
 export default async function CartPage() {

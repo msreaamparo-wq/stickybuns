@@ -37,7 +37,8 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
   return (
     <>
       <PanelHeader title="Menu">
-        <Link href="/owner/menu/new" className="btn btn-primary btn-sm">Add menu item</Link>
+        <Link href="/owner/menu/review" className="btn btn-primary btn-sm">Review prices</Link>
+        <Link href="/owner/menu/new" className="btn btn-secondary btn-sm">Add menu item</Link>
       </PanelHeader>
       <nav aria-label="Filter menu items" className="mb-6 flex flex-wrap gap-1">
         {Object.entries(VIEWS).map(([k, label]) => (
@@ -50,8 +51,8 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
       {view !== "archived" && all.some((p) => !p.price_approved && !p.archived_at) && (
         <p className="mb-6 max-w-3xl text-[0.9375rem] text-warmgray">
           Starter items came from the café&apos;s public menu photo. Items marked &ldquo;Price to confirm&rdquo; show on the website but
-          can&apos;t be ordered yet. For each one: open it, confirm the name, set the real price or options (like Hot and Iced), and tick
-          &ldquo;Price approved&rdquo;. It can then be ordered online.
+          can&apos;t be ordered yet. Use <Link href="/owner/menu/review" className="link">Review prices</Link> to check every
+          price, name the options and approve many items at once.
         </p>
       )}
       {groups.length === 0 ? (

@@ -1,5 +1,6 @@
 "use server";
 import { z } from "zod";
+import { notify } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/format";
 import type { ActionResult } from "@/lib/types";
@@ -63,6 +64,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<ActionResult<P
     p_pickup_at: v.orderType === "pickup" && v.pickupAt ? v.pickupAt : null,
   });
   if (error || !data) return { ok: false, error: friendlyError(error?.message) };
+  void notify({ type: "order_placed", orderNumber: data.order_number, orderType: v.orderType, total: Number(data.total) });
   return {
     ok: true,
     data: { orderNumber: data.order_number, trackingToken: data.tracking_token, total: Number(data.total) },

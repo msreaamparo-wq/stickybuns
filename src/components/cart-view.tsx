@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { cart, cartSubtotal, useCart, useOrderMethod } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
-import type { Product } from "@/lib/types";
+import type { MenuProduct } from "@/lib/types";
 import { ProductImage } from "./photo";
 import type { ArtKind } from "./menu-art";
 import { ProductCard } from "./product-card";
@@ -58,7 +58,7 @@ export function CartView({
 }: {
   serviceFee: number;
   deliveryFee?: number;
-  suggestions?: Product[];
+  suggestions?: MenuProduct[];
 }) {
   const items = useCart();
   const method = useOrderMethod();

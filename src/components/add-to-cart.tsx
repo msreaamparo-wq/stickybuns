@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cart } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
-import type { Product } from "@/lib/types";
+import type { MenuProduct } from "@/lib/types";
 import { CheckIcon, PlusIcon } from "./icons";
 
 export function AddToCart({
@@ -11,7 +11,7 @@ export function AddToCart({
   art,
   imageUrl,
 }: {
-  product: Product;
+  product: MenuProduct;
   compact?: boolean;
   art?: string;
   /** The picture to show in the cart: the item's own photo or its representative one. */

@@ -8,13 +8,23 @@ import { PlusIcon, TrashIcon } from "../icons";
 
 type Opt = { id?: string; variant_name: string; price: string; is_active: boolean };
 
-export function ProductForm({ product, categories }: { product: Product | null; categories: Category[] }) {
+export function ProductForm({
+  product,
+  categories,
+  prefill,
+}: {
+  product: Product | null;
+  categories: Category[];
+  /** Starting values for a new item (from a "Start a draft" link). Nothing is saved until Save. */
+  prefill?: { name?: string; categoryId?: string };
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [name, setName] = useState(product?.name ?? "");
-  const [categoryId, setCategoryId] = useState<string>(product?.category_id ?? categories[0]?.id ?? "");
+  const [name, setName] = useState(product?.name ?? prefill?.name ?? "");
+  const [categoryId, setCategoryId] = useState<string>(product?.category_id ?? prefill?.categoryId ?? categories[0]?.id ?? "");
+  const [menuGroup, setMenuGroup] = useState(product?.menu_group ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [basePrice, setBasePrice] = useState(product?.base_price === null || product?.base_price === undefined ? "" : String(product.base_price));
   const [image, setImage] = useState<string | null>(product?.image_url ?? null);
@@ -36,6 +46,7 @@ export function ProductForm({ product, categories }: { product: Product | null; 
       name,
       category_id: categoryId || null,
       description,
+      menu_group: menuGroup,
       base_price: usesOptions ? "" : basePrice,
       image_url: image,
       is_available: available,
@@ -82,6 +93,15 @@ export function ProductForm({ product, categories }: { product: Product | null; 
               ))}
             </select>
           </div>
+        </div>
+        <div className="max-w-md">
+          <label htmlFor="p-group" className="field-label">
+            Group within the category <span className="font-normal text-warmgray">(optional)</span>
+          </label>
+          <input id="p-group" className="input" value={menuGroup} onChange={(e) => setMenuGroup(e.target.value)} maxLength={40} aria-describedby="p-group-hint" />
+          <p id="p-group-hint" className="mt-1 text-[0.875rem] text-warmgray">
+            For example &ldquo;Iced&rdquo; or &ldquo;Matcha&rdquo;. The menu shows group headings once a category has two or more groups.
+          </p>
         </div>
         <div>
           <label htmlFor="p-desc" className="field-label">Description <span className="font-normal text-warmgray">(optional)</span></label>

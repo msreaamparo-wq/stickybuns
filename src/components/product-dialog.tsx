@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import type { Product } from "@/lib/types";
+import type { MenuProduct } from "@/lib/types";
 import { cart } from "@/lib/cart";
 import { formatPeso, telHref } from "@/lib/format";
 import { ProductImage } from "./photo";
@@ -16,7 +16,7 @@ export function ProductDialog({
   phone,
   onClose,
 }: {
-  product: Product | null;
+  product: MenuProduct | null;
   categoryName?: string;
   phone?: string | null;
   onClose: () => void;
@@ -58,7 +58,7 @@ function Details({
   phone,
   onDone,
 }: {
-  product: Product;
+  product: MenuProduct;
   categoryName?: string;
   phone?: string | null;
   onDone: () => void;

@@ -18,7 +18,7 @@ Search an ID on unsplash.com (or open `https://images.unsplash.com/<id>`) to see
 | tarts | `photo-1583338917451-face2751d8d5` | Fruit tarts in a bakery display |
 | espresso | `photo-1572286258217-40142c1c6a70` | An espresso in a cup on a saucer |
 | americano | `photo-1514432324607-a09d9b4aefdd` | A mug of black coffee |
-| classic latte | `photo-1509042239860-f550ce710b93` | A latte in a mug |
+| classic latte | `photo-1529892485617-25f63cd7b1e9` | A café latte seen from above on a table |
 | flat white | `photo-1512568400610-62da28bc8a13` | A flat white with heart latte art, from above |
 | cappuccino | `photo-1632845407875-10b4d85e6bf8` | A cappuccino on a saucer |
 | spanish latte | `photo-1461023058943-07fcbe16d735` | An iced latte in a glass |
@@ -56,15 +56,8 @@ Search an ID on unsplash.com (or open `https://images.unsplash.com/<id>`) to see
 | almond croissants | `photo-1710220988376-16dbd51fd1de` | Croissants topped with almonds |
 | banana loaf | `photo-1767065887793-f68f736ea9d6` | Slices of banana bread on a board |
 | sandwiches | `photo-1528736235302-52922df5c122` | A sandwich with cheese on a plate |
-| pastries | `photo-1568254183919-78a4f43a2877` | Pastries and breads on a display shelf |
 | chocolate custard | `photo-1673551494277-92204546b504` | Bowls of chocolate custard |
 | cakes | `photo-1571115177098-24ec42ed204d` | A layered cake |
 | cake slices | `photo-1517427294546-5aa121f68e8a` | A slice of chocolate cake with a fork |
-| cakesicles | `photo-1767129788040-7224b261ab0d` | Chocolate-coated cake on sticks |
-| coffee | `photo-1509042239860-f550ce710b93` | A latte in a mug |
-| frappe | `photo-1534449369274-82e4ad08bf35` | A blended coffee in a glass |
-| barista | `photo-1760662018512-e881f06d0fe0` | An iced coffee with caramel drizzle |
-| pastr | `photo-1623334044303-241021148842` | A tray of croissants |
-| cake | `photo-1517427294546-5aa121f68e8a` | A slice of chocolate cake |
 
 Defined in `src/lib/stock-photos.ts`. When a photo is replaced or added there, update this file.

@@ -3,7 +3,7 @@ import type { OrderFilters } from "@/lib/order-filters";
 
 export function OrderFiltersForm({ action, filters, statuses = true }: { action: string; filters: OrderFilters; statuses?: boolean }) {
   return (
-    <form action={action} className="panel mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
+    <form action={action} className="panel mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
       <div>
         <label htmlFor="f-q" className="field-label text-[0.875rem]">Search</label>
         <input id="f-q" name="q" defaultValue={filters.q} className="input min-h-10 py-2" placeholder="Order number, name or phone" />
@@ -26,6 +26,15 @@ export function OrderFiltersForm({ action, filters, statuses = true }: { action:
           <option value="unpaid">Unpaid</option>
           <option value="paid">Paid</option>
           <option value="refunded">Refunded</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="f-type" className="field-label text-[0.875rem]">Type</label>
+        <select id="f-type" name="type" defaultValue={filters.type ?? ""} className="input min-h-10 py-2">
+          <option value="">Any type</option>
+          <option value="pickup">Pickup</option>
+          <option value="dine_in">Dine-in</option>
+          <option value="delivery">Delivery</option>
         </select>
       </div>
       <div>
