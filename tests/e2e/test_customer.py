@@ -44,3 +44,26 @@ def test_order_from_the_menu_panel(new_page):
     order = mock_state()["lastOrder"]
     assert order["p_customer_name"] == "Panel Customer"
     assert order["p_order_type"] == "pickup"
+
+
+def test_order_stays_findable_after_leaving_and_refreshing(new_page):
+    page = new_page()
+    page.goto("/menu")
+    card = page.locator("article", has=page.get_by_role("heading", name="Cappuccino", exact=True)).first
+    card.get_by_role("button", name="Add to cart").click()
+    panel = page.locator("aside", has=page.get_by_role("heading", name="Your order"))
+    panel.get_by_label("Full name").fill("Return Customer")
+    panel.get_by_label("Phone number").fill("0917 765 4321")
+    panel.get_by_role("button", name="Place order").click()
+    page.wait_for_url(re.compile(r"/order-tracking"))
+    number = mock_state()["lastOrder"] and "SB-261205-ABC12"
+    page.reload()
+    expect(page.get_by_role("heading", name=number)).to_be_visible()
+    # Back on the menu after a refresh, a bar leads to the order.
+    page.goto("/menu")
+    page.reload()
+    page.get_by_role("link", name="Track your order").click()
+    expect(page.get_by_role("heading", name=number)).to_be_visible()
+    # The tracking page with no order in the link opens the latest order by itself.
+    page.goto("/order-tracking")
+    expect(page.get_by_role("heading", name=number)).to_be_visible()

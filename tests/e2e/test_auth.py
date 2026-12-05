@@ -37,6 +37,7 @@ def test_wrong_role_is_turned_away(new_page, role, path, login):
 
 def test_owner_reaches_the_overview(new_page):
     page = new_page("owner")
-    page.goto("/owner/dashboard")
-    expect(page.get_by_role("heading", name="Orders waiting to be accepted")).to_be_visible()
-    expect(page.get_by_role("heading", name="Needs your input")).to_be_visible()
+    page.goto("/owner")
+    expect(page).to_have_url(re.compile(r"/owner/dashboard"))
+    expect(page.get_by_role("heading", name="Waiting to be accepted")).to_be_visible()
+    expect(page.get_by_role("heading", name="To do")).to_be_visible()
