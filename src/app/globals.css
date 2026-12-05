@@ -363,6 +363,44 @@
     border-color: var(--color-beige);
   }
 
+  /* Landing hero: full-width photo with an espresso fade behind the words */
+  .hero-photo-shade {
+    background:
+      linear-gradient(180deg, rgb(34 20 13 / 0.55) 0%, rgb(34 20 13 / 0) 24%),
+      linear-gradient(90deg, rgb(34 20 13 / 0.88) 0%, rgb(34 20 13 / 0.66) 40%, rgb(34 20 13 / 0.2) 75%, rgb(34 20 13 / 0.06) 100%);
+  }
+  @media (max-width: 767px) {
+    .hero-photo-shade {
+      background: linear-gradient(180deg, rgb(34 20 13 / 0.6) 0%, rgb(34 20 13 / 0.35) 28%, rgb(34 20 13 / 0.82) 62%, rgb(34 20 13 / 0.94) 100%);
+    }
+  }
+
+  /* Header: transparent over the landing photo, solid cream once scrolled */
+  .site-header {
+    background: var(--color-ivory);
+    border-color: var(--color-beige);
+    color: var(--color-espresso);
+    transition:
+      background-color 250ms var(--ease-cafe),
+      border-color 250ms var(--ease-cafe),
+      color 250ms var(--ease-cafe);
+  }
+  .site-header.is-overlay {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-ivory);
+  }
+  .site-header.is-overlay .nav-link,
+  .site-header.is-overlay .nav-link[aria-current="page"] {
+    color: var(--color-ivory);
+  }
+  .site-header.is-overlay .nav-link:hover {
+    color: #ecd9bd;
+  }
+  .site-header.is-overlay .nav-link::after {
+    background: #ecd9bd;
+  }
+
   /* Menu: category tabs with an underline that marks the active one */
   .menu-tab {
     position: relative;
