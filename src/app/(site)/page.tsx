@@ -59,7 +59,7 @@ export default async function HomePage() {
   return (
     <>
       {/* 1. Hero */}
-      <section className="hero-photo relative -mt-[73px] flex min-h-[min(88svh,840px)] items-end overflow-hidden bg-espresso text-ivory md:items-center">
+      <section className="hero-photo relative -mt-[73px] flex h-[100svh] min-h-[560px] items-end overflow-hidden bg-espresso text-ivory md:items-center">
         <Image
           src={settings?.hero_image_url ?? STOCK.coffeeAndBreads.src}
           alt={settings?.hero_image_url ? "Coffee and pastries at Stickybuns Cafe" : STOCK.coffeeAndBreads.alt}
