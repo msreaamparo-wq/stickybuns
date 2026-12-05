@@ -29,6 +29,13 @@ export type BusinessSettings = {
   delivery_confirmed: boolean;
   delivery_fee: number;
   delivery_area: string | null;
+  /** The café's own map location; null until set. With it, the delivery fee goes by distance. */
+  cafe_lat?: number | null;
+  cafe_lng?: number | null;
+  /** The base delivery fee covers up to this many km; each started km after adds delivery_per_km. */
+  delivery_base_km?: number | string;
+  delivery_per_km?: number | string;
+  delivery_max_km?: number | string;
   scheduled_pickup: boolean;
   updated_at: string;
 };

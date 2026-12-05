@@ -77,3 +77,22 @@ describe("public menu helpers", () => {
     expect(g.map((x) => x.name)).toEqual(["Hot", "Iced", "More"]);
   });
 });
+
+import { distanceKm, quoteDelivery } from "@/lib/delivery";
+
+describe("delivery by distance (same rule as the database test)", () => {
+  const rule = { cafe: { lat: 10, lng: 124 }, baseFee: 50, baseKm: 4, perKm: 15, maxKm: 15 };
+  it("charges the base fee nearby and adds each started km after", () => {
+    expect(quoteDelivery(rule, { lat: 10.02, lng: 124 })).toMatchObject({ ok: true, fee: 50 });
+    expect(quoteDelivery(rule, { lat: 10.05, lng: 124 })).toMatchObject({ ok: true, fee: 80 });
+  });
+  it("refuses pins past the limit", () => {
+    expect(quoteDelivery(rule, { lat: 10.2, lng: 124 }).ok).toBe(false);
+  });
+  it("keeps the flat fee until the café's location is set", () => {
+    expect(quoteDelivery({ ...rule, cafe: null }, { lat: 11, lng: 125 })).toEqual({ ok: true, km: null, fee: 50 });
+  });
+  it("measures about 111 km per degree of latitude", () => {
+    expect(distanceKm({ lat: 0, lng: 0 }, { lat: 1, lng: 0 })).toBeCloseTo(111.2, 0);
+  });
+});

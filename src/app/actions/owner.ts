@@ -223,6 +223,10 @@ const settingsSchema = z
     service_fee: z.coerce.number().min(0).max(1000),
     delivery_fee: z.coerce.number().min(0, "Delivery fee can't be negative").max(1000),
     delivery_area: z.string().trim().max(200),
+    cafe_location: z.string().trim().max(60).regex(/^$|^-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?$/, "Paste the café's location as latitude, longitude"),
+    delivery_base_km: z.coerce.number().min(0).max(100),
+    delivery_per_km: z.coerce.number().min(0, "The fee per km can't be negative").max(1000),
+    delivery_max_km: z.coerce.number().gt(0, "Set how far the café delivers").max(100),
     scheduled_pickup: z.boolean(),
   })
   .superRefine((v, ctx) => {
@@ -254,6 +258,9 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
       gcash_account_name: v.gcash_account_name || null,
       gcash_number: v.gcash_number.replace(/\s/g, "") || null,
       delivery_area: v.delivery_area || null,
+      cafe_location: undefined,
+      cafe_lat: v.cafe_location ? Number(v.cafe_location.split(",")[0]) : null,
+      cafe_lng: v.cafe_location ? Number(v.cafe_location.split(",")[1]) : null,
     })
     .eq("id", 1);
   if (error) return fail(error);

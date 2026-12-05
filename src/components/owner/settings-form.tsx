@@ -31,6 +31,10 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
     service_fee: String(s.service_fee ?? 0),
     delivery_fee: String(s.delivery_fee ?? 0),
     delivery_area: s.delivery_area ?? "",
+    cafe_location: s.cafe_lat != null && s.cafe_lng != null ? `${s.cafe_lat}, ${s.cafe_lng}` : "",
+    delivery_base_km: String(s.delivery_base_km ?? 4),
+    delivery_per_km: String(s.delivery_per_km ?? 0),
+    delivery_max_km: String(s.delivery_max_km ?? 15),
     scheduled_pickup: s.scheduled_pickup ?? true,
   });
   const [hours, setHours] = useState(
@@ -144,6 +148,25 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
               <div>
                 <label htmlFor="s-dfee" className="field-label">Delivery fee (₱)</label>
                 <input id="s-dfee" type="number" min="0" max="1000" step="0.01" className="input tabular" value={v.delivery_fee} onChange={(e) => set("delivery_fee", e.target.value)} />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="s-cloc" className="field-label">Café location on the map (latitude, longitude)</label>
+                <input id="s-cloc" className="input tabular" placeholder="9.76, 124.48" value={v.cafe_location} onChange={(e) => set("cafe_location", e.target.value)} />
+                <p className="field-hint">In Google Maps, press and hold on the café: the numbers it shows go here. With a location set, the fee goes by distance.</p>
+              </div>
+              <div className="grid grid-cols-3 gap-3 sm:col-span-2">
+                <div>
+                  <label htmlFor="s-dbase" className="field-label">Base fee covers (km)</label>
+                  <input id="s-dbase" type="number" min="0" max="100" step="0.5" className="input tabular" value={v.delivery_base_km} onChange={(e) => set("delivery_base_km", e.target.value)} />
+                </div>
+                <div>
+                  <label htmlFor="s-dper" className="field-label">Each km after (₱)</label>
+                  <input id="s-dper" type="number" min="0" max="1000" step="1" className="input tabular" value={v.delivery_per_km} onChange={(e) => set("delivery_per_km", e.target.value)} />
+                </div>
+                <div>
+                  <label htmlFor="s-dmax" className="field-label">Delivers up to (km)</label>
+                  <input id="s-dmax" type="number" min="1" max="100" step="0.5" className="input tabular" value={v.delivery_max_km} onChange={(e) => set("delivery_max_km", e.target.value)} />
+                </div>
               </div>
             </div>
           )}

@@ -38,8 +38,11 @@ export function DeliveryPin({
   value,
   onChange,
   onUnavailable,
+  rule,
 }: {
   value: Pin | null;
+  /** The café's location and delivery limits, to draw on the map. */
+  rule?: { cafe: Pin | null; baseKm: number; maxKm: number };
   onChange: (p: Pin | null) => void;
   /** Called when the map can't load, so a typed address is accepted on its own. */
   onUnavailable?: () => void;
@@ -64,6 +67,35 @@ export function DeliveryPin({
           maxZoom: 19,
           attribution: "© OpenStreetMap contributors",
         }).addTo(m);
+        if (rule?.cafe) {
+          // The café, the area the base fee covers, and the furthest the café delivers.
+          L.circle([rule.cafe.lat, rule.cafe.lng], {
+            radius: rule.maxKm * 1000,
+            color: "#c9945e",
+            weight: 2,
+            dashArray: "6 6",
+            fill: false,
+            interactive: false,
+          }).addTo(m);
+          L.circle([rule.cafe.lat, rule.cafe.lng], {
+            radius: rule.baseKm * 1000,
+            color: "#2f6b3f",
+            weight: 2,
+            fillColor: "#2f6b3f",
+            fillOpacity: 0.06,
+            interactive: false,
+          }).addTo(m);
+          L.circleMarker([rule.cafe.lat, rule.cafe.lng], {
+            radius: 6,
+            color: "#fffdf9",
+            weight: 2,
+            fillColor: "#2b1a10",
+            fillOpacity: 1,
+            interactive: false,
+          })
+            .bindTooltip("Stickybuns Cafe", { direction: "top" })
+            .addTo(m);
+        }
         const report = () => {
           const c = m.getCenter();
           onChange({
@@ -100,7 +132,7 @@ export function DeliveryPin({
     return () => {
       cancelled = true;
     };
-  }, [open, value, onChange, onUnavailable]);
+  }, [open, value, onChange, onUnavailable, rule]);
 
   useEffect(() => () => map.current?.remove(), []);
 

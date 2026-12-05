@@ -96,17 +96,33 @@ export default async function MenuPage() {
           </div>
         ) : (
           <>
-            {settings?.accepting_orders && products.some(isOrderable) && <OrderMethodBar />}
+            {settings?.accepting_orders && products.some(isOrderable) && (
+              <OrderMethodBar />
+            )}
             <MenuBrowser
               products={products}
               categories={categories}
               phone={settings?.phone}
               checkout={{
-                orderTypes: (settings?.enabled_order_types ?? ["pickup"]).filter((t) => t !== "delivery" || settings?.delivery_confirmed),
+                orderTypes: (
+                  settings?.enabled_order_types ?? ["pickup"]
+                ).filter(
+                  (t) => t !== "delivery" || settings?.delivery_confirmed,
+                ),
                 acceptingOrders: Boolean(settings?.accepting_orders),
                 serviceFee: Number(settings?.service_fee ?? 0),
                 deliveryFee: Number(settings?.delivery_fee ?? 0),
                 deliveryArea: settings?.delivery_area ?? null,
+                delivery: {
+                  cafe:
+                    settings?.cafe_lat != null && settings?.cafe_lng != null
+                      ? { lat: settings.cafe_lat, lng: settings.cafe_lng }
+                      : null,
+                  baseFee: Number(settings?.delivery_fee ?? 0),
+                  baseKm: Number(settings?.delivery_base_km ?? 4),
+                  perKm: Number(settings?.delivery_per_km ?? 0),
+                  maxKm: Number(settings?.delivery_max_km ?? 15),
+                },
               }}
             />
             {settings?.accepting_orders && products.some(isOrderable) && (

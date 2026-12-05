@@ -28,6 +28,9 @@ const orderSchema = z
     deliveryAddress: z.string().trim().max(300, "Delivery address is too long").optional().default(""),
     // ISO timestamp of a chosen pickup slot; empty means as soon as possible.
     pickupAt: z.union([z.literal(""), z.iso.datetime()]).optional().default(""),
+    // The customer's map pin for delivery. The database works out the distance and the fee.
+    deliveryLat: z.number().min(-90).max(90).nullable().optional().default(null),
+    deliveryLng: z.number().min(-180).max(180).nullable().optional().default(null),
   })
   .refine((v) => v.orderType !== "dine_in" || v.tableNumber.length > 0, { message: "Enter your table number", path: ["tableNumber"] })
   .refine((v) => v.orderType !== "delivery" || v.deliveryAddress.length >= 10, {
@@ -62,6 +65,9 @@ export async function placeOrder(input: PlaceOrderInput): Promise<ActionResult<P
     p_instructions: v.instructions || null,
     p_delivery_address: v.orderType === "delivery" ? v.deliveryAddress : null,
     p_pickup_at: v.orderType === "pickup" && v.pickupAt ? v.pickupAt : null,
+    ...(v.orderType === "delivery" && v.deliveryLat !== null && v.deliveryLng !== null
+      ? { p_delivery_lat: v.deliveryLat, p_delivery_lng: v.deliveryLng }
+      : {}),
   });
   if (error || !data) return { ok: false, error: friendlyError(error?.message) };
   void notify({ type: "order_placed", orderNumber: data.order_number, orderType: v.orderType, total: Number(data.total) });

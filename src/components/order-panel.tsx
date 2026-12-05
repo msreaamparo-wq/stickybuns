@@ -9,6 +9,8 @@ import type { OrderType } from "@/lib/types";
 import { QuantityStepper } from "./cart-view";
 import { CloseIcon } from "./icons";
 import { DeliveryPin } from "./delivery-pin";
+import { quoteDelivery, type DeliveryRule } from "@/lib/delivery";
+import { usePlaceName } from "@/lib/use-place-name";
 
 export type PanelCheckout = {
   orderTypes: OrderType[];
@@ -16,6 +18,7 @@ export type PanelCheckout = {
   serviceFee: number;
   deliveryFee: number;
   deliveryArea: string | null;
+  delivery: DeliveryRule;
 };
 
 const PHONE = /^\+?\d{7,15}$/;
@@ -105,7 +108,14 @@ function OrderContent({
   const subtotal = cartSubtotal(items);
   const fee = checkout.serviceFee || 0;
   const delivering = type === "delivery";
-  const deliveryFee = delivering ? checkout.deliveryFee || 0 : 0;
+  const quote =
+    delivering && pin ? quoteDelivery(checkout.delivery, pin) : null;
+  const deliveryFee = delivering
+    ? quote?.ok
+      ? quote.fee
+      : checkout.deliveryFee || 0
+    : 0;
+  const placeName = usePlaceName(delivering ? pin : null);
   const total = subtotal + fee + deliveryFee;
   const missing = [
     name.trim().length < 2 && "your name",
@@ -113,6 +123,7 @@ function OrderContent({
     type === "dine_in" && !table.trim() && "your table number",
     delivering && address.trim().length < 10 && "your delivery address",
     delivering && !pin && !noMap && "your location on the map",
+    quote && !quote.ok && "a location within our delivery area",
   ].filter(Boolean) as string[];
 
   function place() {
@@ -131,6 +142,8 @@ function OrderContent({
         phone,
         orderType: type,
         tableNumber: type === "dine_in" ? table : "",
+        deliveryLat: delivering && pin ? pin.lat : null,
+        deliveryLng: delivering && pin ? pin.lng : null,
         paymentMethod: "cash",
         instructions: note,
         deliveryAddress:
@@ -279,7 +292,25 @@ function OrderContent({
             value={pin}
             onChange={setPin}
             onUnavailable={mapFailed}
+            rule={checkout.delivery}
           />
+          {pin && (
+            <div role="status">
+              {placeName && <p className="font-semibold">{placeName}</p>}
+              {quote?.ok ? (
+                <p className="tabular font-medium text-success">
+                  {quote.km !== null
+                    ? `About ${quote.km.toFixed(1)} km from us · `
+                    : ""}
+                  delivery fee {formatPeso(quote.fee)}
+                </p>
+              ) : quote ? (
+                <p className="font-medium text-danger">
+                  About {quote.km.toFixed(1)} km from us. {quote.reason}.
+                </p>
+              ) : null}
+            </div>
+          )}
           {!pin && (
             <p className="text-[0.8125rem] text-warmgray">
               Location is off. Tap &ldquo;Set my delivery location&rdquo; and
