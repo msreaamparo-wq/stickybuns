@@ -5,7 +5,18 @@ import { formatPeso } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { CheckIcon, PlusIcon } from "./icons";
 
-export function AddToCart({ product, compact = false, art }: { product: Product; compact?: boolean; art?: string }) {
+export function AddToCart({
+  product,
+  compact = false,
+  art,
+  imageUrl,
+}: {
+  product: Product;
+  compact?: boolean;
+  art?: string;
+  /** The picture to show in the cart: the item's own photo or its representative one. */
+  imageUrl?: string | null;
+}) {
   const variants = product.variants ?? [];
   const [variantId, setVariantId] = useState<string>(variants[0]?.id ?? "");
   const [added, setAdded] = useState(false);
@@ -28,7 +39,7 @@ export function AddToCart({ product, compact = false, art }: { product: Product;
       name: product.name,
       variantName: variant?.variant_name ?? null,
       unitPrice: price,
-      imageUrl: product.image_url,
+      imageUrl: imageUrl ?? product.image_url,
       art,
     });
     setAdded(true);
