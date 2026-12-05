@@ -633,9 +633,39 @@ async function rpc(name, req, res, uid) {
         completed: 1,
         cancelled: 1,
       },
-      series: [],
-      best_sellers: [],
+      series: (() => {
+        const out = [];
+        const vals = [980, 1120, 0, 1340, 1520, 1980, 1460];
+        const f = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
+        for (let i = 6; i >= 0; i--) {
+          const d = f.format(new Date(Date.now() - i * 86400000));
+          if (vals[6 - i]) out.push({ bucket: `${d}T00:00:00`, revenue: vals[6 - i], orders: Math.round(vals[6 - i] / 200) });
+        }
+        return out;
+      })(),
+      best_sellers: [
+        { name: "Spanish Latte", quantity: 6, revenue: 900 },
+        { name: "Americano", quantity: 4, revenue: 480 },
+        { name: "Dirty Matcha", quantity: 3, revenue: 450 },
+      ],
       by_category: [],
+    });
+  }
+  if (name === "sb_sales_analytics") {
+    return send(res, 200, {
+      current: { paid_revenue: 1460, paid_orders: 4, total_orders: 7, cancelled_orders: 1 },
+      previous: { paid_revenue: 1300, paid_orders: 5, total_orders: 6, cancelled_orders: 0 },
+      previous_series: (() => {
+        const vals = [860, 1040, 0, 1210, 1600, 1720, 1300];
+        const f = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
+        return vals.map((v, j) => ({ bucket: `${f.format(new Date(Date.now() - (13 - j) * 86400000))}T00:00:00`, revenue: v })).filter((x) => x.revenue);
+      })(),
+      by_hour: { 9: 1, 10: 2, 14: 3, 15: 1 },
+      by_weekday: { 6: 7 },
+      by_type: { pickup: { orders: 3, revenue: 870 }, dine_in: { orders: 3, revenue: 590 }, delivery: { orders: 1, revenue: 0 } },
+      by_payment: { cash: { orders: 6, revenue: 1310 }, gcash: { orders: 1, revenue: 150 } },
+      customers: 6,
+      returning_customers: 2,
     });
   }
   if (name === "sb_ensure_customer_profile") return send(res, 200, null);

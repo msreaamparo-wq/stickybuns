@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "./supabase/server";
+import { normaliseAnalytics } from "./analytics";
 
 export type SalesReport = {
   paid_revenue: number;
@@ -82,4 +83,16 @@ export function fillSeries(series: SalesReport["series"], from: Date, to: Date, 
     out.push(have.get(k) ?? { bucket: bucket === "day" ? `${day}T00:00:00` : `${k}-01T00:00:00`, revenue: 0, orders: 0 });
   }
   return out.length > 400 ? series : out;
+}
+
+/** Calls the owner-only sb_sales_analytics database function (busy hours, splits, comparison period). */
+export async function salesAnalytics(from: Date, to: Date, prevFrom?: Date, prevTo?: Date) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("sb_sales_analytics", {
+    p_from: from.toISOString(),
+    p_to: to.toISOString(),
+    ...(prevFrom && prevTo ? { p_prev_from: prevFrom.toISOString(), p_prev_to: prevTo.toISOString() } : {}),
+  });
+  if (error) return { analytics: null, error: error.message };
+  return { analytics: normaliseAnalytics(data), error: null };
 }

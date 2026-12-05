@@ -5,10 +5,11 @@ import {
   formatDate,
   formatPeso,
   formatTime,
-  ORDER_STATUS_LABEL,
   ORDER_TYPE_LABEL,
 } from "@/lib/format";
-import { manilaStartOfDay, salesReport } from "@/lib/reports";
+import { fillSeries, manilaStartOfDay, salesAnalytics, salesReport } from "@/lib/reports";
+import { averageOrder, busiest, hourSeries, percentDelta } from "@/lib/analytics";
+import { C, CompareBars, Legend, TrendStat } from "@/components/owner/analytics-charts";
 import { queryOrders } from "@/lib/order-queries";
 import { createClient } from "@/lib/supabase/server";
 import { PLACEHOLDER_OPTION } from "@/lib/menu-review";
@@ -44,7 +45,9 @@ export default async function OwnerDashboard() {
   const start = manilaStartOfDay();
   const tomorrow = new Date(start.getTime() + 86400_000);
   const supabase = await createClient();
-  const [today, pending, recent, menu, inquiries, staff] = await Promise.all([
+  const DAY = 86400_000;
+  const weekFrom = new Date(start.getTime() - 6 * DAY);
+  const [today, pending, recent, menu, inquiries, staff, todayA, week, weekA] = await Promise.all([
     salesReport(start, tomorrow),
     supabase
       .from("sb_orders")
@@ -66,6 +69,9 @@ export default async function OwnerDashboard() {
       .select("id", { count: "exact", head: true })
       .eq("role", "staff")
       .eq("is_active", true),
+    salesAnalytics(start, tomorrow, new Date(start.getTime() - 7 * DAY), new Date(tomorrow.getTime() - 7 * DAY)),
+    salesReport(weekFrom, tomorrow, "day"),
+    salesAnalytics(weekFrom, tomorrow),
   ]);
   const t = today.report;
   const waiting = pending.count ?? 0;
@@ -108,23 +114,27 @@ export default async function OwnerDashboard() {
     },
   ].filter(Boolean) as { href: string; title: string; text: string }[];
 
-  const statuses = [
-    "pending",
-    "confirmed",
-    "preparing",
-    "ready",
-    "completed",
-    "cancelled",
-  ] as const;
-  const figures = [
-    { label: "Sales (paid)", value: formatPeso(t?.paid_revenue ?? 0) },
-    { label: "Orders", value: String(t?.total_orders ?? 0) },
-    {
-      label: "Unpaid",
-      value: formatPeso(t?.unpaid_total ?? 0),
-      hint: `${t?.unpaid_orders ?? 0} order${t?.unpaid_orders === 1 ? "" : "s"}`,
-    },
-  ];
+  const lastWeekday = new Date(start.getTime() - 7 * DAY).toLocaleDateString("en-PH", { weekday: "long", timeZone: "Asia/Manila" });
+  const vs = `vs last ${lastWeekday}`;
+  const cur = todayA.analytics?.current;
+  const prev = todayA.analytics?.previous;
+  const avg = cur ? averageOrder(cur) : null;
+  const prevAvg = prev ? averageOrder(prev) : null;
+  const weekSeries = week.report ? fillSeries(week.report.series, weekFrom, tomorrow, "day") : [];
+  const prevSeries = weekA.analytics ? fillSeries(weekA.analytics.previous_series.map((x) => ({ ...x, orders: 0 })), new Date(weekFrom.getTime() - 7 * DAY), weekFrom, "day") : [];
+  const chart = weekSeries.map((x, i) => ({
+    label: new Date(`${x.bucket.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-PH", { weekday: "short", timeZone: "UTC" }),
+    current: x.revenue,
+    previous: prevSeries[i]?.revenue ?? 0,
+  }));
+  const weekTotal = weekA.analytics?.current.paid_revenue ?? 0;
+  const weekDelta = weekA.analytics ? percentDelta(weekTotal, weekA.analytics.previous.paid_revenue) : null;
+  const top = (t?.best_sellers ?? []).slice(0, 3);
+  const busyHour = todayA.analytics ? busiest(hourSeries(todayA.analytics.by_hour)) : null;
+  const hourText = (h: number) => {
+    const f = (x: number) => `${x % 12 === 0 ? 12 : x % 12}`;
+    return `${f(h)}–${f(h + 1)} ${h + 1 < 12 || h + 1 === 24 ? "AM" : "PM"}`;
+  };
 
   return (
     <>
@@ -140,74 +150,71 @@ export default async function OwnerDashboard() {
         </p>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section
-          aria-labelledby="waiting-heading"
-          className={`flex flex-col justify-between gap-5 rounded-sm p-6 ${waiting > 0 ? "bg-espresso text-ivory" : "panel"}`}
-        >
-          <div>
-            <h2
-              id="waiting-heading"
-              className={`text-[0.9375rem] font-medium ${waiting > 0 ? "text-ivory" : ""}`}
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              Waiting to be accepted
-            </h2>
-            <p className="tabular mt-1 text-[3.5rem] leading-none font-semibold">
-              {waiting}
-            </p>
-            <p
-              className={`mt-2 text-[0.9375rem] ${waiting > 0 ? "text-ivory/80" : "text-warmgray"}`}
-            >
-              {waiting > 0
-                ? "Customers are waiting. Accept or decline on the order board."
-                : "Nothing is waiting. New orders ring on the order board."}
-            </p>
-          </div>
-          <Link
-            href="/staff/orders"
-            className={`btn self-start ${waiting > 0 ? "bg-ivory text-espresso hover:bg-cream" : "btn-secondary"}`}
-          >
-            Open the order board
-          </Link>
-        </section>
-
-        <section aria-labelledby="today-heading" className="panel p-6">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2
-              id="today-heading"
-              className="text-[0.9375rem] font-medium"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              Today
-            </h2>
-            <Link href="/owner/reports" className="link text-[0.875rem]">
-              Sales reports
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <TrendStat label="Sales today (paid)" value={formatPeso(t?.paid_revenue ?? 0)} delta={cur && prev ? percentDelta(cur.paid_revenue, prev.paid_revenue) : undefined} against={vs} />
+        <TrendStat label="Orders today" value={t?.total_orders ?? 0} delta={cur && prev ? percentDelta(cur.total_orders, prev.total_orders) : undefined} against={vs}
+          hint={t?.unpaid_orders ? `${formatPeso(t.unpaid_total)} unpaid in ${t.unpaid_orders} order${t.unpaid_orders === 1 ? "" : "s"}` : undefined} />
+        <TrendStat label="Average order" value={avg === null ? "–" : formatPeso(avg)} delta={avg !== null && prevAvg !== null ? percentDelta(avg, prevAvg) : cur ? null : undefined} against={vs} />
+        <div className={`flex h-full flex-col rounded-sm border p-5 ${waiting > 0 ? "border-caramel bg-caramel text-ivory" : "panel"}`}>
+          <dt className={`text-[0.8125rem] ${waiting > 0 ? "text-cream" : "text-warmgray"}`}>Waiting to be accepted</dt>
+          <dd className="tabular mt-1 text-[1.75rem] leading-tight font-semibold">{waiting}</dd>
+          <dd className="mt-auto pt-2">
+            <Link href="/staff/orders" className={`text-[0.875rem] font-medium underline underline-offset-4 ${waiting > 0 ? "text-ivory" : "text-caramel"}`}>
+              Open the order board
             </Link>
+          </dd>
+        </div>
+      </dl>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-12">
+        <section aria-labelledby="week-heading" className="panel p-5 lg:col-span-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="week-heading" className="text-[0.9375rem] font-semibold" style={{ fontFamily: "var(--font-sans)" }}>Sales, last 7 days</h2>
+            <Legend items={[{ label: "This week", colour: C.caramel }, { label: "Week before", colour: C.cream }]} />
           </div>
-          <dl className="mt-3 grid grid-cols-3 divide-x divide-beige">
-            {figures.map((f, i) => (
-              <div key={f.label} className={i === 0 ? "pr-4" : "px-4"}>
-                <dt className="text-[0.8125rem] text-warmgray">{f.label}</dt>
-                <dd className="tabular mt-1 text-[1.25rem] font-semibold sm:text-[1.5rem]">
-                  {f.value}
-                </dd>
-                {f.hint && (
-                  <dd className="text-[0.8125rem] text-warmgray">{f.hint}</dd>
-                )}
-              </div>
-            ))}
-          </dl>
-          <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t hairline pt-4 text-[0.8125rem] text-warmgray">
-            {statuses.map((s) => (
-              <li key={s}>
-                {ORDER_STATUS_LABEL[s]}{" "}
-                <span className="tabular font-semibold text-espresso">
-                  {t?.by_status?.[s] ?? 0}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {week.error || weekA.error ? (
+            <p role="alert" className="mt-3 text-danger">The chart couldn&apos;t load: {week.error ?? weekA.error}</p>
+          ) : chart.every((d) => !d.current && !d.previous) ? (
+            <p className="mt-3 py-10 text-center text-[0.9375rem] text-warmgray">No paid sales in the last two weeks yet. Orders count here once they are marked paid.</p>
+          ) : (
+            <div className="mt-4"><CompareBars label="Paid sales per day, this week and the week before" data={chart} /></div>
+          )}
+          <p className="mt-2 text-[0.875rem] text-warmgray">
+            This week {formatPeso(weekTotal)}
+            {weekDelta && (
+              <span className="font-semibold" style={{ color: weekDelta.direction === "flat" ? C.warmgray : weekDelta.good ? C.up : C.down }}>
+                {" · "}{weekDelta.direction === "up" ? "▲" : weekDelta.direction === "down" ? "▼" : ""} {weekDelta.text}
+              </span>
+            )}{" "}
+            vs the week before. <Link href="/owner/reports" className="link">Sales reports</Link>
+          </p>
+        </section>
+        <section aria-labelledby="top-heading" className="panel flex flex-col p-5 lg:col-span-4">
+          <h2 id="top-heading" className="text-[0.9375rem] font-semibold" style={{ fontFamily: "var(--font-sans)" }}>Top sellers today</h2>
+          {top.length === 0 ? (
+            <p className="mt-3 text-[0.9375rem] text-warmgray">Nothing paid yet today.</p>
+          ) : (
+            <ol className="mt-2 divide-y divide-beige">
+              {top.map((x, i) => (
+                <li key={x.name} className="flex items-center gap-3 py-2.5 text-[0.9375rem]">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-cream text-[0.8125rem] font-semibold text-caramel">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate">{x.name}</span>
+                  <span className="tabular text-[0.875rem] text-warmgray">{x.quantity} sold</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="mt-auto border-t hairline pt-4">
+            <h3 className="text-[0.9375rem] font-semibold">Busiest hour today</h3>
+            {busyHour ? (
+              <>
+                <p className="tabular mt-1 text-[1.375rem] font-semibold">{hourText(busyHour.hour)}</p>
+                <p className="text-[0.8125rem] text-warmgray">{busyHour.value} order{busyHour.value === 1 ? "" : "s"}</p>
+              </>
+            ) : (
+              <p className="mt-1 text-[0.9375rem] text-warmgray">No orders yet today.</p>
+            )}
+          </div>
         </section>
       </div>
 

@@ -39,7 +39,8 @@ def test_owner_reaches_the_overview(new_page):
     page = new_page("owner")
     page.goto("/owner")
     expect(page).to_have_url(re.compile(r"/owner/dashboard"))
-    expect(page.get_by_role("heading", name="Waiting to be accepted")).to_be_visible()
+    expect(page.get_by_text("Waiting to be accepted")).to_be_visible()
+    expect(page.get_by_role("link", name="Open the order board")).to_be_visible()
     expect(page.get_by_role("heading", name="To do")).to_be_visible()
 
 

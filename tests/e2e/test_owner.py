@@ -69,3 +69,31 @@ def test_group_records_are_flagged(new_page):
     page.goto("/owner/menu/review")
     expect(row(page, "Cakes")).to_contain_text("May be a group, not one item")
     expect(row(page, "Banana Loaf")).not_to_contain_text("May be a group")
+
+
+def test_overview_shows_week_chart_and_comparisons(new_page):
+    mock_reset()
+    page = new_page("owner")
+    page.goto("/owner/dashboard")
+    expect(page.get_by_role("heading", name="Sales, last 7 days")).to_be_visible()
+    expect(page.get_by_role("img", name="Paid sales per day, this week and the week before")).to_be_visible()
+    expect(page.get_by_text("Sales today (paid)")).to_be_visible()
+    expect(page.get_by_text("Up 12%")).to_be_visible()  # 1,460 against 1,300
+    expect(page.get_by_role("heading", name="Busiest hour today")).to_be_visible()
+    expect(page.get_by_text("2–3 PM")).to_be_visible()
+
+
+def test_reports_show_busy_times_and_splits(new_page):
+    mock_reset()
+    page = new_page("owner")
+    page.goto("/owner/reports")
+    expect(page.get_by_role("heading", name="Busy hours")).to_be_visible()
+    expect(page.get_by_role("img", name="Orders per hour of the day")).to_be_visible()
+    expect(page.get_by_role("heading", name="Busy days")).to_be_visible()
+    order = page.locator("section", has=page.get_by_role("heading", name="How customers order"))
+    expect(order).to_contain_text("Pickup")
+    expect(order).to_contain_text("43% · 3 orders")
+    pay = page.locator("section", has=page.get_by_role("heading", name="How they pay"))
+    expect(pay).to_contain_text("GCash")
+    expect(page.get_by_text("Cancel rate")).to_be_visible()
+    expect(page.get_by_text("14.3%")).to_be_visible()  # 1 of 7
