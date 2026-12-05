@@ -21,7 +21,7 @@ def test_rename_options_save_and_approve(new_page):
     expect(page.get_by_role("status")).to_contain_text("Saved 1 item")
 
     r.get_by_role("checkbox", name="Select Flat White").check()
-    page.get_by_role("button", name="Approve selected").click()
+    page.get_by_role("button", name="Approve", exact=True).click()
     dialog = page.get_by_role("dialog")
     expect(dialog).to_contain_text("Approve 1 item?")
     expect(dialog).to_contain_text("Hot ₱130.00")
@@ -58,7 +58,7 @@ def test_placeholder_options_cannot_be_approved(new_page):
     page = new_page("owner")
     page.goto("/owner/menu/review")
     row(page, "Matcha Latte").get_by_role("checkbox", name="Select Matcha Latte").check()
-    page.get_by_role("button", name="Approve selected").click()
+    page.get_by_role("button", name="Approve", exact=True).click()
     dialog = page.get_by_role("dialog")
     expect(dialog).to_contain_text("Rename the placeholder options")
     expect(dialog.get_by_role("button", name=re.compile(r"^Approve \d"))).to_be_disabled()

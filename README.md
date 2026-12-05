@@ -202,22 +202,38 @@ Security is enforced in the database, not only by hiding buttons:
 ```bash
 npm run verify     # lint + type check + unit tests + production build
 npm run test       # unit tests only (Vitest)
+npm run test:db    # every migration + the SQL security tests on a throwaway PostgreSQL
+npm run test:e2e   # browser tests (Playwright for Python) against a local Supabase stand-in
 ```
 
-The database security test, `supabase/tests/rls_security_test.sql`, runs 38 checks as a visitor, two customers, a staff member and an owner. They cover:
+**Database tests.** `scripts/db-test.sh` starts a temporary PostgreSQL (or uses `DATABASE_URL`), loads a small
+Supabase shim (`supabase/tests/shim`), applies every migration in order and runs each `supabase/tests/*_test.sql`.
+Nothing touches the real project. The files:
 
-- server-side pricing, and the tracking token
-- customers not seeing each other's orders
-- blocked role escalation
-- staff limits on prices and settings
-- payment before completion
-- refunds only by the owner
-- price snapshots
-- audit logging
+- `rls_security_test.sql` (38 checks): server-side pricing, the tracking token, customers not seeing each other's
+  orders, blocked role escalation, staff limits, payment before completion, owner-only refunds, price snapshots, audit
+  logging.
+- `menu_review_test.sql` (20 checks): approval needs real prices and real option names, the owner's save is atomic,
+  staff, customers and visitors can't use it, unapproved prices never reach visitors.
 
-Run it in the SQL Editor. It rolls everything back and finishes with `SB_TEST_RESULTS passed=38 failed=0`.
+Both also run in the Supabase SQL Editor: each rolls everything back and ends with `SB_TEST_RESULTS passed=N failed=0`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, type check, unit tests and the build on every push and pull request.
+**Browser tests.** `tests/e2e` uses Playwright for Python and `tests/e2e/mock-supabase.mjs`, a stand-in for the
+Supabase API with sample data, so no test ever places a real order. Build against the stand-in first:
+
+```bash
+pip install -r tests/e2e/requirements.txt && python -m playwright install chromium
+npm run mock &                                   # Supabase stand-in on port 54321
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=mock npm run build
+npm run test:e2e                                 # starts `next start` on port 3200 if needed
+```
+
+They cover the customer order, sign-in protection and roles, the owner's bulk price approval (including the public
+menu refreshing at once), zero-price and placeholder blocks, the staff board, and no sideways scrolling at 375 and
+768 px.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs all of it on every push and pull request, with no production
+credentials: lint, type check, unit tests, build and browser tests in one job, the database tests in another.
 
 ---
 

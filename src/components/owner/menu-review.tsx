@@ -82,6 +82,8 @@ export function MenuReview({ items, categories }: { items: ReviewItem[]; categor
   const [confirm, setConfirm] = useState<"approve" | "withdraw" | null>(null);
   const [busy, start] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
+  const more = useRef<HTMLDetailsElement>(null);
+  const closeMore = () => more.current?.removeAttribute("open");
 
   const catNames = useMemo(() => categories.map((c) => c.name), [categories]);
   const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
@@ -444,22 +446,37 @@ export function MenuReview({ items, categories }: { items: ReviewItem[]; categor
         )}
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t hairline bg-ivory/95 px-4 py-3 sm:mx-0 sm:px-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t hairline bg-ivory px-4 py-3 shadow-[0_-8px_24px_-16px_rgb(34_20_13/0.35)] sm:mx-0 sm:px-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
             <span className="tabular text-[0.9375rem] text-warmgray">{selected.size} selected</span>
             <button type="button" className="btn btn-primary btn-sm" disabled={busy || selected.size === 0} onClick={() => setConfirm("approve")}>
-              Approve selected
+              Approve
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" disabled={busy || approvedSelected.length === 0} onClick={() => setConfirm("withdraw")}>
-              Withdraw approval
-            </button>
-            <button type="button" className="btn btn-quiet btn-sm" disabled={busy || selected.size === 0} onClick={() => runVisibility(false)}>Hide</button>
-            <button type="button" className="btn btn-quiet btn-sm" disabled={busy || selected.size === 0} onClick={() => runVisibility(true)}>Show</button>
+            <details ref={more} className="relative">
+              <summary className="btn btn-quiet btn-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">More</summary>
+              <div className="absolute bottom-full left-0 mb-2 flex w-56 flex-col gap-1 rounded-sm border hairline bg-ivory p-2 shadow-lg">
+                <button type="button" className="btn btn-quiet btn-sm justify-start" disabled={busy || approvedSelected.length === 0}
+                  onClick={() => { closeMore(); setConfirm("withdraw"); }}>
+                  Withdraw approval
+                </button>
+                <button type="button" className="btn btn-quiet btn-sm justify-start" disabled={busy || selected.size === 0}
+                  onClick={() => { closeMore(); runVisibility(false); }}>
+                  Hide from menu
+                </button>
+                <button type="button" className="btn btn-quiet btn-sm justify-start" disabled={busy || selected.size === 0}
+                  onClick={() => { closeMore(); runVisibility(true); }}>
+                  Show on menu
+                </button>
+                <button type="button" className="btn btn-quiet btn-sm justify-start" disabled={busy || dirtyIds.length === 0}
+                  onClick={() => { closeMore(); discard(); }}>
+                  Discard unsaved changes
+                </button>
+              </div>
+            </details>
           </div>
           <div className="flex items-center gap-2">
             {dirtyIds.length > 0 && <span className="tabular text-[0.9375rem] text-warmgray">{dirtyIds.length} unsaved</span>}
-            <button type="button" className="btn btn-quiet btn-sm" disabled={busy || dirtyIds.length === 0} onClick={discard}>Discard</button>
             <button type="button" className="btn btn-primary btn-sm" disabled={busy || dirtyIds.length === 0} onClick={saveAll}>
               {busy ? "Saving…" : "Save changes"}
             </button>

@@ -1,0 +1,46 @@
+category,name,description,options,price,draft_price_unverified,available,approved,owner_notes
+Coffee,Espresso,,Option 1; Option 2,,120; 140,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Americano,,Option 1; Option 2,,120; 160,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Classic Latte,,Option 1; Option 2; Option 3,,130; 150; 170,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Flat White,,Option 1; Option 2,,130; 150,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Cappuccino,,,,130,yes,no,Description: owner input needed
+Coffee,Spanish Latte,,Option 1; Option 2,,130; 150,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Caramel Latte,,Option 1; Option 2,,140; 160,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Mocha Latte,,Option 1; Option 2,,140; 160,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Vanilla Latte,,Option 1; Option 2,,140; 160,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Salted Caramel,,Option 1; Option 2,,140; 160,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Oat Milk Latte,,Option 1; Option 2,,180; 200,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Coffee,Matcha Latte,,,,,yes,no,No price on the old menu photo; Description: owner input needed
+Frappes,Mocha Frappe,,,,190,yes,no,Description: owner input needed
+Frappes,Vanilla Frappe,,,,190,yes,no,Description: owner input needed
+Frappes,Caramel Frappe,,,,190,yes,no,Description: owner input needed
+Frappes,Salted Caramel Frappe,,,,190,yes,no,Description: owner input needed
+Frappes,Coffee Frappe,,,,,yes,no,No price on the old menu photo; Description: owner input needed
+Barista Specials,White Mocha,,,,190,yes,no,Description: owner input needed
+Barista Specials,Americano Breve,,,,190,yes,no,Description: owner input needed
+Barista Specials,Sea Salt Cream,,Option 1; Option 2,,150; 190,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Barista Specials,Caramel Macchiato,,Option 1; Option 2,,150; 190,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Barista Specials,Brown Sugar Latte,,,,150,yes,no,Description: owner input needed
+Barista Specials,Rose Latte,,Option 1; Option 2,,150; 190,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Barista Specials,Butterscotch Latte,,,,190,yes,no,Description: owner input needed
+Barista Specials,Ube Latte,,Option 1; Option 2,,150; 190,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Barista Specials,White Citrus,,,,150,yes,no,Description: owner input needed
+Barista Specials,Dirty Matcha,,Option 1; Option 2,,150; 190,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Barista Specials,Brown Sugar Shaken Espresso,,,,200,yes,no,Description: owner input needed
+Barista Specials,Caramel Ginger Mocha,,,,210,yes,no,Description: owner input needed
+Barista Specials,Chocostachio Latte,,,,250,yes,no,Description: owner input needed
+Barista Specials,Honey Americano,,,,160,yes,no,Description: owner input needed
+Barista Specials,Tropical Island,,,,180,yes,no,Description: owner input needed
+Barista Specials,Yellow Citrus,,,,180,yes,no,Description: owner input needed
+Barista Specials,Tonic Coffee,,Option 1; Option 2,,170; 210,yes,no,"Replace Option 1/2 with the real choices (for example sizes), or remove the ones you don't sell; Description: owner input needed"
+Barista Specials,Espresso Martini,,,,170,yes,no,Description: owner input needed
+Barista Specials,Edelflowericano,,,,180,yes,no,Description: owner input needed
+Pastries,Croissants,,,,,yes,no,No price on the old menu photo; Description: owner input needed
+Pastries,Banana Loaf,,,,,yes,no,No price on the old menu photo; Description: owner input needed
+Pastries,Sandwiches,,,,,yes,no,"Looks like a whole category: rename to the item you sell, split into items, or hide; No price on the old menu photo; Description: owner input needed"
+Pastries,Pastries,,,,,yes,no,"Looks like a whole category: rename to the item you sell, split into items, or hide; No price on the old menu photo; Description: owner input needed"
+Pastries,Chocolate Custard,,,,,yes,no,No price on the old menu photo; Description: owner input needed
+Pastries,Almond Croissants,,,,,yes,no,No price on the old menu photo; Description: owner input needed
+Cakes,Cakes,,,,,yes,no,"Looks like a whole category: rename to the item you sell, split into items, or hide; No price on the old menu photo; Description: owner input needed"
+Cakes,Cake Slices,,,,,yes,no,"Looks like a whole category: rename to the item you sell, split into items, or hide; No price on the old menu photo; Description: owner input needed"
+Cakes,Cakesicles,,,,,yes,no,No price on the old menu photo; Description: owner input needed

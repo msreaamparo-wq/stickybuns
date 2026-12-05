@@ -31,9 +31,7 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <PageIntro title="Gallery">
-        <p>Coffee, croissants, pastries and cakes from the counter.</p>
-      </PageIntro>
+      <PageIntro title="Gallery">{images.length > 0 && <p>Photos from Stickybuns Cafe.</p>}</PageIntro>
       <div className="container-cafe pb-24">
         {images.length === 0 ? (
           <div className="max-w-2xl border-y hairline py-10">

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCategories, getGallery, getMenu, getSettings } from "@/lib/data";
 import { isOrderable } from "@/lib/menu";
+import { looksLikeGroupRecord } from "@/lib/menu-review";
 import { telHref } from "@/lib/format";
 import { STOCK, type StockPhoto } from "@/lib/stock-photos";
 import { StockImage } from "@/components/photo";
@@ -103,7 +104,13 @@ export default async function HomePage() {
         <section className="container-cafe section" aria-label="What the café serves">
           <div className={`grid gap-12 ${sides.length > 1 ? "lg:grid-cols-2 lg:gap-16" : ""}`}>
             {sides.map(({ key, title, photo, data }) => {
-              const examples = data.items.slice(0, 5).map((p) => p.name);
+              // Real item names, orderable ones first; records that read like a whole category are left out.
+              const names = categories.map((c) => c.name);
+              const examples = [...data.items]
+                .filter((p) => !looksLikeGroupRecord(p.name, names))
+                .sort((a, b) => Number(isOrderable(b)) - Number(isOrderable(a)))
+                .slice(0, 5)
+                .map((p) => p.name);
               return (
                 <article key={key} aria-labelledby={`${key}-heading`} className="grid gap-6 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:items-center">
                   <StockImage photo={photo} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 40vw, 92vw" className="aspect-[4/5] w-full" />

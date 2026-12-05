@@ -3,8 +3,8 @@ import type { OrderFilters } from "@/lib/order-filters";
 
 export function OrderFiltersForm({ action, filters, statuses = true }: { action: string; filters: OrderFilters; statuses?: boolean }) {
   return (
-    <form action={action} className="panel mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
-      <div>
+    <form action={action} className="panel mb-6 grid grid-cols-2 gap-3 p-4 sm:gap-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
+      <div className="col-span-2 lg:col-span-1">
         <label htmlFor="f-q" className="field-label text-[0.875rem]">Search</label>
         <input id="f-q" name="q" defaultValue={filters.q} className="input min-h-10 py-2" placeholder="Order number, name or phone" />
       </div>
@@ -45,7 +45,7 @@ export function OrderFiltersForm({ action, filters, statuses = true }: { action:
         <label htmlFor="f-to" className="field-label text-[0.875rem]">To</label>
         <input id="f-to" name="to" type="date" defaultValue={filters.to} className="input min-h-10 py-2" />
       </div>
-      <div className="flex gap-2">
+      <div className="col-span-2 flex gap-2 lg:col-span-1">
         <button type="submit" className="btn btn-primary btn-sm">Apply</button>
         <Link href={action} className="btn btn-secondary btn-sm">Clear</Link>
       </div>
