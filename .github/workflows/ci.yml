@@ -9,13 +9,14 @@ permissions:
   contents: read
 
 jobs:
+  # Lint, types, unit tests, build and browser tests against a local Supabase stand-in.
+  # No production URL, key or database is used anywhere in CI.
   verify:
     runs-on: ubuntu-latest
     env:
-      # Public values only. The build never needs the service-role key.
-      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-mock-key
+      NEXT_PUBLIC_SITE_URL: http://localhost:3200
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -30,5 +31,38 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm run test
+      - name: Start the Supabase stand-in (public pages are prerendered from it)
+        run: nohup node tests/e2e/mock-supabase.mjs > mock-supabase.log 2>&1 &
       - name: Build
         run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          pip install -r tests/e2e/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: python -m pytest tests/e2e -q
+
+  # Every migration on a throwaway PostgreSQL, then the database security tests.
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations and security tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: scripts/db-test.sh

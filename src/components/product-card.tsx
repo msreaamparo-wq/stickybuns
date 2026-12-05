@@ -39,7 +39,7 @@ export function ProductCard({
   );
 
   return (
-    <article className="product-card zoom-host card-lift flex h-full flex-col rounded-sm bg-[#fffdf9] p-3 pb-4">
+    <article className="product-card zoom-host card-lift relative flex h-full flex-col rounded-sm bg-[#fffdf9] p-3 pb-4">
       {onOpen ? (
         <button type="button" onClick={() => onOpen(product)} className="block w-full rounded-sm text-left" aria-label={`${product.name}, see details`}>
           {image}

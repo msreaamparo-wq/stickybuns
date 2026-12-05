@@ -9,7 +9,10 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "test:db": "scripts/db-test.sh",
+    "test:e2e": "python3 -m pytest tests/e2e -q",
+    "mock": "node tests/e2e/mock-supabase.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

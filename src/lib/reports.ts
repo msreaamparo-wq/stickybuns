@@ -31,9 +31,9 @@ export async function salesReport(from: Date, to: Date, bucket: Bucket = "day") 
       paid_revenue: num(r.paid_revenue),
       unpaid_total: num(r.unpaid_total),
       refunded_total: num(r.refunded_total),
-      series: r.series.map((s) => ({ ...s, revenue: num(s.revenue), orders: num(s.orders) })),
-      best_sellers: r.best_sellers.map((s) => ({ ...s, quantity: num(s.quantity), revenue: num(s.revenue) })),
-      by_category: r.by_category.map((s) => ({ ...s, quantity: num(s.quantity), revenue: num(s.revenue) })),
+      series: (r.series ?? []).map((s) => ({ ...s, revenue: num(s.revenue), orders: num(s.orders) })),
+      best_sellers: (r.best_sellers ?? []).map((s) => ({ ...s, quantity: num(s.quantity), revenue: num(s.revenue) })),
+      by_category: (r.by_category ?? []).map((s) => ({ ...s, quantity: num(s.quantity), revenue: num(s.revenue) })),
     } as SalesReport,
     error: null,
   };
