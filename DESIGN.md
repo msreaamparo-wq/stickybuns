@@ -77,8 +77,15 @@ The site has no dark mode. Dashboards use the same palette on ivory, with cream 
 - **Input:** 1px beige border on an ivory fill. Focus is a caramel border plus the ring. The label always sits above the input.
 - **Product card:** an image at 4:5, then the name (Figtree 600), the price in tabular figures, and a one-line description. The add button is always visible.
 - **Header:**
-  - On desktop, the wordmark is on the left, the links are centered, and Cart and Order Online are on the right.
-  - On mobile, a menu button opens a sheet.
+  - On desktop: the wordmark on the left (it is the home link), Menu, About, Visit us and Contact
+    centred, and Track order, Sign in (My orders when signed in) and a Cart pill on the right.
+  - There is no "Order now" in the header: Menu is where people order. The home hero keeps its
+    big "Order now" button.
+  - On mobile: wordmark, Cart, and a menu button that opens Menu, About, Visit us, Contact,
+    Track order and Sign in.
+- **One place for the order:** the "Your order" panel on the menu page. Cart links go to
+  `/menu#order`, which opens the panel (the full-screen order sheet on phones); `/cart` redirects there.
+- **Track order:** opens this phone's latest order directly when there is one.
 - **Page title with a photo** (Menu, About, Contact): the photo fills the full width under the header,
   with a warm shade (`.page-photo-shade`) and the title in ivory. The menu uses the shorter `compact` band.
   Pages without a photo keep a plain title on ivory.

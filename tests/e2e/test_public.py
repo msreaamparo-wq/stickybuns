@@ -65,13 +65,24 @@ def test_not_found_has_a_title(new_page):
 def test_header_is_tidy(new_page):
     page = new_page()
     page.goto("/about")
-    bar = page.get_by_role("navigation", name="Main")
-    expect(bar.get_by_role("link", name="Home")).to_have_count(0)
-    expect(page.locator("header").get_by_role("link", name="Sign in", exact=True)).to_be_visible()
-    expect(page.get_by_role("button", name="Order now").or_(page.get_by_role("link", name="Order now")).first).to_be_visible()
-    page.goto("/menu")
-    expect(page.locator("header").get_by_role("link", name="Sign in", exact=True)).to_be_visible()
-    expect(page.locator("header").get_by_text("Order now")).to_have_count(0)
+    header = page.locator("header")
+    expect(header.get_by_role("link", name="Home", exact=True)).to_have_count(0)
+    expect(header.get_by_text("Order now")).to_have_count(0)
+    expect(header.get_by_role("link", name="Track order")).to_be_visible()
+    expect(header.get_by_role("link", name="Sign in", exact=True)).to_be_visible()
+    expect(header.get_by_role("link", name=re.compile("^Cart"))).to_be_visible()
+
+
+def test_track_order_opens_the_latest_order(new_page):
+    page = new_page()
+    page.goto("/about")
+    page.evaluate(
+        """localStorage.setItem('sb-recent-orders-v1', JSON.stringify([{orderNumber:'SB-261205-ABC12',
+        token:'a'.repeat(36), placedAt:new Date().toISOString(), total:130}]))"""
+    )
+    page.reload()
+    page.locator("header").get_by_role("link", name="Track order").click()
+    expect(page.get_by_role("heading", name="SB-261205-ABC12")).to_be_visible()
 
 
 def test_signed_in_customer_sees_my_orders(new_page):

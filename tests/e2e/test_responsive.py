@@ -2,7 +2,7 @@
 import pytest
 
 PAGES = [
-    (None, "/"), (None, "/menu"), (None, "/about"), (None, "/visit-us"), (None, "/contact"), (None, "/cart"),
+    (None, "/"), (None, "/menu"), (None, "/about"), (None, "/visit-us"), (None, "/contact"),
     ("owner", "/owner/dashboard"), ("owner", "/owner/orders"), ("owner", "/owner/menu/review"),
     ("staff", "/staff/orders"), ("staff", "/staff/dashboard"),
 ]

@@ -14,18 +14,29 @@ def test_order_for_pickup(new_page):
     card.get_by_role("button", name="Choose options").click()
     dialog = page.get_by_role("dialog")
     dialog.get_by_role("button", name=re.compile("^Add to cart")).click()
-    page.goto("/cart")
-    expect(page.get_by_text("Americano").first).to_be_visible()
-    page.get_by_role("link", name="Continue to checkout").click()
-    page.wait_for_url(re.compile(r"/checkout"))
-    page.get_by_label("Name").fill("Test Customer")
-    page.get_by_label("Contact number").fill("0917 123 4567")
-    page.get_by_role("button", name="Place order").click()
+    # "Cart" in the header, from another page, lands on the order panel of the menu.
+    page.goto("/about")
+    page.locator("header").get_by_role("link", name=re.compile("^Cart")).click()
+    page.wait_for_url(re.compile(r"/menu"))
+    panel = page.locator("aside#order")
+    expect(panel).to_contain_text("Americano")
+    panel.get_by_label("Full name").fill("Test Customer")
+    panel.get_by_label("Phone number").fill("0917 123 4567")
+    panel.get_by_role("button", name="Place order").click()
     page.wait_for_url(re.compile(r"/order-tracking"))
     expect(page.get_by_text("SB-261205-ABC12").first).to_be_visible()
     order = mock_state()["lastOrder"]
     assert order["p_customer_name"] == "Test Customer"
     assert order["p_payment_method"] == "cash"
+
+
+def test_old_cart_page_goes_to_the_order_panel(new_page):
+    page = new_page(width=390)
+    page.goto("/menu")
+    page.get_by_role("button", name="Add to cart").first.click()
+    page.goto("/cart")
+    page.wait_for_url(re.compile(r"/menu"))
+    expect(page.get_by_role("dialog", name="Your order")).to_be_visible()
 
 
 def test_order_from_the_menu_panel(new_page):

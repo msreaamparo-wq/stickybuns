@@ -41,7 +41,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <SiteHeader canOrder={canOrder} showGallery={showGallery} />
+      <SiteHeader showGallery={showGallery} />
       <ActiveOrderBar />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} showGallery={showGallery} />

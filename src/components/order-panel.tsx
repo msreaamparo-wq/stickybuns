@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { onOpenOrder } from "@/lib/open-order";
 import { useRouter } from "next/navigation";
 import { placeOrder } from "@/app/actions/orders";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
@@ -32,9 +33,34 @@ export function OrderPanel({ checkout }: { checkout: PanelCheckout }) {
   const items = useCart();
   const count = cartCount(items);
   const [sheet, setSheet] = useState(false);
+  const aside = useRef<HTMLElement>(null);
+
+  // "Cart" links land here: on phones the order sheet opens, on wide screens the panel is shown.
+  useEffect(() => {
+    const show = () => {
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        aside.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        aside.current?.querySelector<HTMLElement>("h2")?.focus();
+      } else {
+        setSheet(true);
+      }
+    };
+    if (window.location.hash === "#order") {
+      show();
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+    return onOpenOrder(show);
+  }, []);
+
   return (
     <>
       <aside
+        ref={aside}
+        id="order"
         aria-labelledby="your-order"
         className="panel sticky top-[150px] hidden max-h-[calc(100dvh-170px)] overflow-y-auto p-5 lg:block"
       >
@@ -170,7 +196,11 @@ function OrderContent({
   if (items.length === 0) {
     return (
       <>
-        <h2 id={headingId} className="text-[1.5rem] leading-tight">
+        <h2
+          id={headingId}
+          tabIndex={-1}
+          className="text-[1.5rem] leading-tight outline-none"
+        >
           Your order
         </h2>
         <div className="mt-5 border-t hairline pt-8 text-center">
@@ -185,7 +215,11 @@ function OrderContent({
 
   return (
     <div>
-      <h2 id={headingId} className="text-[1.5rem] leading-tight">
+      <h2
+        id={headingId}
+        tabIndex={-1}
+        className="text-[1.5rem] leading-tight outline-none"
+      >
         Your order
       </h2>
       <ul className="mt-4 divide-y divide-beige border-y hairline">

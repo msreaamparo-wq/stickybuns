@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { cartCount, useCart } from "@/lib/cart";
 import { BagIcon, CloseIcon, MenuIcon } from "./icons";
 import { BrandLogo } from "./brand-logo";
-import { OrderNowButton } from "./order-choice";
+import { ORDER_HREF, handleOrderLink } from "@/lib/open-order";
+import { getLatestRecentOrder, trackingPath } from "@/lib/recent-orders";
 import { createClient } from "@/lib/supabase/client";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 
@@ -21,20 +22,38 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return <BrandLogo height={38} className={`block ${className}`} priority />;
 }
 
-function CartLink({ onNavigate }: { onNavigate?: () => void }) {
+function CartLink({
+  onNavigate,
+  pill = false,
+  overlay = false,
+}: {
+  onNavigate?: () => void;
+  pill?: boolean;
+  overlay?: boolean;
+}) {
   const items = useCart();
   const count = cartCount(items);
+  const pathname = usePathname();
   return (
     <Link
-      href="/cart"
-      onClick={onNavigate}
-      className="nav-link inline-flex items-center gap-2 py-1"
+      href={ORDER_HREF}
+      onClick={(e) => {
+        onNavigate?.();
+        handleOrderLink(e, pathname);
+      }}
+      className={
+        pill
+          ? `btn btn-sm ${overlay ? "btn-light" : "btn-primary"} gap-2`
+          : "nav-link inline-flex items-center gap-2 py-1"
+      }
       aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
     >
       <BagIcon />
       <span>Cart</span>
       {count > 0 && (
-        <span className="tabular min-w-5 rounded-full bg-espresso px-1.5 text-center text-xs leading-5 text-ivory">
+        <span
+          className={`tabular min-w-5 rounded-full px-1.5 text-center text-xs leading-5 ${pill && !overlay ? "bg-ivory text-espresso" : "bg-espresso text-ivory"}`}
+        >
           {count}
         </span>
       )}
@@ -42,13 +61,7 @@ function CartLink({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function SiteHeader({
-  canOrder = true,
-  showGallery = true,
-}: {
-  canOrder?: boolean;
-  showGallery?: boolean;
-}) {
+export function SiteHeader({ showGallery = true }: { showGallery?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -69,10 +82,19 @@ export function SiteHeader({
     );
     return () => data.subscription.unsubscribe();
   }, []);
+  // "Track order" opens this phone's latest order straight away when there is one.
+  const [trackHref, setTrackHref] = useState("/order-tracking");
+  useEffect(() => {
+    const latest = getLatestRecentOrder(24);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only storage
+    setTrackHref(
+      latest
+        ? trackingPath(latest.orderNumber, latest.token)
+        : "/order-tracking",
+    );
+  }, [pathname]);
   const accountLabel = signedIn ? "My orders" : "Sign in";
   const accountHref = signedIn ? "/customer/dashboard" : "/customer/login";
-  // On the menu page "Order now" would only point back to the same page.
-  const showOrderNow = canOrder && !pathname.startsWith("/menu");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -131,18 +153,20 @@ export function SiteHeader({
 
         <div className="hidden items-center justify-end gap-6 text-[0.9375rem] lg:flex">
           <Link
+            href={trackHref}
+            className="nav-link py-1"
+            aria-current={isActive("/order-tracking") ? "page" : undefined}
+          >
+            Track order
+          </Link>
+          <Link
             href={accountHref}
             className="nav-link py-1"
             aria-current={isActive("/customer") ? "page" : undefined}
           >
             {accountLabel}
           </Link>
-          <CartLink />
-          {showOrderNow && (
-            <OrderNowButton
-              className={`btn btn-sm ${overlay ? "btn-light" : "btn-primary"}`}
-            />
-          )}
+          <CartLink pill overlay={overlay} />
         </div>
 
         <div className="flex items-center gap-4 lg:hidden">
@@ -167,7 +191,7 @@ export function SiteHeader({
         >
           <nav aria-label="Main" className="container-cafe py-8">
             <ul className="flex flex-col">
-              {[{ href: "/", label: "Home" }, ...NAV].map((item) => (
+              {NAV.map((item) => (
                 <li key={item.href} className="border-b hairline">
                   <Link
                     href={item.href}
@@ -192,6 +216,15 @@ export function SiteHeader({
               )}
               <li className="border-b hairline">
                 <Link
+                  href={trackHref}
+                  onClick={() => setOpen(false)}
+                  className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel"
+                >
+                  Track order
+                </Link>
+              </li>
+              <li className="border-b hairline">
+                <Link
                   href={accountHref}
                   onClick={() => setOpen(false)}
                   className="display block py-4 text-2xl transition-colors duration-200 hover:text-caramel"
@@ -200,20 +233,6 @@ export function SiteHeader({
                 </Link>
               </li>
             </ul>
-            {canOrder ? (
-              <OrderNowButton
-                className="btn btn-primary mt-8 w-full"
-                onBeforeOpen={() => setOpen(false)}
-              />
-            ) : (
-              <Link
-                href="/menu"
-                onClick={() => setOpen(false)}
-                className="btn btn-primary mt-8 w-full"
-              >
-                See the menu
-              </Link>
-            )}
           </nav>
         </div>
       )}
