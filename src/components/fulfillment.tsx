@@ -5,7 +5,7 @@ import { PastryBoxIcon, ScooterIcon, CupIcon } from "./icons";
 
 const TONE: Record<OrderType, string> = {
   pickup: "border-beige bg-[#fffdf9] text-espresso",
-  delivery: "border-[#2f557a]/30 bg-[#e5edf5] text-[#2f557a]",
+  delivery: "border-caramel/30 bg-[#f3e3cf] text-caramel",
   dine_in: "border-beige bg-cream text-espresso",
 };
 

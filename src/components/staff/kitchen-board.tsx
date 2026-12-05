@@ -1,11 +1,12 @@
 "use client";
 import { useState, useTransition } from "react";
 import { updateOrderStatus } from "@/app/actions/staff";
-import { formatTime, ORDER_TYPE_LABEL } from "@/lib/format";
+import { ORDER_TYPE_LABEL } from "@/lib/format";
 import { FulfillmentDetails } from "../fulfillment";
 import { useLiveOrders, type LiveOrder } from "@/lib/use-live-orders";
 import type { OrderStatus } from "@/lib/types";
 import { LiveIndicator } from "./live-indicator";
+import { STATUS_TONE } from "@/lib/status-tone";
 import { useNewOrderAlert } from "./staff-board";
 
 const STATUSES: OrderStatus[] = ["confirmed", "preparing", "ready"];
@@ -16,13 +17,6 @@ function elapsed(iso: string) {
     Math.round((Date.now() - new Date(iso).getTime()) / 60000),
   );
 }
-
-// Button colours on the dark screen, brighter than the light-theme strips so they read at a distance.
-const DARK_TONE: Partial<Record<OrderStatus, string>> = {
-  confirmed: "#9b7fd0",
-  preparing: "#5b93d6",
-  ready: "#5fbf78",
-};
 
 function KitchenTile({
   order,
@@ -40,49 +34,42 @@ function KitchenTile({
         ? "ready"
         : null;
   const mins = elapsed(order.created_at);
-  const tone = DARK_TONE[order.status] ?? "#c9945e";
   return (
     <article
       aria-label={`Order ${order.order_number}`}
-      className={`relative flex flex-col overflow-hidden rounded-[18px] bg-[#2a1a11] p-5 pl-6 ${order.status === "ready" ? "opacity-85" : ""}`}
+      className="relative flex flex-col overflow-hidden rounded-[var(--radius-sm)] border border-[#e6d6bd] bg-[#fffdf9] p-5 pl-6"
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-[6px]"
-        style={{ background: tone }}
+        className="absolute inset-y-0 left-0 w-[5px]"
+        style={{ background: STATUS_TONE[order.status].strip }}
       />
       <header className="flex items-baseline justify-between gap-3">
-        <p className="tabular text-[1.75rem] font-semibold leading-none">
+        <p className="tabular text-[1.5rem] font-semibold leading-none">
           {order.order_number.slice(-5)}
         </p>
         <p
-          className={`tabular text-[0.9375rem] ${mins >= 15 && order.status !== "ready" ? "font-semibold text-[#ff8a75]" : "text-cream/60"}`}
+          className={`tabular text-[0.875rem] ${mins >= 15 && order.status !== "ready" ? "font-semibold text-danger" : "text-warmgray"}`}
         >
-          {formatTime(order.created_at)} · {mins} min
+          {mins} min
         </p>
       </header>
-      <p className="mt-2 flex flex-wrap items-center gap-2 text-[0.9375rem] text-cream/70">
+      <p className="mt-1.5 text-[0.875rem] text-warmgray">
         {ORDER_TYPE_LABEL[order.order_type]} · {order.customer_name}
       </p>
       {order.order_type === "pickup" && order.pickup_at && (
-        <FulfillmentDetails
-          order={order}
-          className="mt-1 text-[0.9375rem] text-cream/80"
-        />
+        <FulfillmentDetails order={order} className="mt-1 text-[0.875rem]" />
       )}
-      <ul className="mt-4 space-y-2 text-[1.375rem] leading-snug">
+      <ul className="mt-3 space-y-1.5 text-[1.25rem] leading-snug">
         {order.items.map((it) => (
           <li key={it.id}>
             <span className="tabular font-semibold">{it.quantity}×</span>{" "}
             {it.product_name_snapshot}
             {it.variant_name_snapshot && (
-              <span className="text-[#e9cfa6]">
-                {" "}
-                {it.variant_name_snapshot}
-              </span>
+              <span className="text-caramel"> {it.variant_name_snapshot}</span>
             )}
             {it.instructions && (
-              <span className="mt-1 block rounded-[10px] bg-[#3a2617] px-3 py-1.5 text-base text-[#f3c98d]">
+              <span className="mt-1 block rounded-[var(--radius-xs)] bg-[#f8efdc] px-3 py-1.5 text-[0.9375rem] text-warning">
                 Note: {it.instructions}
               </span>
             )}
@@ -90,25 +77,21 @@ function KitchenTile({
         ))}
       </ul>
       {order.special_instructions && (
-        <p className="mt-3 rounded-[10px] bg-[#3a2617] px-3 py-2 text-[#f3c98d]">
+        <p className="mt-3 rounded-[var(--radius-xs)] bg-[#f8efdc] px-3 py-2 text-[0.9375rem] text-warning">
           {order.special_instructions}
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-3 text-[#ff8a75]">
+        <p role="alert" className="mt-3 text-danger">
           {error}
         </p>
       )}
-      <div className="mt-auto pt-5">
+      <div className="mt-auto pt-4">
         {next ? (
           <button
             type="button"
             disabled={pending}
-            className="btn w-full py-4 text-[1.0625rem] font-semibold text-[#1a0f09] disabled:opacity-60"
-            style={{
-              background:
-                DARK_TONE[next === "preparing" ? "confirmed" : "preparing"],
-            }}
+            className="btn btn-primary w-full py-3.5 text-base"
             onClick={() =>
               start(async () => {
                 const res = await updateOrderStatus({
@@ -123,8 +106,8 @@ function KitchenTile({
             {next === "preparing" ? "Start preparing" : "Mark ready"}
           </button>
         ) : (
-          <p className="rounded-full py-3 text-center font-semibold text-[#9fe0ad]">
-            Ready: waiting for pickup or serving
+          <p className="rounded-full bg-[#e6efe3] py-3 text-center font-semibold text-success">
+            Ready for pickup or serving
           </p>
         )}
       </div>
@@ -138,7 +121,7 @@ const COLUMNS: { status: OrderStatus; label: string }[] = [
   { status: "ready", label: "Ready" },
 ];
 
-/** The counter screen: dark, large type, one column per stage, for a tablet in the kitchen. */
+/** The kitchen screen: accepted orders in three columns, large item text, one button per card. */
 export function KitchenBoard() {
   const { orders, loading, error, connected, reload, newIds } = useLiveOrders({
     statuses: STATUSES,
@@ -148,48 +131,53 @@ export function KitchenBoard() {
     a.created_at.localeCompare(b.created_at),
   );
   return (
-    <div
-      data-kitchen
-      className="-mx-4 -my-8 min-h-[calc(100dvh-64px)] bg-[#1a0f09] px-4 py-8 text-ivory sm:-mx-8 sm:px-8 lg:-mx-10 lg:min-h-dvh lg:px-10"
-    >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[2.25rem] leading-tight text-ivory">Kitchen</h1>
-        <LiveIndicator connected={connected} dark />
+    <div data-kitchen>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <LiveIndicator connected={connected} />
+        <p className="text-[0.875rem] text-warmgray">
+          Accepted orders only. New orders are accepted on Incoming orders.
+        </p>
       </div>
-      <p className="-mt-3 mb-6 text-[0.875rem] text-cream/60">
-        Accepted orders only. New orders are accepted on Incoming orders.
-      </p>
       {error && (
-        <p role="alert" className="mb-4 text-[#ff8a75]">
+        <p role="alert" className="mb-4 text-danger">
           {error}
         </p>
       )}
       {loading ? (
-        <p className="text-cream/70">Loading…</p>
+        <p className="text-warmgray">Loading…</p>
       ) : orders.length === 0 ? (
-        <p className="rounded-[18px] border border-dashed border-cream/20 p-12 text-center text-xl text-cream/70">
+        <p className="rounded-[var(--radius-sm)] border border-dashed border-beige p-12 text-center text-xl text-warmgray">
           Nothing to prepare right now.
         </p>
       ) : (
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-3">
           {COLUMNS.map((c) => {
             const list = sorted.filter((o) => o.status === c.status);
             return (
               <section
                 key={c.status}
                 aria-labelledby={`k-${c.status}`}
-                className="flex min-w-0 flex-col gap-3"
+                className="flex min-w-0 flex-col gap-3 rounded-[18px] bg-[#f5ede0] p-3"
               >
                 <h2
                   id={`k-${c.status}`}
-                  className="text-[0.9375rem] font-semibold tracking-[0.04em] text-[#e9cfa6]"
+                  className="flex items-center justify-between px-1 text-[0.9375rem] font-semibold"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
-                  {c.label} · {list.length}
+                  {c.label}
+                  <span
+                    className="tabular rounded-full px-2 text-[0.75rem] leading-5 font-semibold"
+                    style={{
+                      background: STATUS_TONE[c.status].strip,
+                      color: STATUS_TONE[c.status].ink,
+                    }}
+                  >
+                    {list.length}
+                  </span>
                 </h2>
                 {list.length === 0 ? (
-                  <p className="rounded-[18px] border border-dashed border-cream/15 px-4 py-8 text-center text-cream/50">
-                    None
+                  <p className="rounded-[var(--radius-xs)] border border-dashed border-beige px-3 py-6 text-center text-[0.875rem] text-warmgray">
+                    None right now
                   </p>
                 ) : (
                   list.map((o) => (

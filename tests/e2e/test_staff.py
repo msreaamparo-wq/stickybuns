@@ -47,11 +47,23 @@ def test_board_tabs_on_phone(new_page):
     expect(panel.get_by_role("article", name="Order SB-261205-7F3A1")).to_have_count(0)
 
 
-def test_kitchen_is_dark_with_columns(new_page):
+def test_kitchen_uses_columns_in_brand_colours(new_page):
     page = new_page("staff")
     page.goto("/staff/kitchen")
     area = page.locator("[data-kitchen]")
-    bg = area.evaluate("el => getComputedStyle(el).backgroundColor")
-    assert bg == "rgb(26, 15, 9)", bg
-    expect(area.get_by_role("heading", name=re.compile("^To make"))).to_be_visible()
+    for name in ["To make", "Preparing", "Ready"]:
+        expect(area.get_by_role("heading", name=re.compile(f"^{name}"))).to_be_visible()
+    # Only Stickybuns colours: no purple or blue strips.
+    strips = page.evaluate(
+        "[...document.querySelectorAll('[data-kitchen] article > span[aria-hidden]')].map(e => getComputedStyle(e).backgroundColor)"
+    )
+    assert strips and all(c in ("rgb(154, 91, 34)", "rgb(58, 36, 25)", "rgb(63, 107, 69)") for c in strips), strips
     expect(page.get_by_role("article", name="Order SB-261205-4A7B8").get_by_role("button", name="Mark ready")).to_be_visible()
+
+
+def test_sidebar_profile_card(new_page):
+    page = new_page("staff")
+    page.goto("/staff/dashboard")
+    nav = page.locator("aside").first
+    expect(nav.get_by_role("link", name="Website")).to_be_visible()
+    expect(nav.get_by_role("button", name="Sign out")).to_be_visible()

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
+import { PanelHeader } from "@/components/dashboard-shell";
 import { KitchenBoard } from "@/components/staff/kitchen-board";
 
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export default async function KitchenPage() {
   await requireRole(["staff", "owner"], "staff");
   return (
     <>
+      <PanelHeader title="Kitchen" />
       <KitchenBoard />
     </>
   );

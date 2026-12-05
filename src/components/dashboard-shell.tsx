@@ -5,7 +5,7 @@ import { createElement, useState } from "react";
 import { signOut } from "@/app/actions/auth";
 import { Wordmark } from "./site-header";
 import { CloseIcon, MenuIcon } from "./icons";
-import { iconForHref } from "./nav-icons";
+import { GlobeIcon, iconForHref, PersonIcon, SignOutIcon } from "./nav-icons";
 
 function NavIcon({ href }: { href: string }) {
   return createElement(iconForHref(href), { size: 18, className: "shrink-0" });
@@ -54,18 +54,43 @@ export function DashboardShell({
     </ul>
   );
 
+  const initials =
+    userName
+      .split(/[\s@.]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join("") || "?";
   const footer = (
-    <div className="border-t hairline pt-4 text-[0.875rem]">
-      <p className="font-semibold">{userName}</p>
-      <p className="text-warmgray">{roleLabel}</p>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-        <Link href="/" className="btn btn-quiet text-[0.875rem]">
-          View website
+    <div className="rounded-[var(--radius-sm)] border border-[#e6d6bd] bg-[#fffdf9] p-3">
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream font-semibold text-caramel"
+        >
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-[0.9375rem] font-semibold">{userName}</p>
+          <p className="flex items-center gap-1.5 text-[0.8125rem] text-warmgray">
+            <PersonIcon size={13} /> {roleLabel}
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link
+          href="/"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-beige py-2 text-[0.8125rem] font-medium transition-colors duration-200 hover:bg-cream"
+        >
+          <GlobeIcon size={15} /> Website
         </Link>
         <form action={signOut}>
           <input type="hidden" name="to" value={`/${area}/login`} />
-          <button type="submit" className="btn btn-quiet text-[0.875rem]">
-            Sign out
+          <button
+            type="submit"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-beige py-2 text-[0.8125rem] font-medium text-danger transition-colors duration-200 hover:bg-[#f8e8e5]"
+          >
+            <SignOutIcon size={15} /> Sign out
           </button>
         </form>
       </div>

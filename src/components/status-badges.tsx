@@ -3,8 +3,8 @@ import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/format";
 
 const ORDER_TONE: Record<OrderStatus, string> = {
   pending: "bg-[#f8efdc] text-warning",
-  confirmed: "bg-[#ece4f3] text-[#5b3f7a]",
-  preparing: "bg-[#e5edf5] text-[#2f557a]",
+  confirmed: "bg-[#f3e3cf] text-caramel",
+  preparing: "bg-[#e9ddd3] text-espresso",
   ready: "bg-[#e6efe3] text-success",
   completed: "bg-cream text-espresso",
   cancelled: "bg-[#f8e8e5] text-danger",

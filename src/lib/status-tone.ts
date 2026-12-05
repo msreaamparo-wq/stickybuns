@@ -1,14 +1,17 @@
 import type { OrderStatus } from "./types";
 
-/** One colour per order status, shared by cards, columns, tabs and tiles on the staff screens. */
+/**
+ * One colour per order status on the staff screens, taken from the Stickybuns palette only:
+ * light caramel, caramel, espresso and the site's green. `ink` is the text colour on that colour.
+ */
 export const STATUS_TONE: Record<
   OrderStatus,
-  { strip: string; label: string }
+  { strip: string; ink: string; label: string }
 > = {
-  pending: { strip: "#c98a1b", label: "Waiting" },
-  confirmed: { strip: "#7a5ba8", label: "Confirmed" },
-  preparing: { strip: "#3f73b5", label: "Preparing" },
-  ready: { strip: "#3f8a52", label: "Ready" },
-  completed: { strip: "#3a2419", label: "Completed" },
-  cancelled: { strip: "#9b2f24", label: "Cancelled" },
+  pending: { strip: "#c9945e", ink: "#22140d", label: "Waiting" },
+  confirmed: { strip: "#9a5b22", ink: "#fffdf9", label: "Confirmed" },
+  preparing: { strip: "#3a2419", ink: "#fffdf9", label: "Preparing" },
+  ready: { strip: "#3f6b45", ink: "#fffdf9", label: "Ready" },
+  completed: { strip: "#6f655c", ink: "#fffdf9", label: "Completed" },
+  cancelled: { strip: "#9b2f24", ink: "#fffdf9", label: "Cancelled" },
 };

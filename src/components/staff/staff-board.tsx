@@ -104,7 +104,7 @@ export function StaffOverview({
               className={`rounded-[var(--radius-sm)] border border-t-4 p-4 ${alert ? "text-white" : "border-[#e6d6bd] bg-[#fffdf9]"}`}
               style={
                 alert
-                  ? { background: tone, borderColor: tone }
+                  ? { background: "#9a5b22", borderColor: "#9a5b22" }
                   : { borderTopColor: tone }
               }
             >
@@ -233,8 +233,11 @@ export function StaffOrders({
                   >
                     {STATUS_TONE[s].label}
                     <span
-                      className="tabular rounded-full px-2 text-[0.75rem] leading-5 text-white"
-                      style={{ background: STATUS_TONE[s].strip }}
+                      className="tabular rounded-full px-2 text-[0.75rem] leading-5 font-semibold"
+                      style={{
+                        background: STATUS_TONE[s].strip,
+                        color: STATUS_TONE[s].ink,
+                      }}
                     >
                       {byStatus(s).length}
                     </span>
@@ -266,8 +269,11 @@ export function StaffOrders({
                 >
                   {STATUS_TONE[s].label}
                   <span
-                    className="tabular rounded-full px-2 text-[0.75rem] leading-5 text-white"
-                    style={{ background: STATUS_TONE[s].strip }}
+                    className="tabular rounded-full px-2 text-[0.75rem] leading-5 font-semibold"
+                    style={{
+                      background: STATUS_TONE[s].strip,
+                      color: STATUS_TONE[s].ink,
+                    }}
                   >
                     {byStatus(s).length}
                   </span>

@@ -101,14 +101,17 @@ The site has no dark mode. Dashboards use the same palette on ivory, with cream 
   "My location" button and a "Use this location" button.
 - **Dine-in:** no table number is asked; staff bring the order to the customer.
 - **Status badge:** a small rounded pill with a tinted background and the status color.
-- **Staff screens:** one colour per order status (`src/lib/status-tone.ts`): waiting `#c98a1b`,
-  confirmed `#7a5ba8`, preparing `#3f73b5`, ready `#3f8a52`. Order cards carry a 5px strip in that
+- **Staff screens:** one colour per order status (`src/lib/status-tone.ts`), from the palette only:
+  waiting light caramel `#c9945e`, confirmed caramel `#9a5b22`, preparing espresso `#3a2419`,
+  ready green `#3f6b45`. No purple or blue anywhere. Order cards carry a 5px strip in that
   colour and a full-width next-step button. The board shows status columns from tablet width up
   and pill tabs with counts on phones. The overview has count tiles with a coloured top edge; the
   Waiting tile fills amber when anything waits. "Live" is a green pill (amber while reconnecting).
-- **Kitchen view:** the dark counter screen (`#1a0f09` background, `#2a1a11` cards, large type,
-  brighter status buttons) in three columns: To make, Preparing, Ready.
-- **Dashboard sidebar:** a line icon on every link (`src/components/nav-icons.tsx`), active link as a pill.
+- **Kitchen view:** the same light palette as the other staff pages: cream columns (To make,
+  Preparing, Ready), white cards with large item text and one espresso button per card.
+- **Dashboard sidebar:** a line icon on every link (`src/components/nav-icons.tsx`), active link as a pill,
+  and a profile card at the bottom: initials in a cream circle, name, role with a person icon,
+  and two equal pill buttons, Website (globe) and Sign out (in red).
 - **Staff and owner sign-in:** a food photo with the wordmark on the left, the form on the right;
   a short photo strip above the form on phones. Customer sign-in stays inside the public site.
 

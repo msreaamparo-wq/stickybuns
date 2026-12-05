@@ -90,6 +90,22 @@ export const FlameIcon = svg(
 );
 export const SumIcon = svg(<path d="M17 5H7l6 7-6 7h10" />);
 
+export const PersonIcon = svg(
+  <>
+    <circle cx="12" cy="8" r="3.5" />
+    <path d="M5 20a7 7 0 0114 0" />
+  </>,
+);
+export const GlobeIcon = svg(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
+  </>,
+);
+export const SignOutIcon = svg(
+  <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
+);
+
 /** The icon for a dashboard link, chosen by where it goes. */
 export function iconForHref(href: string) {
   if (/kitchen/.test(href)) return BellIcon;
