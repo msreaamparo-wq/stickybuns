@@ -6,7 +6,8 @@ import { formatDateTime, formatPeso, PAYMENT_METHOD_LABEL } from "@/lib/format";
 import { lastDays, manilaDayEnd, manilaDayStart } from "@/lib/order-filters";
 import type { Order, Payment } from "@/lib/types";
 import { PanelHeader } from "@/components/dashboard-shell";
-import { Stat } from "@/components/owner/stat";
+import { C, CompareBars, Legend, SplitBar, TrendStat } from "@/components/owner/analytics-charts";
+import { percentDelta, shares, unpaidAgeBuckets } from "@/lib/analytics";
 
 export const metadata: Metadata = { title: "Transactions", robots: { index: false } };
 
@@ -23,16 +24,50 @@ export default async function Transactions({ searchParams }: PageProps<"/owner/t
 
   let pq = supabase.from("sb_payments").select("*, order:sb_orders(id, order_number, customer_name)").gte("created_at", manilaDayStart(from)).lt("created_at", manilaDayEnd(to)).order("created_at", { ascending: false }).limit(500);
   if (method) pq = pq.eq("payment_method", method);
-  const [{ data: payments, error }, { data: unpaid }, { data: people }] = await Promise.all([
+  const DAY = 86400_000;
+  const fromMs = new Date(manilaDayStart(from)).getTime();
+  const toMs = new Date(manilaDayEnd(to)).getTime();
+  const nDays = Math.max(1, Math.round((toMs - fromMs) / DAY));
+  const prevFrom = new Date(fromMs - nDays * DAY).toISOString();
+  let prevQ = supabase.from("sb_payments").select("amount, payment_status, created_at").gte("created_at", prevFrom).lt("created_at", manilaDayStart(from)).limit(2000);
+  if (method) prevQ = prevQ.eq("payment_method", method);
+  const [{ data: payments, error }, { data: unpaid }, { data: people }, { data: prevPayments }] = await Promise.all([
     pq,
     supabase.from("sb_orders").select("id, order_number, customer_name, total, payment_method, status, created_at").eq("payment_status", "unpaid").neq("status", "cancelled").order("created_at", { ascending: false }).limit(100),
     supabase.from("sb_profiles").select("id, full_name").in("role", ["owner", "staff"]),
+    prevQ,
   ]);
   const rows = (payments ?? []) as Row[];
   const who = new Map((people ?? []).map((p) => [p.id, p.full_name]));
   const paid = rows.filter((p) => p.payment_status === "paid");
   const refunds = rows.filter((p) => p.payment_status === "refunded");
   const sum = (l: Row[]) => l.reduce((a, p) => a + Number(p.amount), 0);
+  const prevRows = (prevPayments ?? []) as Pick<Row, "amount" | "payment_status" | "created_at">[];
+  const prevIn = prevRows.filter((p) => p.payment_status === "paid").reduce((a, p) => a + Number(p.amount), 0);
+  const prevOut = prevRows.filter((p) => p.payment_status === "refunded").reduce((a, p) => a + Number(p.amount), 0);
+  const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
+  const byDay = (list: { amount: number | string; payment_status: string; created_at: string }[], start: number) => {
+    const m = new Map<string, number>();
+    for (const p of list) if (p.payment_status === "paid") { const k = dayKey.format(new Date(p.created_at)); m.set(k, (m.get(k) ?? 0) + Number(p.amount)); }
+    return Array.from({ length: nDays }, (_, i) => m.get(dayKey.format(new Date(start + i * DAY + 12 * 3600_000))) ?? 0);
+  };
+  const cur = byDay(rows, fromMs);
+  const prev = byDay(prevRows, fromMs - nDays * DAY);
+  const chart = cur.map((v, i) => ({
+    label: new Date(fromMs + i * DAY + 12 * 3600_000).toLocaleDateString("en-PH", { month: "short", day: "numeric", timeZone: "Asia/Manila" }),
+    current: v,
+    previous: prev[i],
+  }));
+  const methodParts = shares(["cash", "gcash"].map((k) => ({ key: k, value: sum(paid.filter((p) => p.payment_method === k)) }))).map((p) => ({
+    name: PAYMENT_METHOD_LABEL[p.key as "cash" | "gcash"], pct: p.pct, detail: formatPeso(p.value), colour: p.key === "cash" ? C.espresso : C.latte,
+  }));
+  const byPerson = new Map<string, number>();
+  for (const p of paid) { const n = (p.received_by && who.get(p.received_by)) || "Not recorded"; byPerson.set(n, (byPerson.get(n) ?? 0) + Number(p.amount)); }
+  const personParts = shares([...byPerson].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ key: k, value: v }))).map((p, i) => ({
+    name: p.key, pct: p.pct, detail: formatPeso(p.value), colour: [C.espresso, C.caramel, C.latte, C.beige][i % 4],
+  }));
+  const ageParts = shares(unpaidAgeBuckets((unpaid ?? []).map((o) => o.created_at))).map((p) => ({ name: p.key, pct: p.pct, detail: `${p.value} order${p.value === 1 ? "" : "s"}`, colour: p.key === "Over a day" ? C.down : p.key === "1 to 24 hours" ? C.caramel : C.latte }));
+  const against = `vs the ${nDays} day${nDays === 1 ? "" : "s"} before`;
   const qs = new URLSearchParams({ from, to, ...(method ? { method } : {}) }).toString();
 
   return (
@@ -52,12 +87,33 @@ export default async function Transactions({ searchParams }: PageProps<"/owner/t
         <button type="submit" className="btn btn-primary btn-sm">Apply</button>
       </form>
       {error && <p role="alert" className="mb-4 text-danger">{error.message}</p>}
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Payments received" value={formatPeso(sum(paid))} hint={`${paid.length} payments`} />
-        <Stat label="Refunds" value={formatPeso(sum(refunds))} hint={`${refunds.length} refunds`} />
-        <Stat label="Net" value={formatPeso(sum(paid) - sum(refunds))} />
-        <Stat label="Unpaid open orders" value={formatPeso((unpaid ?? []).reduce((a, o) => a + Number(o.total), 0))} hint={`${(unpaid ?? []).length} orders`} />
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <TrendStat label="Payments received" value={formatPeso(sum(paid))} delta={percentDelta(sum(paid), prevIn)} against={against} hint={`${paid.length} payment${paid.length === 1 ? "" : "s"}`} />
+        <TrendStat label="Refunds" value={formatPeso(sum(refunds))} delta={percentDelta(sum(refunds), prevOut, false)} against={against} hint={`${refunds.length} refund${refunds.length === 1 ? "" : "s"}`} />
+        <TrendStat label="Net" value={formatPeso(sum(paid) - sum(refunds))} delta={percentDelta(sum(paid) - sum(refunds), prevIn - prevOut)} against={against} />
+        <TrendStat label="Unpaid open orders" value={formatPeso((unpaid ?? []).reduce((a, o) => a + Number(o.total), 0))} hint={`${(unpaid ?? []).length} order${(unpaid ?? []).length === 1 ? "" : "s"} to collect`} />
       </dl>
+
+      <section className="panel mt-4 p-5" aria-labelledby="money-in">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="money-in" className="text-[0.9375rem] font-semibold" style={{ fontFamily: "var(--font-sans)" }}>Money in per day</h2>
+          <Legend items={[{ label: "This period", colour: C.caramel }, { label: "Period before", colour: C.cream }]} />
+        </div>
+        {chart.every((d) => !d.current && !d.previous) ? (
+          <p className="mt-3 py-8 text-center text-[0.9375rem] text-warmgray">No payments recorded in these dates.</p>
+        ) : (
+          <div className="mt-4"><CompareBars label="Payments received per day, this period and the period before" data={chart} /></div>
+        )}
+      </section>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <section className="panel p-5" aria-labelledby="by-method"><h2 id="by-method" className="text-[0.9375rem] font-semibold" style={{ fontFamily: "var(--font-sans)" }}>Cash and GCash</h2><SplitBar label="Payments by method" parts={methodParts} /></section>
+        <section className="panel p-5" aria-labelledby="by-person"><h2 id="by-person" className="text-[0.9375rem] font-semibold" style={{ fontFamily: "var(--font-sans)" }}>Recorded by</h2><SplitBar label="Payments by the person who recorded them" parts={personParts} /></section>
+        <section className="panel p-5" aria-labelledby="unpaid-age">
+          <h2 id="unpaid-age" className="text-[0.9375rem] font-semibold" style={{ fontFamily: "var(--font-sans)" }}>How long unpaid orders have waited</h2>
+          {ageParts.length ? <SplitBar label="Unpaid orders by how long they have waited" parts={ageParts} /> : <p className="mt-3 text-[0.9375rem] text-warmgray">Every open order is paid.</p>}
+        </section>
+      </div>
 
       <h2 className="mt-10 text-[1.5rem]">Payment records</h2>
       {rows.length === 0 ? (

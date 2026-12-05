@@ -55,3 +55,12 @@ describe("normaliseAnalytics", () => {
     expect(a.previous_series).toEqual([]);
   });
 });
+
+describe("unpaidAgeBuckets", () => {
+  it("sorts orders by how long they have waited", async () => {
+    const { unpaidAgeBuckets } = await import("@/lib/analytics");
+    const now = Date.parse("2026-12-06T12:00:00Z");
+    const b = unpaidAgeBuckets(["2026-12-06T11:30:00Z", "2026-12-06T05:00:00Z", "2026-12-04T12:00:00Z"], now);
+    expect(b.map((x) => x.value)).toEqual([1, 1, 1]);
+  });
+});

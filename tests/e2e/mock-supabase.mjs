@@ -371,7 +371,32 @@ function seed() {
       created_at: ago(9999),
     },
   ];
-  return { settings, categories, products, orders, profiles, calls: [] };
+  const pay = (i, minutesAgo, amount, method, status, by, order) => ({
+    id: `00000000-0000-4000-8000-0000000009${String(i).padStart(2, "0")}`,
+    order_id: order.id,
+    amount,
+    payment_method: method,
+    payment_status: status,
+    transaction_reference: method === "gcash" ? "1023 456 789" : null,
+    note: status === "refunded" ? "Wrong drink" : null,
+    received_by: by,
+    created_at: ago(minutesAgo),
+    order: { id: order.id, order_number: order.order_number, customer_name: order.customer_name },
+  });
+  const paidOrders = orders.filter((o) => o.payment_status === "paid");
+  const o0 = paidOrders[0] ?? orders[0];
+  const o1 = paidOrders[1] ?? orders[1];
+  const payments = [
+    pay(1, 20, 570, "cash", "paid", USERS.staff, o0),
+    pay(2, 45, 130, "gcash", "paid", USERS.staff, o1),
+    pay(3, 60 * 24 + 30, 320, "cash", "paid", USERS.owner, o0),
+    pay(4, 60 * 24 * 2 + 10, 450, "cash", "paid", USERS.staff, o1),
+    pay(5, 60 * 24 * 2 + 50, 150, "gcash", "paid", USERS.staff, o0),
+    pay(6, 60 * 24 * 4, 260, "cash", "paid", USERS.owner, o1),
+    pay(7, 60 * 24 * 4 + 5, 130, "cash", "refunded", USERS.owner, o1),
+    pay(8, 60 * 24 * 9, 380, "cash", "paid", USERS.staff, o0),
+  ];
+  return { settings, categories, products, orders, profiles, payments, calls: [] };
 }
 
 let db = seed();
@@ -462,8 +487,9 @@ function tableRows(name, uid) {
       return staffish ? db.orders : [];
     case "sb_order_items":
       return staffish ? db.orders.flatMap((o) => o.items) : [];
-    case "sb_gallery_images":
     case "sb_payments":
+      return role === "owner" ? db.payments : [];
+    case "sb_gallery_images":
     case "sb_audit_logs":
     case "sb_customer_inquiries":
       return [];

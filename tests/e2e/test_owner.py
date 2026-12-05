@@ -97,3 +97,17 @@ def test_reports_show_busy_times_and_splits(new_page):
     expect(pay).to_contain_text("GCash")
     expect(page.get_by_text("Cancel rate")).to_be_visible()
     expect(page.get_by_text("14.3%")).to_be_visible()  # 1 of 7
+
+
+def test_transactions_show_money_in_and_splits(new_page):
+    mock_reset()
+    page = new_page("owner")
+    page.goto("/owner/transactions")
+    expect(page.get_by_role("heading", name="Money in per day")).to_be_visible()
+    expect(page.get_by_role("img", name="Payments received per day, this period and the period before")).to_be_visible()
+    method = page.locator("section", has=page.get_by_role("heading", name="Cash and GCash"))
+    expect(method).to_contain_text("Cash")
+    expect(method).to_contain_text("GCash")
+    who = page.locator("section", has=page.get_by_role("heading", name="Recorded by"))
+    expect(who).to_contain_text("Staff Test")
+    expect(page.get_by_role("heading", name="How long unpaid orders have waited")).to_be_visible()

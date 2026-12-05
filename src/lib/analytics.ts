@@ -101,3 +101,13 @@ export function shares(parts: { key: string; value: number }[]) {
   if (!total) return [];
   return parts.filter((p) => p.value > 0).map((p) => ({ ...p, pct: Math.round((p.value / total) * 100) }));
 }
+
+/** Groups open unpaid orders by how long they have waited, so old ones stand out. */
+export function unpaidAgeBuckets(createdAt: string[], now = Date.now()) {
+  const hours = createdAt.map((c) => (now - new Date(c).getTime()) / 3600_000);
+  return [
+    { key: "Under 1 hour", value: hours.filter((h) => h < 1).length },
+    { key: "1 to 24 hours", value: hours.filter((h) => h >= 1 && h < 24).length },
+    { key: "Over a day", value: hours.filter((h) => h >= 24).length },
+  ];
+}
