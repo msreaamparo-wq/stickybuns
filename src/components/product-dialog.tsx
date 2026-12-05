@@ -2,18 +2,17 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { MenuProduct } from "@/lib/types";
 import { cart } from "@/lib/cart";
-import { formatPeso, telHref } from "@/lib/format";
+import { formatPeso } from "@/lib/format";
 import { ProductImage } from "./photo";
 import { artKindFor } from "./menu-art";
 import { displayImage } from "@/lib/stock-photos";
 import { QuantityStepper } from "./cart-view";
-import { CloseIcon, PhoneIcon } from "./icons";
+import { CloseIcon } from "./icons";
 
 /** Larger view of one menu item, with its real options, quantity and an item note. */
 export function ProductDialog({
   product,
   categoryName,
-  phone,
   onClose,
 }: {
   product: MenuProduct | null;
@@ -47,7 +46,7 @@ export function ProductDialog({
         if (e.target === e.currentTarget) ref.current?.close();
       }}
     >
-      {product && <Details key={product.id} product={product} categoryName={categoryName} phone={phone} onDone={() => ref.current?.close()} />}
+      {product && <Details key={product.id} product={product} categoryName={categoryName} onDone={() => ref.current?.close()} />}
     </dialog>
   );
 }
@@ -55,7 +54,6 @@ export function ProductDialog({
 function Details({
   product,
   categoryName,
-  phone,
   onDone,
 }: {
   product: MenuProduct;
@@ -164,13 +162,11 @@ function Details({
             <button type="button" className="btn btn-primary btn-lg w-full" onClick={add}>
               Add to cart · <span className="tabular">{formatPeso(price * qty)}</span>
             </button>
-          ) : product.price_pending && phone ? (
+          ) : product.price_pending ? (
             <>
-              <a href={telHref(phone)} className="btn btn-primary btn-lg w-full tabular">
-                <PhoneIcon size={16} /> Call {phone} to order
-              </a>
+              <button type="button" className="btn btn-primary btn-lg w-full" disabled>Price coming soon</button>
               <p className="mt-3 text-[0.875rem] text-warmgray">
-                The café is still confirming this item&apos;s price, so it can&apos;t be ordered online yet.
+                The café is still confirming this item&apos;s price. It can be added to an order once the price is up.
               </p>
             </>
           ) : (

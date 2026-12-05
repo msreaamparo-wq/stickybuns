@@ -83,11 +83,6 @@ export default async function HomePage() {
               ) : (
                 <>
                   <Link href="/menu" className="btn btn-light btn-lg">See the menu</Link>
-                  {settings?.phone && (
-                    <a href={telHref(settings.phone)} className="btn btn-outline-light btn-lg tabular">
-                      <PhoneIcon size={18} /> Call to order
-                    </a>
-                  )}
                 </>
               )}
             </div>

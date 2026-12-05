@@ -1,17 +1,15 @@
 "use client";
 import type { MenuProduct } from "@/lib/types";
-import { formatPeso, telHref } from "@/lib/format";
+import { formatPeso } from "@/lib/format";
 import { lowestPrice } from "@/lib/menu";
 import { displayImage } from "@/lib/stock-photos";
 import { ProductImage } from "./photo";
 import { AddToCart } from "./add-to-cart";
 import { artKindFor } from "./menu-art";
-import { PhoneIcon } from "./icons";
 
 export function ProductCard({
   product,
   categoryName,
-  phone,
   onOpen,
   showCategory = true,
 }: {
@@ -80,11 +78,9 @@ export function ProductCard({
         )}
         <div className="mt-auto pt-4">
           {pending ? (
-            phone ? (
-              <a href={telHref(phone)} className="btn btn-secondary btn-sm w-full">
-                <PhoneIcon size={15} className="hidden sm:inline" /> Call to order
-              </a>
-            ) : null
+            <button type="button" className="btn btn-secondary btn-sm w-full" disabled>
+              Price coming soon
+            </button>
           ) : hasOptions && onOpen ? (
             <button
               type="button"
