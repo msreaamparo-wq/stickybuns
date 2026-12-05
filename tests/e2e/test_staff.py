@@ -14,7 +14,7 @@ def test_accept_a_waiting_order(new_page):
     mock_reset()
     page = new_page("staff")
     page.goto("/staff/orders")
-    expect(page.get_by_role("heading", name=re.compile("Waiting to be accepted"))).to_be_visible()
+    expect(page.get_by_role("heading", name=re.compile("^Waiting"))).to_be_visible()
     order = card(page, "SB-261205-7F3A1")
     expect(order).to_contain_text("Pickup")
     order.get_by_role("button", name="Accept order").click()
@@ -29,3 +29,29 @@ def test_ready_pickup_order_offers_a_free_text_message(new_page):
     page.goto("/staff/orders")
     link = card(page, "SB-261205-9C2D3").get_by_role("link", name="Text customer")
     expect(link).to_have_attribute("href", re.compile(r"^sms:09170001111\?&body="))
+
+
+def test_board_shows_status_columns(new_page):
+    page = new_page("staff")
+    page.goto("/staff/orders")
+    for name in ["Waiting", "Confirmed", "Preparing", "Ready"]:
+        expect(page.get_by_role("heading", name=re.compile(f"^{name}"))).to_be_visible()
+
+
+def test_board_tabs_on_phone(new_page):
+    page = new_page("staff", width=390)
+    page.goto("/staff/orders")
+    page.get_by_role("tab", name=re.compile("^Preparing")).click()
+    panel = page.get_by_role("tabpanel")
+    expect(panel.get_by_role("article", name="Order SB-261205-4A7B8")).to_be_visible()
+    expect(panel.get_by_role("article", name="Order SB-261205-7F3A1")).to_have_count(0)
+
+
+def test_kitchen_is_dark_with_columns(new_page):
+    page = new_page("staff")
+    page.goto("/staff/kitchen")
+    area = page.locator("[data-kitchen]")
+    bg = area.evaluate("el => getComputedStyle(el).backgroundColor")
+    assert bg == "rgb(26, 15, 9)", bg
+    expect(area.get_by_role("heading", name=re.compile("^To make"))).to_be_visible()
+    expect(page.get_by_role("article", name="Order SB-261205-4A7B8").get_by_role("button", name="Mark ready")).to_be_visible()

@@ -13,6 +13,7 @@ import type { OrderStatus } from "@/lib/types";
 import { OrderStatusBadge, PaymentBadge } from "../status-badges";
 import { OrderTypeTag, FulfillmentDetails } from "../fulfillment";
 import { PhoneIcon } from "../icons";
+import { STATUS_TONE } from "@/lib/status-tone";
 
 const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
   confirmed: "Accept order",
@@ -32,7 +33,10 @@ function readyTextHref(order: LiveOrder) {
 }
 
 function minutesAgo(iso: string) {
-  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  const m = Math.max(
+    0,
+    Math.round((Date.now() - new Date(iso).getTime()) / 60000),
+  );
   return m < 1 ? "just now" : m === 1 ? "1 min ago" : `${m} min ago`;
 }
 
@@ -40,11 +44,14 @@ export function StaffOrderCard({
   order,
   canRecordPayments,
   highlight = false,
+  compact = false,
   onDone,
 }: {
   order: LiveOrder;
   canRecordPayments: boolean;
   highlight?: boolean;
+  /** Narrow board columns: the column names the status, so the card drops repeats. */
+  compact?: boolean;
   onDone?: () => void;
 }) {
   const [pending, start] = useTransition();
@@ -62,7 +69,11 @@ export function StaffOrderCard({
   function act(status: OrderStatus, why?: string) {
     setError(null);
     start(async () => {
-      const res = await updateOrderStatus({ orderId: order.id, status: status as Exclude<OrderStatus, "pending">, reason: why });
+      const res = await updateOrderStatus({
+        orderId: order.id,
+        status: status as Exclude<OrderStatus, "pending">,
+        reason: why,
+      });
       if (!res.ok) setError(res.error);
       else {
         setMode("idle");
@@ -75,8 +86,13 @@ export function StaffOrderCard({
   function pay() {
     setError(null);
     const amount = Number(received);
-    if (order.payment_method === "cash" && (!received || Number.isNaN(amount) || amount < total)) {
-      setError(`Enter the amount received. It must be at least ${formatPeso(total)}.`);
+    if (
+      order.payment_method === "cash" &&
+      (!received || Number.isNaN(amount) || amount < total)
+    ) {
+      setError(
+        `Enter the amount received. It must be at least ${formatPeso(total)}.`,
+      );
       return;
     }
     start(async () => {
@@ -97,12 +113,19 @@ export function StaffOrderCard({
 
   return (
     <article
-      className={`panel flex flex-col p-5 transition-shadow duration-200 ${highlight ? "ring-2 ring-caramel ring-offset-2 ring-offset-ivory" : ""}`}
+      className={`relative flex flex-col overflow-hidden rounded-[var(--radius-sm)] border border-[#e6d6bd] bg-[#fffdf9] p-4 pl-5 transition-shadow duration-200 ${highlight ? "ring-2 ring-caramel ring-offset-2 ring-offset-ivory" : ""}`}
       aria-label={`Order ${order.order_number}`}
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[5px]"
+        style={{ background: STATUS_TONE[order.status].strip }}
+      />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="tabular text-lg font-semibold">{order.order_number}</p>
+          <p className="tabular text-[1.125rem] font-semibold tracking-[0.01em]">
+            {order.order_number}
+          </p>
           <p className="text-[0.875rem] text-warmgray">
             {formatTime(order.created_at)}, {minutesAgo(order.created_at)}
           </p>
@@ -111,7 +134,7 @@ export function StaffOrderCard({
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          <OrderStatusBadge status={order.status} />
+          {!compact && <OrderStatusBadge status={order.status} />}
           <PaymentBadge status={order.payment_status} />
         </div>
       </header>
@@ -119,11 +142,18 @@ export function StaffOrderCard({
       <div className="mt-4 grid gap-1 text-[0.9375rem]">
         <p>
           <span className="font-semibold">{order.customer_name}</span>
-          <a href={telHref(order.customer_phone)} className="link tabular ml-2 inline-flex items-center gap-1">
+          <a
+            href={telHref(order.customer_phone)}
+            className="link tabular ml-2 inline-flex items-center gap-1"
+          >
             <PhoneIcon size={14} /> {order.customer_phone}
           </a>
         </p>
-        <p className="text-warmgray">{PAYMENT_METHOD_LABEL[order.payment_method]}</p>
+        {!(compact && order.payment_method === "cash") && (
+          <p className="text-warmgray">
+            {PAYMENT_METHOD_LABEL[order.payment_method]}
+          </p>
+        )}
         <FulfillmentDetails order={order} />
       </div>
 
@@ -131,16 +161,32 @@ export function StaffOrderCard({
         {order.items.map((it) => (
           <li key={it.id} className="flex justify-between gap-3 py-2">
             <span>
-              <span className="tabular font-semibold">{it.quantity}×</span> {it.product_name_snapshot}
-              {it.variant_name_snapshot && <span className="text-warmgray"> · {it.variant_name_snapshot}</span>}
-              {it.instructions && <span className="block text-[0.875rem] text-caramel">Note: {it.instructions}</span>}
+              <span className="tabular font-semibold">{it.quantity}×</span>{" "}
+              {it.product_name_snapshot}
+              {it.variant_name_snapshot && (
+                <span className="text-warmgray">
+                  {" "}
+                  · {it.variant_name_snapshot}
+                </span>
+              )}
+              {it.instructions && (
+                <span className="block text-[0.875rem] text-caramel">
+                  Note: {it.instructions}
+                </span>
+              )}
             </span>
-            <span className="tabular text-warmgray">{formatPeso(it.subtotal)}</span>
+            {!compact && (
+              <span className="tabular text-warmgray">
+                {formatPeso(it.subtotal)}
+              </span>
+            )}
           </li>
         ))}
       </ul>
       {order.special_instructions && (
-        <p className="mt-3 rounded-xs bg-[#f8efdc] px-3 py-2 text-[0.9375rem] text-warning">Order note: {order.special_instructions}</p>
+        <p className="mt-3 rounded-xs bg-[#f8efdc] px-3 py-2 text-[0.9375rem] text-warning">
+          Order note: {order.special_instructions}
+        </p>
       )}
       {Number(order.delivery_fee) > 0 && (
         <p className="mt-3 flex justify-between text-[0.9375rem] text-warmgray">
@@ -153,8 +199,12 @@ export function StaffOrderCard({
         <span className="tabular">{formatPeso(total)}</span>
       </p>
       {change !== null && (
-        <p role="status" className="mt-2 rounded-xs bg-[#e6efe3] px-3 py-2 text-success">
-          Payment recorded. Change: <strong className="tabular">{formatPeso(change)}</strong>
+        <p
+          role="status"
+          className="mt-2 rounded-xs bg-[#e6efe3] px-3 py-2 text-success"
+        >
+          Payment recorded. Change:{" "}
+          <strong className="tabular">{formatPeso(change)}</strong>
         </p>
       )}
 
@@ -179,10 +229,19 @@ export function StaffOrderCard({
             autoFocus
           />
           <div className="mt-3 flex gap-2">
-            <button type="button" className="btn btn-danger btn-sm" disabled={pending || reason.trim().length < 3} onClick={() => act("cancelled", reason)}>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              disabled={pending || reason.trim().length < 3}
+              onClick={() => act("cancelled", reason)}
+            >
               {order.status === "pending" ? "Reject order" : "Cancel order"}
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMode("idle")}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setMode("idle")}
+            >
               Keep order
             </button>
           </div>
@@ -207,22 +266,43 @@ export function StaffOrderCard({
                 onChange={(e) => setReceived(e.target.value)}
                 autoFocus
               />
-              {Number(received) >= total && <p className="field-hint tabular">Change: {formatPeso(Number(received) - total)}</p>}
+              {Number(received) >= total && (
+                <p className="field-hint tabular">
+                  Change: {formatPeso(Number(received) - total)}
+                </p>
+              )}
             </div>
           ) : (
             <div>
               <label htmlFor={`ref-${order.id}`} className="field-label">
                 GCash reference number
               </label>
-              <input id={`ref-${order.id}`} className="input tabular" value={reference} onChange={(e) => setReference(e.target.value)} />
-              <p className="field-hint">Only record it after you see the payment in the café&apos;s GCash.</p>
+              <input
+                id={`ref-${order.id}`}
+                className="input tabular"
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+              />
+              <p className="field-hint">
+                Only record it after you see the payment in the café&apos;s
+                GCash.
+              </p>
             </div>
           )}
           <div className="flex gap-2">
-            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={pay}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={pending}
+              onClick={pay}
+            >
               Record payment
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMode("idle")}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setMode("idle")}
+            >
               Back
             </button>
           </div>
@@ -232,12 +312,13 @@ export function StaffOrderCard({
       {mode === "idle" && (
         <div className="mt-auto flex flex-wrap gap-2 pt-4">
           {next.map((s) => {
-            const needsPay = s === "completed" && order.payment_status !== "paid";
+            const needsPay =
+              s === "completed" && order.payment_status !== "paid";
             return (
               <button
                 key={s}
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm min-w-[9rem] flex-1"
                 disabled={pending || needsPay}
                 title={needsPay ? "Record the payment first" : undefined}
                 onClick={() => act(s)}
@@ -252,13 +333,24 @@ export function StaffOrderCard({
               Text customer
             </a>
           )}
-          {canRecordPayments && order.payment_status === "unpaid" && order.status !== "cancelled" && (
-            <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => setMode("pay")}>
-              Record payment
-            </button>
-          )}
+          {canRecordPayments &&
+            order.payment_status === "unpaid" &&
+            order.status !== "cancelled" && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={pending}
+                onClick={() => setMode("pay")}
+              >
+                Record payment
+              </button>
+            )}
           {canCancel && (
-            <button type="button" className="btn btn-quiet ml-auto self-center text-[0.875rem] text-danger" onClick={() => setMode("reject")}>
+            <button
+              type="button"
+              className="btn btn-quiet ml-auto self-center text-[0.875rem] text-danger"
+              onClick={() => setMode("reject")}
+            >
               {order.status === "pending" ? "Reject" : "Cancel"}
             </button>
           )}

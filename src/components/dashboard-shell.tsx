@@ -1,10 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { createElement, useState } from "react";
 import { signOut } from "@/app/actions/auth";
 import { Wordmark } from "./site-header";
 import { CloseIcon, MenuIcon } from "./icons";
+import { iconForHref } from "./nav-icons";
+
+function NavIcon({ href }: { href: string }) {
+  return createElement(iconForHref(href), { size: 18, className: "shrink-0" });
+}
 
 export type NavItem = { href: string; label: string };
 
@@ -23,7 +28,9 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const isActive = (href: string) => pathname === href || (href !== `/${area}/dashboard` && pathname.startsWith(href));
+  const isActive = (href: string) =>
+    pathname === href ||
+    (href !== `/${area}/dashboard` && pathname.startsWith(href));
 
   const links = (
     <ul className="space-y-0.5">
@@ -33,10 +40,13 @@ export function DashboardShell({
             href={n.href}
             onClick={() => setOpen(false)}
             aria-current={isActive(n.href) ? "page" : undefined}
-            className={`block rounded-xs px-3 py-2 text-[0.9375rem] transition-colors duration-200 ${
-              isActive(n.href) ? "bg-espresso text-ivory" : "text-espresso hover:bg-cream"
+            className={`flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[0.9375rem] transition-colors duration-200 ${
+              isActive(n.href)
+                ? "bg-espresso text-ivory"
+                : "text-espresso hover:bg-cream"
             }`}
           >
+            <NavIcon href={n.href} />
             {n.label}
           </Link>
         </li>
@@ -65,10 +75,17 @@ export function DashboardShell({
   return (
     <div className="min-h-dvh bg-ivory lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="hidden border-r hairline bg-[#f7f1e7] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-8 lg:p-5">
-        <Link href={`/${area}/dashboard`} aria-label="Dashboard home" className="px-3 pt-2">
+        <Link
+          href={`/${area}/dashboard`}
+          aria-label="Dashboard home"
+          className="px-3 pt-2"
+        >
           <Wordmark />
         </Link>
-        <nav aria-label={`${roleLabel} navigation`} className="flex-1 overflow-y-auto">
+        <nav
+          aria-label={`${roleLabel} navigation`}
+          className="flex-1 overflow-y-auto"
+        >
           {links}
         </nav>
         {footer}
@@ -102,11 +119,19 @@ export function DashboardShell({
   );
 }
 
-export function PanelHeader({ title, children }: { title: string; children?: React.ReactNode }) {
+export function PanelHeader({
+  title,
+  children,
+}: {
+  title: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <h1 className="text-[2.25rem] leading-tight">{title}</h1>
-      {children && <div className="flex flex-wrap items-center gap-3">{children}</div>}
+      {children && (
+        <div className="flex flex-wrap items-center gap-3">{children}</div>
+      )}
     </div>
   );
 }
