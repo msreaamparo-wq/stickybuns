@@ -2,8 +2,8 @@
 
 Branch `audit-remediation`. Status values:
 
-- **FIXED**: done in code on the branch and tested. It goes live after the migration is applied and the
-  branch is deployed (see `docs/MANUAL_STEPS.md`).
+- **FIXED**: done in code on the branch and tested. The database migration is applied (5 December
+  2026); the code goes live when the branch is merged to production (see `docs/MANUAL_STEPS.md`).
 - **PARTIALLY FIXED**: the part that can be done without the café's information or account access is
   done; the rest is named.
 - **BLOCKED BY OWNER INPUT**: needs facts only the café can give (`docs/OWNER_INPUT_CHECKLIST.md`).

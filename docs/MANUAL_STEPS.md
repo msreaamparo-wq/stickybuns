@@ -1,20 +1,23 @@
 # Manual steps for Supabase and Vercel
 
-These need someone with access to the Supabase and Vercel accounts. Nothing here was done
-automatically, and nothing was changed in production while preparing this branch.
+These need someone with access to the Supabase and Vercel accounts. Steps 1 and 2 of the
+release were done with the owner's approval on 5 December 2026; step 3 waits for approval.
 
 ## 1. Release order (do not skip ahead)
 
-1. **Apply the new migration** `supabase/migrations/20261205035231_sb_menu_review.sql`.
+1. **Apply the new migration** `supabase/migrations/20261205075738_sb_menu_review.sql`.
+   **Done 2026-12-05.** Supabase recorded it as version `20261205075738`; the file was written
+   as `20261205035231_sb_menu_review.sql` and renamed to that version after applying, with the
+   same content (SHA-256 `8c793aa4…074a81`).
    It adds the approval rule, the owner's atomic save (`sb_save_menu_items`) and the optional
-   `menu_group` column. It changes no existing rows: no price is set, approved or removed.
-   - It was tested on a throwaway database (58 of 58 SQL tests) and dry-run on the live
-     project inside a transaction that was rolled back (20 of 20); nothing was kept.
-   - Apply it with the Supabase connector, `npx supabase db push`, or by pasting the file into
-     the SQL Editor.
+   `menu_group` column. It changed no existing rows: product, option, category, account and
+   settings fingerprints were identical before and after, and the four new function bodies
+   in the database match this file exactly.
+   - Before applying it was tested on a throwaway database (58 of 58 SQL tests) and dry-run
+     on the live project inside a transaction that was rolled back (20 of 20).
 2. **Push the branch** `audit-remediation` and open the Vercel preview. Check the menu, the
    owner's Review prices page and an order.
-3. **Merge to `main`** to deploy production.
+3. **Merge to `main`** to deploy production. Only after the owner approves the preview.
 
 The code needs the migration first: the owner's item form and Review prices page call
 `sb_save_menu_items`. Visitors' pages keep working either way.
