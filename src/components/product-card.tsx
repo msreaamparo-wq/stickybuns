@@ -2,6 +2,7 @@
 import type { Product } from "@/lib/types";
 import { formatPeso, telHref } from "@/lib/format";
 import { lowestPrice } from "@/lib/menu";
+import { displayImage } from "@/lib/stock-photos";
 import { ProductImage } from "./photo";
 import { AddToCart } from "./add-to-cart";
 import { artKindFor } from "./menu-art";
@@ -26,10 +27,11 @@ export function ProductCard({
   const hasOptions = (product.variants?.length ?? 0) > 1;
   const pending = Boolean(product.price_pending);
   const art = artKindFor(categoryName);
+  const img = displayImage(product, categoryName);
   const image = (
     <ProductImage
-      src={product.image_url}
-      alt={product.name}
+      src={img?.src ?? null}
+      alt={img?.alt ?? product.name}
       art={art}
       sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 90vw"
       className="aspect-square w-full"
@@ -93,7 +95,7 @@ export function ProductCard({
               {product.is_available ? "Choose options" : "Unavailable"}
             </button>
           ) : (
-            <AddToCart product={product} compact art={art} />
+            <AddToCart product={product} compact art={art} imageUrl={img?.src ?? null} />
           )}
         </div>
       </div>

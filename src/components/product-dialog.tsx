@@ -5,6 +5,7 @@ import { cart } from "@/lib/cart";
 import { formatPeso, telHref } from "@/lib/format";
 import { ProductImage } from "./photo";
 import { artKindFor } from "./menu-art";
+import { displayImage } from "@/lib/stock-photos";
 import { QuantityStepper } from "./cart-view";
 import { CloseIcon, PhoneIcon } from "./icons";
 
@@ -71,6 +72,7 @@ function Details({
   const price = product.price_pending ? null : variant ? variant.price : product.base_price;
   const orderable = !product.price_pending && product.is_available && price !== null;
   const art = artKindFor(categoryName);
+  const img = displayImage(product, categoryName);
 
   function add() {
     if (!orderable || price === null) return;
@@ -80,7 +82,7 @@ function Details({
       name: product.name,
       variantName: variant?.variant_name ?? null,
       unitPrice: price,
-      imageUrl: product.image_url,
+      imageUrl: img?.src ?? null,
       art,
       quantity: qty,
       instructions: note,
@@ -90,7 +92,7 @@ function Details({
 
   return (
     <div className="grid md:grid-cols-[1fr_1.1fr]">
-      <ProductImage src={product.image_url} alt={product.name} art={art} sizes="(min-width: 768px) 380px, 92vw" className="aspect-[4/3] w-full rounded-none md:aspect-auto md:h-full md:min-h-[420px]" />
+      <ProductImage src={img?.src ?? null} alt={img?.alt ?? product.name} art={art} sizes="(min-width: 768px) 380px, 92vw" className="aspect-[4/3] w-full rounded-none md:aspect-auto md:h-full md:min-h-[420px]" />
       <div className="flex flex-col p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -113,6 +115,7 @@ function Details({
           {product.price_pending ? <span className="font-medium text-warning">Price to be confirmed</span> : price !== null && formatPeso(price)}
         </p>
         {product.description && <p className="mt-4 leading-relaxed text-warmgray">{product.description}</p>}
+        {img?.representative && <p className="mt-3 text-[0.8125rem] text-warmgray">Photo shows a similar drink or bake, not the café&apos;s own.</p>}
         {!product.price_pending && !product.is_available && <p className="mt-4 font-medium text-danger">Sold out today</p>}
 
         {!product.price_pending && variants.length > 1 && (

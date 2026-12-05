@@ -109,10 +109,11 @@ export function MenuBrowser({
         </div>
       </div>
 
-      {anyPending && (
+      {(anyPending || products.some((p) => !p.image_url)) && (
         <p className="mt-6 flex flex-wrap items-center gap-x-2 text-[0.9375rem] text-warmgray">
-          <span>Items marked &ldquo;Price to be confirmed&rdquo; can&apos;t be ordered online yet.</span>
-          {phone && (
+          <span>Photos show similar drinks and bakes until the café adds its own.</span>
+          {anyPending && <span>Items marked &ldquo;Price to be confirmed&rdquo; can&apos;t be ordered online yet.</span>}
+          {anyPending && phone && (
             <a href={telHref(phone)} className="link tabular">
               Call {phone} to order them
             </a>

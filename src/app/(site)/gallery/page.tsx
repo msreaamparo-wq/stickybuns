@@ -74,7 +74,6 @@ export default async function GalleryPage() {
                       />
                       <figcaption>
                         {img.caption ?? CATEGORY_LABEL[g.cat]}
-                        {!img.is_actual_photo && <span className="block text-[0.75rem] text-cream/80">Stock photo</span>}
                       </figcaption>
                     </figure>
                   ))}
