@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCategories, getGallery, getMenu, getSettings } from "@/lib/data";
+import { getCategories, getMenu, getSettings } from "@/lib/data";
 import { isOrderable } from "@/lib/menu";
 import { looksLikeGroupRecord } from "@/lib/menu-review";
 import { telHref } from "@/lib/format";
@@ -13,7 +13,7 @@ import { PhoneIcon } from "@/components/icons";
 import { OrderNowButton } from "@/components/order-choice";
 import { OpenStatus } from "@/components/open-status";
 
-// Served from the cache; owner changes to the menu, settings or gallery refresh it at once.
+// Served from the cache; owner changes to the menu, settings or gallery refresh it at once. The café's story lives on the About page only.
 export const revalidate = 600;
 
 const COFFEE = /coffee|espresso|frappe|barista|latte|matcha|drink|tea/i;
@@ -21,15 +21,14 @@ const BAKERY = /pastr|cake|bread|bake|dessert|sandwich|food/i;
 
 /**
  * Landing page, in the order a first-time visitor needs it:
- * hero → coffee and bakery → what can be ordered now → about → how to order (only when
+ * hero → coffee and bakery → what can be ordered now → how to order (only when
  * ordering is possible) → visit. Every block says something different; nothing is repeated.
  */
 export default async function HomePage() {
-  const [settings, categories, menu, gallery] = await Promise.all([
+  const [settings, categories, menu] = await Promise.all([
     getSettings(),
     getCategories(),
     getMenu(),
-    getGallery(1),
   ]);
   const catName = new Map(categories.map((c) => [c.id, c.name]));
 
@@ -84,8 +83,6 @@ export default async function HomePage() {
       data: side(BAKERY),
     },
   ].filter((s) => s.data.cats.length > 0);
-
-  const ownPhoto = gallery[0];
 
   return (
     <>
@@ -248,51 +245,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. About: a photo beside the story, so the section never reads as a lone column of text */}
-      {(settings?.background_text || settings?.about_text) && (
-        <section aria-labelledby="about-heading">
-          <div className="container-cafe section grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-            <div className="zoom-host">
-              <div className="zoom-frame relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-lg)] lg:aspect-[5/6]">
-                <Image
-                  src={ownPhoto?.image_url ?? STOCK.coffeeAndCake.src}
-                  alt={
-                    ownPhoto
-                      ? (ownPhoto.caption ?? "At Stickybuns Cafe")
-                      : STOCK.coffeeAndCake.alt
-                  }
-                  fill
-                  sizes="(min-width: 1024px) 42vw, 92vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-            <div className="max-w-xl">
-              <h2
-                id="about-heading"
-                className="text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1]"
-              >
-                About Stickybuns
-              </h2>
-              {settings?.background_text && (
-                <p className="display mt-6 border-l-2 border-caramel-soft pl-5 text-[clamp(1.4rem,2.2vw,1.75rem)] leading-[1.35]">
-                  {settings.background_text}
-                </p>
-              )}
-              {settings?.about_text && (
-                <p className="mt-6 text-lg leading-relaxed text-warmgray">
-                  {settings.about_text}
-                </p>
-              )}
-              <Link href="/about" className="btn btn-secondary mt-8">
-                More about the café
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 5. How to order: a dark band, only when something can be ordered online */}
+      {/* 4. How to order: a dark band, only when something can be ordered online */}
       {canOrder && (
         <div id="how-to-order" className="bg-chocolate">
           <div className="container-cafe section">
@@ -301,7 +254,7 @@ export default async function HomePage() {
         </div>
       )}
 
-      {/* 6. Visit: a light band, so it reads apart from the dark footer below */}
+      {/* 5. Visit: a light band, so it reads apart from the dark footer below */}
       <section className="bg-[#f6eee1]" aria-labelledby="visit-heading">
         <div className="container-cafe section grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <div>

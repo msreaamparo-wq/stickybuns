@@ -3,10 +3,8 @@ import { getCategories, getMenu, getSettings } from "@/lib/data";
 import Link from "next/link";
 import { summarizeHours, telHref } from "@/lib/format";
 import { MenuBrowser } from "@/components/menu-browser";
-import { isOrderable } from "@/lib/menu";
 import { PageIntro } from "@/components/page-intro";
 import { STOCK } from "@/lib/stock-photos";
-import { OrderSteps } from "@/components/order-steps";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -121,11 +119,6 @@ export default async function MenuPage() {
                 },
               }}
             />
-            {settings?.accepting_orders && products.some(isOrderable) && (
-              <div className="mt-20">
-                <OrderSteps />
-              </div>
-            )}
           </>
         )}
       </div>
