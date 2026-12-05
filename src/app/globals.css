@@ -402,39 +402,33 @@
   }
 
   /* Menu: category tabs with an underline that marks the active one */
+  /* Category pills: rounded chips, filled espresso when chosen */
   .menu-tab {
-    position: relative;
+    display: inline-flex;
     flex-shrink: 0;
-    padding: 8px 12px;
-    border-radius: var(--radius-xs);
+    align-items: center;
+    min-height: 40px;
+    padding: 6px 16px;
+    border: 1px solid var(--color-beige);
+    border-radius: 999px;
+    background: #fffdf9;
     font-size: 0.9375rem;
-    color: var(--color-warmgray);
+    color: var(--color-espresso);
     white-space: nowrap;
     transition:
       color var(--dur) var(--ease-cafe),
-      background-color var(--dur) var(--ease-cafe);
-  }
-  .menu-tab::after {
-    content: "";
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 2px;
-    height: 2px;
-    background: var(--color-caramel);
-    transform: scaleX(0);
-    transition: transform var(--dur) var(--ease-cafe);
+      background-color var(--dur) var(--ease-cafe),
+      border-color var(--dur) var(--ease-cafe);
   }
   .menu-tab:hover {
-    color: var(--color-espresso);
+    border-color: var(--color-caramel-soft);
     background: var(--color-cream);
   }
   .menu-tab.is-active {
-    color: var(--color-espresso);
+    border-color: var(--color-espresso);
+    background: var(--color-espresso);
+    color: var(--color-ivory);
     font-weight: 600;
-  }
-  .menu-tab.is-active::after {
-    transform: scaleX(1);
   }
   .menu-art {
     background:

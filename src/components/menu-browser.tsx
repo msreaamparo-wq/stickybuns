@@ -104,7 +104,7 @@ export function MenuBrowser({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <nav
             aria-label="Menu categories"
-            className="-mx-1 flex gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none]"
+            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]"
           >
             {[{ id: "all", name: "All" }, ...usedCategories].map((c) => {
               const active = category === c.id;
@@ -117,7 +117,7 @@ export function MenuBrowser({
                   className={`menu-tab ${active ? "is-active" : ""}`}
                 >
                   {c.name}
-                  <span className="tabular ml-1.5 text-[0.8125rem] opacity-60">
+                  <span className="tabular ml-1.5 text-[0.8125rem] opacity-70">
                     {countFor(c.id)}
                   </span>
                 </button>

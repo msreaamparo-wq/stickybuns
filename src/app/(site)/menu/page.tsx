@@ -6,7 +6,6 @@ import { MenuBrowser } from "@/components/menu-browser";
 import { isOrderable } from "@/lib/menu";
 import { PageIntro } from "@/components/page-intro";
 import { OrderSteps } from "@/components/order-steps";
-import { OrderMethodBar } from "@/components/order-method-bar";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -28,9 +27,8 @@ export default async function MenuPage() {
     <>
       <PageIntro title="Menu">
         <p>
-          {products.some(isOrderable) && settings?.accepting_orders
-            ? "Choose your drinks and pastries, add them to your cart, and pick them up at the counter or have them at your table."
-            : "Coffee, frappes, barista specials, pastries and cakes, freshly made in Guindulman."}
+          Coffee, frappes, barista specials, pastries and cakes, freshly made in
+          Guindulman.
         </p>
       </PageIntro>
       <div className="container-cafe pb-24">
@@ -96,9 +94,6 @@ export default async function MenuPage() {
           </div>
         ) : (
           <>
-            {settings?.accepting_orders && products.some(isOrderable) && (
-              <OrderMethodBar />
-            )}
             <MenuBrowser
               products={products}
               categories={categories}
