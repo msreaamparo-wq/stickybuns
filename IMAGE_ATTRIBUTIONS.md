@@ -30,7 +30,7 @@ Search an ID on unsplash.com (or open `https://images.unsplash.com/<id>`) to see
 | matcha latte | `photo-1515823064-d6e0c04616a7` | A matcha latte in a white cup |
 | mocha frappe | `photo-1696487773677-c0c8061fe3d2` | A chocolate frappe topped with cream |
 | vanilla frappe | `photo-1718267050202-9b1b6bfb8545` | A blended drink topped with whipped cream |
-| caramel frappe | `photo-1718267050383-04a8f3df5335` | A frappe topped with whipped cream |
+| caramel frappe | `photo-1546470427-0d4db154ceb7` | A blended coffee drink in a mug |
 | salted caramel frappe | `photo-1637178035575-b0dcbd28a09b` | A blended drink with caramel drizzle |
 | coffee frappe | `photo-1534449369274-82e4ad08bf35` | A blended coffee in a glass with a straw |
 | honey americano | `photo-1610889556528-9a770e32642f` | Black coffee in a glass cup on a saucer |

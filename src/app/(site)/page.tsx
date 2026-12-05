@@ -113,7 +113,7 @@ export default async function HomePage() {
           {signature.length > 0 ? (
             <div className="-mx-6 mt-10 grid auto-cols-[78%] grid-flow-col gap-4 overflow-x-auto px-6 pb-2 [scroll-padding-inline:24px] [scroll-snap-type:x_mandatory] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&>*]:[scroll-snap-align:start]">
               {signature.map((p) => (
-                <ProductCard key={p.id} product={p} categoryName={p.category_id ? catName.get(p.category_id) : undefined} />
+                <ProductCard key={p.id} product={p} phone={settings?.phone} categoryName={p.category_id ? catName.get(p.category_id) : undefined} />
               ))}
             </div>
           ) : (
