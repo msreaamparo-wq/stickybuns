@@ -1,6 +1,16 @@
-import type { OpeningHour, OrderStatus, OrderType, PaymentMethod, PaymentStatus } from "./types";
+import type {
+  OpeningHour,
+  OrderStatus,
+  OrderType,
+  PaymentMethod,
+  PaymentStatus,
+} from "./types";
 
-const peso = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 });
+const peso = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP",
+  minimumFractionDigits: 2,
+});
 
 export function formatPeso(value: number | string | null | undefined) {
   const n = typeof value === "string" ? Number(value) : value;
@@ -22,13 +32,20 @@ export function formatDateTime(iso: string) {
 }
 
 export function formatTime(iso: string) {
-  return new Intl.DateTimeFormat("en-PH", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-PH", {
+    timeZone: TIME_ZONE,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
 }
 
 export function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en-PH", { timeZone: TIME_ZONE, month: "short", day: "numeric", year: "numeric" }).format(
-    new Date(iso),
-  );
+  return new Intl.DateTimeFormat("en-PH", {
+    timeZone: TIME_ZONE,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(iso));
 }
 
 /** "08:00" -> "8:00 AM" */
@@ -89,7 +106,13 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   gcash: "GCash",
 };
 
-export const ORDER_FLOW: OrderStatus[] = ["pending", "confirmed", "preparing", "ready", "completed"];
+export const ORDER_FLOW: OrderStatus[] = [
+  "pending",
+  "confirmed",
+  "preparing",
+  "ready",
+  "completed",
+];
 
 /** Next allowed statuses, mirroring sb_update_order_status in the database. */
 export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
@@ -116,8 +139,10 @@ export function mapsSearchUrl() {
 /** Postgres error messages come back as plain sentences from our RPC functions. */
 export function friendlyError(message: string | undefined | null) {
   if (!message) return "Something went wrong. Try again.";
-  if (/JWT|session/i.test(message)) return "Your session expired. Sign in again.";
-  if (/violates row-level security|permission denied/i.test(message)) return "You don't have access to do that.";
+  if (/JWT|session/i.test(message))
+    return "Your session expired. Sign in again.";
+  if (/violates row-level security|permission denied/i.test(message))
+    return "You don't have access to do that.";
   if (/duplicate key/i.test(message)) return "That already exists.";
   return message.replace(/^.*?ERROR:\s*/, "");
 }
@@ -128,7 +153,13 @@ export function instagramHandle(url: string) {
 }
 
 const SHORT_DAY: Record<string, string> = {
-  Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri", Saturday: "Sat", Sunday: "Sun",
+  Monday: "Mon",
+  Tuesday: "Tue",
+  Wednesday: "Wed",
+  Thursday: "Thu",
+  Friday: "Fri",
+  Saturday: "Sat",
+  Sunday: "Sun",
 };
 
 /**
@@ -144,7 +175,19 @@ export function summarizeHours(hours: OpeningHour[]) {
     else groups.push({ days: [h.day], label });
   }
   return groups.map((g) => ({
-    days: g.days.length > 2 ? `${SHORT_DAY[g.days[0]]}–${SHORT_DAY[g.days[g.days.length - 1]]}` : g.days.map((d) => SHORT_DAY[d] ?? d).join(", "),
+    days:
+      g.days.length > 2
+        ? `${SHORT_DAY[g.days[0]]}–${SHORT_DAY[g.days[g.days.length - 1]]}`
+        : g.days.map((d) => SHORT_DAY[d] ?? d).join(", "),
     hours: g.label,
   }));
+}
+
+/** Time since an order came in, short enough to read at a glance: "just now", "21 min", "1 h 52 min". */
+export function formatElapsed(iso: string, now: number = Date.now()) {
+  const m = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return m % 60 ? `${h} h ${m % 60} min` : `${h} h`;
 }

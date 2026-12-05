@@ -59,3 +59,16 @@ describe("hours summary", () => {
     ]);
   });
 });
+
+import { formatElapsed } from "../src/lib/format";
+describe("formatElapsed", () => {
+  const now = Date.parse("2026-12-05T12:00:00Z");
+  const ago = (min: number) => new Date(now - min * 60000).toISOString();
+  it("reads at a glance", () => {
+    expect(formatElapsed(ago(0), now)).toBe("just now");
+    expect(formatElapsed(ago(21), now)).toBe("21 min");
+    expect(formatElapsed(ago(60), now)).toBe("1 h");
+    expect(formatElapsed(ago(112), now)).toBe("1 h 52 min");
+    expect(formatElapsed(ago(349), now)).toBe("5 h 49 min");
+  });
+});

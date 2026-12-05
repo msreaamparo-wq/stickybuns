@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { updateOrderStatus } from "@/app/actions/staff";
-import { ORDER_TYPE_LABEL } from "@/lib/format";
+import { formatElapsed, ORDER_TYPE_LABEL } from "@/lib/format";
 import { FulfillmentDetails } from "../fulfillment";
 import { useLiveOrders, type LiveOrder } from "@/lib/use-live-orders";
 import type { OrderStatus } from "@/lib/types";
@@ -51,7 +51,7 @@ function KitchenTile({
         <p
           className={`tabular text-[0.875rem] ${mins >= 15 && order.status !== "ready" ? "font-semibold text-danger" : "text-warmgray"}`}
         >
-          {mins} min
+          {formatElapsed(order.created_at)}
         </p>
       </header>
       <p className="mt-1.5 text-[0.875rem] text-warmgray">

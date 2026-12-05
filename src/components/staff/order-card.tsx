@@ -2,7 +2,11 @@
 import { useState, useTransition } from "react";
 import { recordPayment, updateOrderStatus } from "@/app/actions/staff";
 import {
+  formatElapsed,
   formatPeso,
+  ORDER_STATUS_LABEL,
+  ORDER_TYPE_LABEL,
+  PAYMENT_STATUS_LABEL,
   formatTime,
   NEXT_STATUS,
   PAYMENT_METHOD_LABEL,
@@ -10,9 +14,8 @@ import {
 } from "@/lib/format";
 import type { LiveOrder } from "@/lib/use-live-orders";
 import type { OrderStatus } from "@/lib/types";
-import { OrderStatusBadge, PaymentBadge } from "../status-badges";
-import { OrderTypeTag, FulfillmentDetails } from "../fulfillment";
-import { PhoneIcon } from "../icons";
+import { FulfillmentDetails } from "../fulfillment";
+import { CupIcon, PastryBoxIcon, PhoneIcon, ScooterIcon } from "../icons";
 import { STATUS_TONE } from "@/lib/status-tone";
 
 const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
@@ -32,13 +35,19 @@ function readyTextHref(order: LiveOrder) {
   return `sms:${number}?&body=${encodeURIComponent(body)}`;
 }
 
-function minutesAgo(iso: string) {
-  const m = Math.max(
-    0,
-    Math.round((Date.now() - new Date(iso).getTime()) / 60000),
+function TypeIcon({ type }: { type: LiveOrder["order_type"] }) {
+  const props = { size: 14, className: "shrink-0" };
+  return type === "delivery" ? (
+    <ScooterIcon {...props} />
+  ) : type === "dine_in" ? (
+    <CupIcon {...props} />
+  ) : (
+    <PastryBoxIcon {...props} />
   );
-  return m < 1 ? "just now" : m === 1 ? "1 min ago" : `${m} min ago`;
 }
+
+const minutesSince = (iso: string) =>
+  (Date.now() - new Date(iso).getTime()) / 60000;
 
 export function StaffOrderCard({
   order,
@@ -136,22 +145,43 @@ export function StaffOrderCard({
           )}
         </p>
         <p
-          className="tabular shrink-0 text-[0.8125rem] text-warmgray"
+          className={`tabular shrink-0 text-[0.8125rem] ${
+            order.status !== "ready" && minutesSince(order.created_at) >= 30
+              ? "font-semibold text-danger"
+              : "text-warmgray"
+          }`}
           title={formatTime(order.created_at)}
         >
-          {minutesAgo(order.created_at)}
+          {formatElapsed(order.created_at)}
         </p>
       </header>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <OrderTypeTag type={order.order_type} table={order.table_number} />
-        {!compact && <OrderStatusBadge status={order.status} />}
-        <PaymentBadge status={order.payment_status} />
-        {order.payment_method !== "cash" && (
-          <span className="badge bg-cream text-espresso">
-            {PAYMENT_METHOD_LABEL[order.payment_method]}
-          </span>
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[0.8125rem] text-warmgray">
+        <TypeIcon type={order.order_type} />
+        <span>
+          {ORDER_TYPE_LABEL[order.order_type]}
+          {order.order_type === "dine_in" && order.table_number
+            ? `, table ${order.table_number}`
+            : ""}
+        </span>
+        {!compact && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{ORDER_STATUS_LABEL[order.status]}</span>
+          </>
         )}
-      </div>
+        <span aria-hidden="true">·</span>
+        <span
+          className={`font-semibold ${order.payment_status === "paid" ? "text-success" : "text-warning"}`}
+        >
+          {PAYMENT_STATUS_LABEL[order.payment_status]}
+        </span>
+        {order.payment_method !== "cash" && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{PAYMENT_METHOD_LABEL[order.payment_method]}</span>
+          </>
+        )}
+      </p>
 
       <p className="mt-2.5 flex min-w-0 items-start justify-between gap-2 text-[0.9375rem]">
         <span className={`font-semibold ${compact ? "" : "truncate"}`}>
@@ -206,17 +236,19 @@ export function StaffOrderCard({
           {order.special_instructions}
         </p>
       )}
-      <p className="mt-3 flex items-baseline justify-between border-t hairline pt-2.5 font-semibold">
-        <span>
-          Total
-          {Number(order.delivery_fee) > 0 && (
-            <span className="ml-1.5 text-[0.75rem] font-normal text-warmgray">
-              incl. {formatPeso(order.delivery_fee)} delivery
-            </span>
-          )}
-        </span>
-        <span className="tabular text-[1.0625rem]">{formatPeso(total)}</span>
-      </p>
+      {!(mode === "idle" && next.length > 0) && (
+        <p className="mt-3 flex items-baseline justify-between border-t hairline pt-2.5 font-semibold">
+          <span>
+            Total
+            {Number(order.delivery_fee) > 0 && (
+              <span className="ml-1.5 text-[0.75rem] font-normal text-warmgray">
+                incl. {formatPeso(order.delivery_fee)} delivery
+              </span>
+            )}
+          </span>
+          <span className="tabular text-[1.0625rem]">{formatPeso(total)}</span>
+        </p>
+      )}
       {change !== null && (
         <p
           role="status"
@@ -330,22 +362,39 @@ export function StaffOrderCard({
 
       {mode === "idle" && (
         <div className="mt-auto pt-3">
-          {next.map((st) => {
-            const needsPay =
-              st === "completed" && order.payment_status !== "paid";
-            return (
-              <button
-                key={st}
-                type="button"
-                className="btn btn-primary btn-sm w-full"
-                disabled={pending || needsPay}
-                title={needsPay ? "Record the payment first" : undefined}
-                onClick={() => act(st)}
-              >
-                {ACTION_LABEL[st]}
-              </button>
-            );
-          })}
+          {next.length > 0 && (
+            // Side by side when the card has room; stacked in narrow board columns.
+            <div className="@container border-t hairline pt-3">
+              <div className="flex flex-col gap-2 @[17rem]:flex-row @[17rem]:items-center @[17rem]:justify-between @[17rem]:gap-3">
+                <p className="min-w-0">
+                  <span className="tabular block text-[1.0625rem] font-semibold leading-tight">
+                    {formatPeso(total)}
+                  </span>
+                  {Number(order.delivery_fee) > 0 && (
+                    <span className="block text-[0.75rem] text-warmgray">
+                      incl. {formatPeso(order.delivery_fee)} delivery
+                    </span>
+                  )}
+                </p>
+                {next.map((st) => {
+                  const needsPay =
+                    st === "completed" && order.payment_status !== "paid";
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      className="btn btn-primary btn-sm w-full shrink-0 px-4 @[17rem]:w-auto"
+                      disabled={pending || needsPay}
+                      title={needsPay ? "Record the payment first" : undefined}
+                      onClick={() => act(st)}
+                    >
+                      {ACTION_LABEL[st]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] font-medium">
             {canRecordPayments &&
               order.payment_status === "unpaid" &&
