@@ -65,5 +65,5 @@ def test_sidebar_profile_card(new_page):
     page = new_page("staff")
     page.goto("/staff/dashboard")
     nav = page.locator("aside").first
-    expect(nav.get_by_role("link", name="Website")).to_be_visible()
+    expect(nav.get_by_role("link", name="Website")).to_have_count(0)
     expect(nav.get_by_role("button", name="Sign out")).to_be_visible()

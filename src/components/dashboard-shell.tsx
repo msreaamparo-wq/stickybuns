@@ -5,7 +5,7 @@ import { createElement, useState } from "react";
 import { signOut } from "@/app/actions/auth";
 import { Wordmark } from "./site-header";
 import { CloseIcon, MenuIcon } from "./icons";
-import { GlobeIcon, iconForHref, PersonIcon, SignOutIcon } from "./nav-icons";
+import { iconForHref, PersonIcon, SignOutIcon } from "./nav-icons";
 
 function NavIcon({ href }: { href: string }) {
   return createElement(iconForHref(href), { size: 18, className: "shrink-0" });
@@ -77,13 +77,7 @@ export function DashboardShell({
           </p>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link
-          href="/"
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-beige py-2 text-[0.8125rem] font-medium transition-colors duration-200 hover:bg-cream"
-        >
-          <GlobeIcon size={15} /> Website
-        </Link>
+      <div className="mt-3">
         <form action={signOut}>
           <input type="hidden" name="to" value={`/${area}/login`} />
           <button

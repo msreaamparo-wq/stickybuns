@@ -111,7 +111,7 @@ The site has no dark mode. Dashboards use the same palette on ivory, with cream 
   Preparing, Ready), white cards with large item text and one espresso button per card.
 - **Dashboard sidebar:** a line icon on every link (`src/components/nav-icons.tsx`), active link as a pill,
   and a profile card at the bottom: initials in a cream circle, name, role with a person icon,
-  and two equal pill buttons, Website (globe) and Sign out (in red).
+  and a full-width Sign out pill button (in red).
 - **Staff and owner sign-in:** a food photo with the wordmark on the left, the form on the right;
   a short photo strip above the form on phones. Customer sign-in stays inside the public site.
 
