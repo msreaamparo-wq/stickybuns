@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { deleteCategory, reorderCategories, saveCategory } from "@/app/actions/owner";
 import { ConfirmButton } from "@/components/confirm-dialog";
-import { MenuArt, artKindFor } from "@/components/menu-art";
 import type { Category } from "@/lib/types";
 
 type Draft = { id?: string; name: string; description: string; display_order: number; is_active: boolean };
@@ -61,40 +60,7 @@ function GripIcon() {
   );
 }
 
-type Pic = { name: string; image_url: string | null };
-
-/** The category's items as small overlapping pictures: uploaded photos, or the category drawing. */
-function Pictures({ category, pics }: { category: string; pics: Pic[] }) {
-  const shown = pics.slice(0, 4);
-  const more = pics.length - shown.length;
-  if (!pics.length) {
-    return (
-      <span className="grid size-11 shrink-0 place-items-center rounded-xs bg-cream text-caramel" title="No items yet">
-        <MenuArt kind={artKindFor(category)} className="size-8" />
-      </span>
-    );
-  }
-  return (
-    <span className="flex shrink-0 items-center" aria-hidden="true">
-      {shown.map((p, i) => (
-        <span key={`${p.name}-${i}`} title={p.name}
-          className={`size-9 place-items-center overflow-hidden rounded-xs border-2 border-[#fffdf9] bg-cream text-caramel sm:size-11 ${i ? "-ml-5 sm:-ml-4" : ""} ${i >= 2 ? "hidden sm:grid" : "grid"}`}
-          style={{ zIndex: shown.length - i }}>
-          {p.image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image_url} alt="" className="size-full object-cover" />
-          ) : (
-            <MenuArt kind={artKindFor(category)} className="size-6 sm:size-7" />
-          )}
-        </span>
-      ))}
-      {pics.length > 2 && <span className="-ml-2 rounded-full bg-cream px-1.5 text-[0.75rem] font-medium text-warmgray tabular sm:hidden">+{pics.length - 2}</span>}
-      {more > 0 && <span className="-ml-2 hidden rounded-full bg-cream px-1.5 text-[0.75rem] font-medium text-warmgray tabular sm:inline">+{more}</span>}
-    </span>
-  );
-}
-
-export function CategoryManager({ categories, counts, pictures = {} }: { categories: Category[]; counts: Record<string, number>; pictures?: Record<string, Pic[]> }) {
+export function CategoryManager({ categories, counts }: { categories: Category[]; counts: Record<string, number> }) {
   const router = useRouter();
   const [order, setOrder] = useState(categories.map((c) => c.id));
   const [editing, setEditing] = useState<string | "new" | null>(categories.length ? null : "new");
@@ -207,12 +173,9 @@ export function CategoryManager({ categories, counts, pictures = {} }: { categor
                     className={`grid size-11 touch-none place-items-center rounded-full text-[#b6a58c] hover:bg-cream hover:text-espresso disabled:opacity-40 ${dragId === c.id ? "cursor-grabbing text-espresso" : "cursor-grab"}`}>
                     <GripIcon />
                   </button>
-                  <div className="flex min-w-0 items-center gap-3">
-                  <Pictures category={c.name} pics={pictures[c.id] ?? []} />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{c.name}</p>
                     <p className="truncate text-[0.875rem] text-warmgray">{c.description || "No description"}</p>
-                  </div>
                   </div>
                   <div className="col-start-2 flex flex-wrap items-center justify-between gap-x-3 md:contents">
                   <Link href="/owner/menu" className="inline-flex min-h-11 items-center text-[0.875rem] text-warmgray hover:text-espresso">
