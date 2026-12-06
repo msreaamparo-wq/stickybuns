@@ -84,7 +84,10 @@ export function GalleryManager({ images }: { images: GalleryImage[] }) {
         <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing("new")}>Add a photo</button>
       )}
       {images.length === 0 ? (
-        <p className="text-warmgray">No photos yet. Until you add some, the website shows clearly labelled stock photos.</p>
+        <div className="rounded-sm border border-dashed border-beige px-6 py-8 text-center">
+          <p className="font-medium">No photos yet</p>
+          <p className="mx-auto mt-1 max-w-md text-[0.9375rem] text-warmgray">Until you add some, the website shows clearly labelled stock photos.</p>
+        </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {images.map((img) => (

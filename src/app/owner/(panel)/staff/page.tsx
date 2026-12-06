@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/format";
@@ -28,7 +29,7 @@ export default async function OwnerStaff() {
           <section>
             <h2 className="text-[1.5rem]">Team</h2>
             {(staff ?? []).length === 0 ? (
-              <p className="mt-3 text-warmgray">No staff yet. Add your first staff member below.</p>
+              <EmptyState className="mt-3" title="No staff yet">Add your first staff member below. They get their own sign-in and see only the staff screens.</EmptyState>
             ) : (
               <ul className="panel mt-3 divide-y divide-beige px-5">
                 {(staff as Profile[]).map((p) => <StaffRow key={p.id} p={p} lastActive={last.get(p.id) ?? null} />)}
@@ -40,7 +41,7 @@ export default async function OwnerStaff() {
         <section>
           <h2 className="text-[1.5rem]">Recent staff activity</h2>
           {(activity ?? []).length === 0 ? (
-            <p className="mt-3 text-warmgray">Nothing yet.</p>
+            <EmptyState className="mt-3" title="No staff activity yet">Accepted orders, payments and sold-out changes by staff appear here.</EmptyState>
           ) : (
             <ul className="mt-3 divide-y divide-beige border-y hairline text-[0.9375rem]">
               {(activity ?? []).map((a, i) => (

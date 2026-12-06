@@ -43,3 +43,13 @@ export function lastDays(days: number) {
   const now = new Date();
   return { from: manilaDay(new Date(now.getTime() - (days - 1) * 86400_000)), to: manilaDay(now) };
 }
+
+/** How many filters are set, not counting the search box or the page number. */
+export function activeFilterCount(f: OrderFilters) {
+  return [f.status, f.payment, f.type, f.from, f.to].filter(Boolean).length;
+}
+
+/** True when anything narrows the list, including a search. */
+export function hasFilters(f: OrderFilters) {
+  return Boolean(f.q) || activeFilterCount(f) > 0;
+}

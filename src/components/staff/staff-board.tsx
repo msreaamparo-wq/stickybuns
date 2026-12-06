@@ -224,7 +224,7 @@ export function StaffOrders({
                     role="tab"
                     aria-selected={on}
                     onClick={() => setTab(s)}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[0.875rem] font-medium ${
+                    className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[0.875rem] font-medium ${
                       on
                         ? "border-espresso bg-espresso text-ivory"
                         : "border-beige bg-[#fffdf9] text-espresso"

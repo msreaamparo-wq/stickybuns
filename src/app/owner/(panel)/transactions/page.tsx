@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -76,15 +77,18 @@ export default async function Transactions({ searchParams }: PageProps<"/owner/t
         <a href={`/owner/transactions/export?${qs}`} className="btn btn-secondary btn-sm">Export CSV</a>
       </PanelHeader>
       <form action="/owner/transactions" className="panel mb-6 flex flex-wrap items-end gap-4 p-4">
-        <div><label htmlFor="t-from" className="field-label text-[0.875rem]">From</label><input id="t-from" type="date" name="from" defaultValue={from} className="input min-h-10 py-2" /></div>
-        <div><label htmlFor="t-to" className="field-label text-[0.875rem]">To</label><input id="t-to" type="date" name="to" defaultValue={to} className="input min-h-10 py-2" /></div>
+        <div><label htmlFor="t-from" className="field-label text-[0.875rem]">From</label><input id="t-from" type="date" name="from" defaultValue={from} className="input min-h-11 py-2" /></div>
+        <div><label htmlFor="t-to" className="field-label text-[0.875rem]">To</label><input id="t-to" type="date" name="to" defaultValue={to} className="input min-h-11 py-2" /></div>
         <div>
           <label htmlFor="t-m" className="field-label text-[0.875rem]">Method</label>
-          <select id="t-m" name="method" defaultValue={method ?? ""} className="input min-h-10 py-2">
+          <select id="t-m" name="method" defaultValue={method ?? ""} className="input min-h-11 py-2">
             <option value="">All methods</option><option value="cash">Cash</option><option value="gcash">GCash</option>
           </select>
         </div>
-        <button type="submit" className="btn btn-primary btn-sm">Apply</button>
+        <button type="submit" className="btn btn-primary">Apply</button>
+        {(typeof sp.from === "string" || typeof sp.to === "string" || method) && (
+          <a href="/owner/transactions" className="btn btn-secondary">Reset</a>
+        )}
       </form>
       {error && <p role="alert" className="mb-4 text-danger">{error.message}</p>}
       <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -117,7 +121,7 @@ export default async function Transactions({ searchParams }: PageProps<"/owner/t
 
       <h2 className="mt-10 text-[1.5rem]">Payment records</h2>
       {rows.length === 0 ? (
-        <p className="mt-3 text-warmgray">No payments in this period.</p>
+        <EmptyState className="mt-3" title="No payments in this period">Pick a longer period above, or record a payment from an order.</EmptyState>
       ) : (
         <div className="panel mt-3 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-[0.9375rem]">
@@ -142,7 +146,7 @@ export default async function Transactions({ searchParams }: PageProps<"/owner/t
 
       <h2 className="mt-10 text-[1.5rem]">Unpaid orders</h2>
       {(unpaid ?? []).length === 0 ? (
-        <p className="mt-3 text-warmgray">Every open order is paid.</p>
+        <EmptyState className="mt-3" title="Every open order is paid" />
       ) : (
         <ul className="panel mt-3 divide-y divide-beige px-4 text-[0.9375rem]">
           {(unpaid ?? []).map((o) => (

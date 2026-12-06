@@ -40,29 +40,32 @@ export default async function AuditLogs({ searchParams }: PageProps<"/owner/audi
       <PanelHeader title="Activity log" />
       <p className="mb-4 max-w-2xl text-warmgray">Every change to orders, payments, the menu, settings and accounts is recorded here. Entries can&apos;t be edited or deleted.</p>
       <nav aria-label="Filter activity" className="mb-6 flex flex-wrap gap-1">
-        <Link href="/owner/audit-logs" aria-current={!entity ? "page" : undefined} className={`rounded-xs px-3 py-1.5 text-[0.9375rem] ${!entity ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>Everything</Link>
+        <Link href="/owner/audit-logs" aria-current={!entity ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-xs px-3 text-[0.9375rem] ${!entity ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>Everything</Link>
         {Object.entries(ENTITY_LABEL).map(([k, l]) => (
-          <Link key={k} href={`/owner/audit-logs?entity=${k}`} aria-current={entity === k ? "page" : undefined} className={`rounded-xs px-3 py-1.5 text-[0.9375rem] ${entity === k ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>{l}</Link>
+          <Link key={k} href={`/owner/audit-logs?entity=${k}`} aria-current={entity === k ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-xs px-3 text-[0.9375rem] ${entity === k ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>{l}</Link>
         ))}
       </nav>
       {error && <p role="alert" className="text-danger">{error.message}</p>}
-      <div className="panel overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-[0.9375rem]">
-          <thead className="border-b hairline text-[0.8125rem] text-warmgray">
-            <tr><th scope="col" className="px-4 py-2.5 font-medium">When</th><th scope="col" className="px-4 py-2.5 font-medium">Who</th><th scope="col" className="px-4 py-2.5 font-medium">What</th><th scope="col" className="px-4 py-2.5 font-medium">Details</th></tr>
-          </thead>
-          <tbody className="divide-y divide-beige">
-            {(data ?? []).map((a) => (
-              <tr key={a.id} className="align-top">
-                <td className="whitespace-nowrap px-4 py-2.5">{formatDateTime(a.created_at)}</td>
-                <td className="px-4 py-2.5">{a.user_id ? who.get(a.user_id) ?? "Customer or system" : "Customer or system"}</td>
-                <td className="px-4 py-2.5">{ENTITY_LABEL[a.entity_type] ?? a.entity_type} · {a.action.replace(":", " ")}</td>
-                <td className="max-w-md break-words px-4 py-2.5 text-[0.875rem] text-warmgray">{describe(a.details)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {!error && (data ?? []).length === 0 ? (
+        <div className="rounded-sm border border-dashed border-beige p-10 text-center text-warmgray">
+          <p className="font-medium text-espresso">{entity ? `No ${ENTITY_LABEL[entity].toLowerCase()} changes recorded` : "Nothing recorded yet"}</p>
+          <p className="mt-1">{entity ? "Changes of this kind will appear here when someone makes one." : "Changes to orders, payments, the menu and settings will appear here."}</p>
+          {entity && <Link href="/owner/audit-logs" className="btn btn-secondary btn-sm mt-4">Show everything</Link>}
+        </div>
+      ) : (
+        <ol className="panel divide-y divide-beige" aria-label="Recorded changes, newest first">
+          {(data ?? []).map((a) => (
+            <li key={a.id} className="grid gap-x-4 gap-y-0.5 px-4 py-3 text-[0.9375rem] md:grid-cols-[11rem_12rem_minmax(0,1fr)]">
+              <span className="tabular text-[0.8125rem] text-warmgray md:text-[0.9375rem] md:text-espresso">{formatDateTime(a.created_at)}</span>
+              <span className="text-[0.8125rem] text-warmgray md:text-[0.9375rem] md:text-espresso">{a.user_id ? who.get(a.user_id) ?? "Customer or system" : "Customer or system"}</span>
+              <span className="min-w-0">
+                <span className="font-medium">{ENTITY_LABEL[a.entity_type] ?? a.entity_type} · {a.action.replace(":", " ")}</span>
+                {describe(a.details) && <span className="block break-words text-[0.875rem] text-warmgray">{describe(a.details)}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
       <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-[0.9375rem]">
         <p className="tabular text-warmgray">Page {page} of {pages}</p>
         <div className="flex gap-2">

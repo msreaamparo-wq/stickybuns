@@ -115,10 +115,10 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
             return (
               <li key={c.id} className="px-3 py-2.5 sm:px-4">
                 <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 md:grid-cols-[auto_minmax(0,1fr)_7rem_9rem_auto]">
-                  <div className="flex flex-col" role="group" aria-label={`Move ${c.name}`}>
-                    <button type="button" className="grid h-8 w-11 place-items-center rounded-xs text-warmgray hover:bg-cream hover:text-espresso disabled:opacity-30"
+                  <div className="flex" role="group" aria-label={`Move ${c.name}`}>
+                    <button type="button" className="grid size-11 place-items-center rounded-full text-warmgray hover:bg-cream hover:text-espresso disabled:opacity-30"
                       aria-label={`Move ${c.name} up`} disabled={pending || i === 0} onClick={() => move(i, -1)}><Arrow up /></button>
-                    <button type="button" className="grid h-8 w-11 place-items-center rounded-xs text-warmgray hover:bg-cream hover:text-espresso disabled:opacity-30"
+                    <button type="button" className="grid size-11 place-items-center rounded-full text-warmgray hover:bg-cream hover:text-espresso disabled:opacity-30"
                       aria-label={`Move ${c.name} down`} disabled={pending || i === rows.length - 1} onClick={() => move(i, 1)}><Arrow /></button>
                   </div>
                   <div className="min-w-0">
@@ -126,7 +126,7 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
                     <p className="truncate text-[0.875rem] text-warmgray">{c.description || "No description"}</p>
                   </div>
                   <div className="col-start-2 flex flex-wrap items-center justify-between gap-x-3 md:contents">
-                  <Link href="/owner/menu" className="text-[0.875rem] text-warmgray hover:text-espresso">
+                  <Link href="/owner/menu" className="inline-flex min-h-11 items-center text-[0.875rem] text-warmgray hover:text-espresso">
                     <span className="tabular">{count}</span> item{count === 1 ? "" : "s"}
                   </Link>
                   <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.875rem] font-medium md:col-start-auto">

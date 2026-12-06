@@ -11,8 +11,8 @@ const itemsLine = (o: Order) =>
  * Read-only order list for history and owner screens: cards on phones (status first, nothing
  * hidden off-screen), a table from tablet width up.
  */
-export function OrdersTable({ orders, detailHref, empty = "No orders match these filters." }: { orders: Order[]; detailHref?: (o: Order) => string; empty?: string }) {
-  if (orders.length === 0) return <p className="rounded-sm border border-dashed border-beige p-10 text-center text-warmgray">{empty}</p>;
+export function OrdersTable({ orders, detailHref, empty = "No orders match these filters." }: { orders: Order[]; detailHref?: (o: Order) => string; empty?: React.ReactNode }) {
+  if (orders.length === 0) return <div className="rounded-sm border border-dashed border-beige p-10 text-center text-warmgray">{empty}</div>;
   return (
     <>
       <ul className="space-y-3 md:hidden">
@@ -21,7 +21,7 @@ export function OrdersTable({ orders, detailHref, empty = "No orders match these
             <div className="flex items-start justify-between gap-3">
               <div>
                 {detailHref ? (
-                  <Link href={detailHref(o)} className="link tabular text-lg font-semibold">{o.order_number}</Link>
+                  <Link href={detailHref(o)} className="link tabular inline-flex min-h-11 items-center text-lg font-semibold">{o.order_number}</Link>
                 ) : (
                   <span className="tabular text-lg font-semibold">{o.order_number}</span>
                 )}

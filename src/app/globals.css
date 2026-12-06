@@ -206,9 +206,18 @@
     background: color-mix(in srgb, var(--color-ivory) 8%, transparent);
   }
   .btn-sm {
-    min-height: 36px;
+    min-height: 40px;
     padding: 6px 14px;
     font-size: 0.875rem;
+  }
+  /* Phones and tablets: every button is at least 44px tall, including small and text-style ones. */
+  @media (max-width: 1023px) {
+    .btn-sm {
+      min-height: 44px;
+    }
+    .btn-quiet {
+      min-height: 44px;
+    }
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {

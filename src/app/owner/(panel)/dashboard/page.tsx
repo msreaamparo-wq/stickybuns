@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import {
@@ -223,14 +224,14 @@ export default async function OwnerDashboard() {
           <h2 id="latest-heading" className="text-[1.5rem]">
             Latest orders
           </h2>
-          <Link href="/owner/orders" className="link text-[0.9375rem]">
+          <Link href="/owner/orders" className="link inline-flex min-h-11 items-center text-[0.9375rem]">
             All orders
           </Link>
         </div>
         {recent.orders.length === 0 ? (
-          <p className="mt-4 rounded-sm border border-dashed border-beige p-10 text-center text-warmgray">
-            No orders yet.
-          </p>
+          <EmptyState className="mt-4" title="No orders yet" action={{ href: "/owner/orders/new", label: "New order", primary: true }}>
+            Orders from the website and the counter appear here.
+          </EmptyState>
         ) : (
           <ul className="panel mt-4 divide-y divide-beige">
             {recent.orders.map((o) => (

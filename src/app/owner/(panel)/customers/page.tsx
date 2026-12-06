@@ -136,7 +136,7 @@ export default async function Customers({ searchParams }: PageProps<"/owner/cust
 
         {accountsWithoutOrders.length > 0 && (
           <details className="mt-6">
-            <summary className="cursor-pointer text-[0.9375rem] font-medium">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-[0.9375rem] font-medium">
               {accountsWithoutOrders.length} account{accountsWithoutOrders.length === 1 ? "" : "s"} with no orders yet
             </summary>
             <ul className="mt-2 divide-y divide-beige text-[0.9375rem]">

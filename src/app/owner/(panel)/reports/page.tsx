@@ -47,7 +47,7 @@ export default async function Reports({ searchParams }: PageProps<"/owner/report
         <nav aria-label="Report period" className="flex flex-wrap gap-1">
           {PRESETS.map((p) => (
             <Link key={p.key} href={`/owner/reports?range=${p.key}`} aria-current={preset === p.key ? "page" : undefined}
-              className={`rounded-xs px-3 py-2 text-[0.9375rem] transition-colors duration-200 ${preset === p.key ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>
+              className={`inline-flex min-h-11 items-center rounded-xs px-3 text-[0.9375rem] transition-colors duration-200 ${preset === p.key ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>
               {p.label}
             </Link>
           ))}
@@ -56,11 +56,11 @@ export default async function Reports({ searchParams }: PageProps<"/owner/report
           <input type="hidden" name="range" value="custom" />
           <div>
             <label htmlFor="r-from" className="field-label text-[0.875rem]">From</label>
-            <input id="r-from" name="from" type="date" required defaultValue={toDay(range.from)} className="input min-h-10 py-2" />
+            <input id="r-from" name="from" type="date" required defaultValue={toDay(range.from)} className="input min-h-11 py-2" />
           </div>
           <div>
             <label htmlFor="r-to" className="field-label text-[0.875rem]">To</label>
-            <input id="r-to" name="to" type="date" required defaultValue={toDay(new Date(range.to.getTime() - 1))} className="input min-h-10 py-2" />
+            <input id="r-to" name="to" type="date" required defaultValue={toDay(new Date(range.to.getTime() - 1))} className="input min-h-11 py-2" />
           </div>
           <button type="submit" className="btn btn-primary btn-sm">Show</button>
         </form>

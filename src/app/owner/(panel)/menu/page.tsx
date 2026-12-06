@@ -43,7 +43,7 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
       <nav aria-label="Filter menu items" className="mb-6 flex flex-wrap gap-1">
         {Object.entries(VIEWS).map(([k, label]) => (
           <Link key={k} href={`/owner/menu?view=${k}`} aria-current={view === k ? "page" : undefined}
-            className={`rounded-xs px-3 py-1.5 text-[0.9375rem] transition-colors duration-200 ${view === k ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>
+            className={`inline-flex min-h-11 items-center rounded-xs px-3 text-[0.9375rem] transition-colors duration-200 ${view === k ? "bg-espresso text-ivory" : "hover:bg-cream"}`}>
             {label}
           </Link>
         ))}
@@ -56,7 +56,11 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
         </p>
       )}
       {groups.length === 0 ? (
-        <p className="rounded-sm border border-dashed border-beige p-10 text-center text-warmgray">No items here.</p>
+        <div className="rounded-sm border border-dashed border-beige p-10 text-center text-warmgray">
+          <p className="font-medium text-espresso">{view === "archived" ? "No archived items" : view === "drafts" ? "Every item is published" : view === "published" ? "Nothing is published yet" : "No menu items yet"}</p>
+          <p className="mt-1">{view === "archived" ? "Items you archive are kept here and can be restored." : "Add an item, or publish one from its page."}</p>
+          {view === "all" ? <Link href="/owner/menu/new" className="btn btn-primary btn-sm mt-4">Add menu item</Link> : <Link href="/owner/menu" className="btn btn-secondary btn-sm mt-4">Show all items</Link>}
+        </div>
       ) : (
         <div className="space-y-10">
           {groups.map((g) => (
@@ -74,7 +78,7 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
                         <span className="grid size-11 place-items-center rounded-xs bg-cream text-[0.6875rem] text-warmgray" title="No photo yet">No photo</span>
                       )}
                       <div className="min-w-0">
-                        <Link href={`/owner/menu/${p.id}`} className="block truncate font-semibold hover:underline hover:underline-offset-4">{p.name}</Link>
+                        <Link href={`/owner/menu/${p.id}`} className="block truncate py-2 font-semibold hover:underline hover:underline-offset-4 md:py-3">{p.name}</Link>
                         <span className="tabular text-[0.875rem] text-warmgray md:hidden">
                           {price === null ? "Price not set" : (p.variants?.length ?? 0) > 1 ? `from ${formatPeso(price)}` : formatPeso(price)}
                         </span>

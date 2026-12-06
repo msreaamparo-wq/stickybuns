@@ -104,7 +104,7 @@ export function StaffRow({ p, lastActive }: { p: Profile; lastActive: string | n
         <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run(() => staffAdmin("set_active", p.id, !p.is_active))}>
           {p.is_active ? "Deactivate" : "Activate"}
         </button>
-        <ConfirmButton label="Revoke access" className="btn btn-quiet text-[0.875rem] text-danger" disabled={pending}
+        <ConfirmButton label="Revoke access" className="btn btn-quiet min-h-10 text-[0.875rem] text-danger max-lg:min-h-11" disabled={pending}
           title={`Remove ${p.full_name || p.email}'s staff access?`}
           body={<>They are signed out and can no longer open the staff screens. Their past actions stay in the activity log.</>}
           confirmLabel="Remove staff access"
