@@ -7,13 +7,12 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     <DashboardShell
       area="staff"
       userName={profile.full_name || profile.email || "Staff"}
-      roleLabel={profile.role === "owner" ? "Owner (staff view)" : "Staff"}
+      roleLabel="Staff"
       nav={[
         { href: "/staff/dashboard", label: "Overview" },
         { href: "/staff/orders", label: "Incoming orders" },
         { href: "/staff/kitchen", label: "Kitchen view" },
         { href: "/staff/order-history", label: "Order history" },
-        ...(profile.role === "owner" ? [{ href: "/owner/dashboard", label: "Owner dashboard" }] : []),
       ]}
     >
       {children}

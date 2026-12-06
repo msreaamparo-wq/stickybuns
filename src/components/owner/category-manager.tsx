@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteCategory, saveCategory } from "@/app/actions/owner";
+import { ConfirmButton } from "@/components/confirm-dialog";
 import type { Category } from "@/lib/types";
 
 type Row = { id?: string; name: string; description: string; display_order: string; is_active: boolean };
@@ -42,10 +43,11 @@ function CategoryRow({ initial, count }: { initial: Row; count: number }) {
       <div className="flex items-center gap-2 pb-0.5">
         <button type="button" className="btn btn-primary btn-sm" disabled={pending || !row.name.trim()} onClick={save}>{isNew ? "Add" : "Save"}</button>
         {!isNew && (
-          <button type="button" className="btn btn-quiet text-[0.875rem] text-danger" disabled={pending}
-            onClick={() => start(async () => { const res = await deleteCategory(initial.id!); if (!res.ok) setMsg({ ok: false, text: res.error }); else router.refresh(); })}>
-            Delete
-          </button>
+          <ConfirmButton label="Delete" ariaLabel={`Delete ${initial.name}`} className="btn btn-quiet text-[0.875rem] text-danger" disabled={pending}
+            title={`Delete the ${initial.name} category?`}
+            body={count > 0 ? <>It still has {count} item{count === 1 ? "" : "s"}. Move them to another category first.</> : <>This can&apos;t be undone.</>}
+            confirmLabel="Delete category"
+            onConfirm={async () => { const res = await deleteCategory(initial.id!); if (!res.ok) return res.error; router.refresh(); }} />
         )}
       </div>
       {msg && <p role={msg.ok ? "status" : "alert"} className={`md:col-span-5 text-[0.875rem] ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>}

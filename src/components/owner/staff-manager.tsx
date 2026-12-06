@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createStaff, setStaffPermissions, staffAdmin } from "@/app/actions/owner";
+import { ConfirmButton } from "@/components/confirm-dialog";
 import { formatDate } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 
@@ -71,7 +72,6 @@ export function StaffRow({ p, lastActive }: { p: Profile; lastActive: string | n
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [confirmRevoke, setConfirmRevoke] = useState(false);
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
     start(async () => {
       setError(null);
@@ -104,14 +104,11 @@ export function StaffRow({ p, lastActive }: { p: Profile; lastActive: string | n
         <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run(() => staffAdmin("set_active", p.id, !p.is_active))}>
           {p.is_active ? "Deactivate" : "Activate"}
         </button>
-        {confirmRevoke ? (
-          <>
-            <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => run(() => staffAdmin("revoke", p.id))}>Remove staff access</button>
-            <button type="button" className="btn btn-quiet text-[0.875rem]" onClick={() => setConfirmRevoke(false)}>Keep</button>
-          </>
-        ) : (
-          <button type="button" className="btn btn-quiet text-[0.875rem] text-danger" onClick={() => setConfirmRevoke(true)}>Revoke access</button>
-        )}
+        <ConfirmButton label="Revoke access" className="btn btn-quiet text-[0.875rem] text-danger" disabled={pending}
+          title={`Remove ${p.full_name || p.email}'s staff access?`}
+          body={<>They are signed out and can no longer open the staff screens. Their past actions stay in the activity log.</>}
+          confirmLabel="Remove staff access"
+          onConfirm={async () => { const res = await staffAdmin("revoke", p.id); if (!res.ok) return res.error ?? "That didn't work."; router.refresh(); }} />
       </div>
       {error && <p role="alert" className="text-[0.875rem] text-danger lg:col-span-3">{error}</p>}
     </li>

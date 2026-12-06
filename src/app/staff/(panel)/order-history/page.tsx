@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { parseOrderFilters, PAGE_SIZE } from "@/lib/order-filters";
 import { queryOrders } from "@/lib/order-queries";
@@ -9,7 +10,9 @@ import { OrdersTable } from "@/components/orders-table";
 export const metadata: Metadata = { title: "Order history", robots: { index: false } };
 
 export default async function StaffHistory({ searchParams }: PageProps<"/staff/order-history">) {
-  await requireRole(["staff", "owner"], "staff");
+  const { profile } = await requireRole(["staff", "owner"], "staff");
+  // The owner runs these screens inside the owner portal.
+  if (profile.role === "owner") redirect("/owner/orders");
   const filters = parseOrderFilters(await searchParams);
   const { orders, total, error } = await queryOrders(filters);
   return (

@@ -110,7 +110,8 @@ export const SignOutIcon = svg(
 export function iconForHref(href: string) {
   if (/kitchen/.test(href)) return BellIcon;
   if (/order-history/.test(href)) return HistoryIcon;
-  if (/staff\/orders|owner\/orders/.test(href)) return BoardIcon;
+  if (/staff\/orders|owner\/board/.test(href)) return BoardIcon;
+  if (/owner\/orders/.test(href)) return ListIcon;
   if (/menu/.test(href)) return CupNavIcon;
   if (/categories/.test(href)) return TagIcon;
   if (/gallery/.test(href)) return PhotoIcon;
@@ -119,6 +120,6 @@ export function iconForHref(href: string) {
   if (/owner\/staff/.test(href)) return PeopleIcon;
   if (/customers/.test(href)) return ChatIcon;
   if (/settings/.test(href)) return GearIcon;
-  if (/audit/.test(href)) return ListIcon;
+  if (/audit/.test(href)) return HistoryIcon;
   return HomeIcon;
 }

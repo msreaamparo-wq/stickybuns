@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { archiveProduct, saveProduct, type ProductInput } from "@/app/actions/owner";
 import type { Category, Product } from "@/lib/types";
 import { ImageUpload } from "./image-upload";
+import { ConfirmButton } from "@/components/confirm-dialog";
 import { PlusIcon, TrashIcon } from "../icons";
 
 type Opt = { id?: string; variant_name: string; price: string; is_active: boolean };
@@ -133,9 +134,17 @@ export function ProductForm({
                     <input type="checkbox" checked={o.is_active} onChange={(e) => setOpts(opts.map((x, j) => (j === i ? { ...x, is_active: e.target.checked } : x)))} />
                     Offered
                   </label>
-                  <button type="button" className="btn btn-quiet text-danger" aria-label={`Remove option ${o.variant_name || i + 1}`} onClick={() => setOpts(opts.filter((_, j) => j !== i))}>
-                    <TrashIcon size={16} />
-                  </button>
+                  {o.id ? (
+                    <ConfirmButton label={<TrashIcon size={16} />} ariaLabel={`Remove option ${o.variant_name || i + 1}`} className="btn btn-quiet text-danger"
+                      title={`Remove the “${o.variant_name || `option ${i + 1}`}” option?`}
+                      body={<>Customers can no longer pick it. It is removed when you save this item. Past orders keep their details.</>}
+                      confirmLabel="Remove option"
+                      onConfirm={async () => { setOpts((cur) => cur.filter((_, j) => j !== i)); }} />
+                  ) : (
+                    <button type="button" className="btn btn-quiet text-danger" aria-label={`Remove option ${o.variant_name || i + 1}`} onClick={() => setOpts(opts.filter((_, j) => j !== i))}>
+                      <TrashIcon size={16} />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

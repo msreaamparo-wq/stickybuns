@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteGalleryImage, saveGalleryImage } from "@/app/actions/owner";
+import { ConfirmButton } from "@/components/confirm-dialog";
 import type { GalleryImage } from "@/lib/types";
 import { ImageUpload } from "./image-upload";
 
@@ -59,10 +60,11 @@ function Editor({ img, onDone }: { img: Partial<GalleryImage>; onDone: () => voi
             {img.id ? "Save" : "Add to gallery"}
           </button>
           {img.id && (
-            <button type="button" className="btn btn-danger btn-sm" disabled={pending}
-              onClick={() => start(async () => { const res = await deleteGalleryImage(img.id!); if (!res.ok) setError(res.error); else onDone(); })}>
-              Delete photo
-            </button>
+            <ConfirmButton label="Delete photo" className="btn btn-danger btn-sm" disabled={pending}
+              title={img.caption ? `Delete “${img.caption}”?` : "Delete this photo?"}
+              body={<>The photo is removed from the gallery and from storage. This can&apos;t be undone.</>}
+              confirmLabel="Delete photo"
+              onConfirm={async () => { const res = await deleteGalleryImage(img.id!); if (!res.ok) return res.error; onDone(); }} />
           )}
         </div>
       </div>

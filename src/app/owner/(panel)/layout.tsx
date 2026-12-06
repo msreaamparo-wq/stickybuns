@@ -11,7 +11,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
       nav={[
         { href: "/owner/dashboard", label: "Overview" },
         { href: "/owner/orders", label: "Orders" },
-        { href: "/staff/orders", label: "Live order board" },
+        { href: "/owner/board", label: "Order board" },
         { href: "/owner/menu", label: "Menu" },
         { href: "/owner/categories", label: "Categories" },
         { href: "/owner/gallery", label: "Gallery" },

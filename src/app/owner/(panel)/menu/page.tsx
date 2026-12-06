@@ -62,44 +62,44 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
           {groups.map((g) => (
             <section key={g.id ?? "none"}>
               <h2 className="text-[1.5rem]">{g.name}</h2>
-              <div className="panel mt-3 overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-[0.9375rem]">
-                  <thead className="border-b hairline text-[0.8125rem] text-warmgray">
-                    <tr>
-                      <th scope="col" className="px-4 py-2.5 font-medium">Item</th>
-                      <th scope="col" className="px-4 py-2.5 font-medium">Price</th>
-                      <th scope="col" className="px-4 py-2.5 font-medium">Status</th>
-                      <th scope="col" className="px-4 py-2.5 font-medium">Quick changes</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-beige">
-                    {g.items.map((p) => {
-                      const price = lowestPrice(p);
-                      return (
-                        <tr key={p.id}>
-                          <td className="px-4 py-3">
-                            <Link href={`/owner/menu/${p.id}`} className="link font-semibold">{p.name}</Link>
-                            {!p.image_url && <span className="block text-[0.8125rem] text-warmgray">No photo</span>}
-                          </td>
-                          <td className="tabular px-4 py-3">
-                            {price === null ? <span className="text-warning">Not set</span> : (p.variants?.length ?? 0) > 1 ? `from ${formatPeso(price)}` : formatPeso(price)}
-                          </td>
-                          <td className="px-4 py-3">
-                            {p.archived_at ? <span className="badge bg-cream text-warmgray">Archived</span>
-                              : p.is_published && p.price_approved ? <span className="badge bg-[#e6efe3] text-success">On the menu</span>
-                              : p.is_published ? <span className="badge bg-[#f8efdc] text-warning">Price to confirm</span>
-                              : p.price_approved ? <span className="badge bg-cream text-espresso">Approved, hidden</span>
-                              : <span className="badge bg-cream text-warmgray">Hidden, price unverified</span>}
-                          </td>
-                          <td className="px-4 py-3">
-                            {!p.archived_at && <MenuRowToggles id={p.id} published={p.is_published} approved={p.price_approved} available={p.is_available} />}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="panel mt-3 divide-y divide-beige" aria-label={`${g.name} items`}>
+                {g.items.map((p) => {
+                  const price = lowestPrice(p);
+                  return (
+                    <li key={p.id} className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-[#fbf6ee] md:grid-cols-[2.75rem_minmax(0,1fr)_8rem_10rem_auto]">
+                      {p.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.image_url} alt="" className="size-11 rounded-xs object-cover" />
+                      ) : (
+                        <span className="grid size-11 place-items-center rounded-xs bg-cream text-[0.6875rem] text-warmgray" title="No photo yet">No photo</span>
+                      )}
+                      <div className="min-w-0">
+                        <Link href={`/owner/menu/${p.id}`} className="block truncate font-semibold hover:underline hover:underline-offset-4">{p.name}</Link>
+                        <span className="tabular text-[0.875rem] text-warmgray md:hidden">
+                          {price === null ? "Price not set" : (p.variants?.length ?? 0) > 1 ? `from ${formatPeso(price)}` : formatPeso(price)}
+                        </span>
+                      </div>
+                      <span className="tabular hidden text-[0.9375rem] md:block">
+                        {price === null ? <span className="text-warning">Not set</span> : (p.variants?.length ?? 0) > 1 ? `from ${formatPeso(price)}` : formatPeso(price)}
+                      </span>
+                      <span className="col-start-2 md:col-start-auto">
+                        {p.archived_at ? <span className="badge bg-cream text-warmgray">Archived</span>
+                          : p.is_published && p.price_approved ? <span className="badge bg-[#e6efe3] text-success">On the menu</span>
+                          : p.is_published ? <span className="badge bg-[#f8efdc] text-warning">Price to confirm</span>
+                          : p.price_approved ? <span className="badge bg-cream text-espresso">Hidden</span>
+                          : <span className="badge bg-cream text-warmgray">Hidden, price unverified</span>}
+                      </span>
+                      <div className="col-span-2 md:col-span-1">
+                        {!p.archived_at ? (
+                          <MenuRowToggles id={p.id} name={p.name} published={p.is_published} approved={p.price_approved} available={p.is_available} />
+                        ) : (
+                          <div className="flex justify-end"><Link href={`/owner/menu/${p.id}`} className="btn btn-secondary btn-sm">Open to restore</Link></div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
           ))}
         </div>

@@ -159,7 +159,7 @@ export default async function OwnerDashboard() {
           <dt className={`text-[0.8125rem] ${waiting > 0 ? "text-cream" : "text-warmgray"}`}>Waiting to be accepted</dt>
           <dd className="tabular mt-1 text-[1.75rem] leading-tight font-semibold">{waiting}</dd>
           <dd className="mt-auto pt-2">
-            <Link href="/staff/orders" className={`text-[0.875rem] font-medium underline underline-offset-4 ${waiting > 0 ? "text-ivory" : "text-caramel"}`}>
+            <Link href="/owner/board" className={`text-[0.875rem] font-medium underline underline-offset-4 ${waiting > 0 ? "text-ivory" : "text-caramel"}`}>
               Open the order board
             </Link>
           </dd>
