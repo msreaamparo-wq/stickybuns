@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatPeso } from "@/lib/format";
 import { lowestPrice } from "@/lib/menu";
 import type { Category, Product } from "@/lib/types";
+import { MenuArt, artKindFor } from "@/components/menu-art";
 import { PanelHeader } from "@/components/dashboard-shell";
 import { MenuRowToggles } from "@/components/owner/menu-row-toggles";
 
@@ -75,7 +76,10 @@ export default async function OwnerMenu({ searchParams }: PageProps<"/owner/menu
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={p.image_url} alt="" className="size-11 rounded-xs object-cover" />
                       ) : (
-                        <span className="grid size-11 place-items-center rounded-xs bg-cream text-[0.6875rem] text-warmgray" title="No photo yet">No photo</span>
+                        <span className="grid size-11 place-items-center rounded-xs bg-cream text-caramel" title="No photo yet: the website shows this drawing">
+                          <MenuArt kind={artKindFor(g.name)} className="size-8" />
+                          <span className="sr-only">No photo yet</span>
+                        </span>
                       )}
                       <div className="min-w-0">
                         <Link href={`/owner/menu/${p.id}`} className="block truncate py-2 font-semibold hover:underline hover:underline-offset-4 md:py-3">{p.name}</Link>

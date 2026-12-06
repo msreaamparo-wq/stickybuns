@@ -129,12 +129,22 @@ def test_categories_reorder_toggle_and_edit(new_page):
     page.goto("/owner/categories")
     items = page.get_by_role("list", name="Categories in menu order").get_by_role("listitem")
     expect(items.first).to_contain_text("Coffee")
-    expect(page.get_by_role("button", name="Move Coffee up")).to_be_disabled()
-    page.get_by_role("button", name="Move Frappes up").click()
+    # Keyboard: focus the grip and press the arrow key.
+    page.get_by_role("button", name=re.compile(r"^Reorder Frappes")).press("ArrowUp")
     expect(items.first).to_contain_text("Frappes")
-    expect(page.get_by_role("button", name="Move Coffee up")).to_be_enabled()  # saving finished
+    expect(page.get_by_text("Frappes moved to position 1 of 5.")).to_be_attached()
+    expect(page.get_by_role("button", name=re.compile(r"^Reorder Coffee, position 2"))).to_be_enabled()  # saving finished
     orders = {c["filter"].get("id"): c["patch"]["display_order"] for c in _calls("table", "sb_categories") if "display_order" in c.get("patch", {})}
     assert sorted(orders.values()) == [1, 2, 3, 4, 5]
+    # Mouse or finger: drag the grip of Cakes above Pastries.
+    grip = page.get_by_role("button", name=re.compile(r"^Reorder Cakes")).bounding_box()
+    target = items.filter(has_text="Pastries").bounding_box()
+    page.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(grip["x"] + 20, target["y"] + 5, steps=8)
+    page.mouse.up()
+    expect(items.nth(3)).to_contain_text("Cakes")
+    expect(page.get_by_role("button", name=re.compile(r"^Reorder Cakes, position 4"))).to_be_enabled()
     items.filter(has_text="Cakes").get_by_text("Shown", exact=True).click()
     expect(page.get_by_role("switch", name="Show Cakes on the website")).not_to_be_checked()
     page.get_by_role("button", name="Edit Pastries").click()

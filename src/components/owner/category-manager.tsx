@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { deleteCategory, reorderCategories, saveCategory } from "@/app/actions/owner";
 import { ConfirmButton } from "@/components/confirm-dialog";
+import { MenuArt, artKindFor } from "@/components/menu-art";
 import type { Category } from "@/lib/types";
 
 type Draft = { id?: string; name: string; description: string; display_order: number; is_active: boolean };
@@ -51,15 +52,49 @@ function CategoryEditor({ initial, onDone }: { initial: Draft; onDone: () => voi
   );
 }
 
-function Arrow({ up }: { up?: boolean }) {
+function GripIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={up ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} />
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" />
+      <circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
     </svg>
   );
 }
 
-export function CategoryManager({ categories, counts }: { categories: Category[]; counts: Record<string, number> }) {
+type Pic = { name: string; image_url: string | null };
+
+/** The category's items as small overlapping pictures: uploaded photos, or the category drawing. */
+function Pictures({ category, pics }: { category: string; pics: Pic[] }) {
+  const shown = pics.slice(0, 4);
+  const more = pics.length - shown.length;
+  if (!pics.length) {
+    return (
+      <span className="grid size-11 shrink-0 place-items-center rounded-xs bg-cream text-caramel" title="No items yet">
+        <MenuArt kind={artKindFor(category)} className="size-8" />
+      </span>
+    );
+  }
+  return (
+    <span className="flex shrink-0 items-center" aria-hidden="true">
+      {shown.map((p, i) => (
+        <span key={`${p.name}-${i}`} title={p.name}
+          className={`size-9 place-items-center overflow-hidden rounded-xs border-2 border-[#fffdf9] bg-cream text-caramel sm:size-11 ${i ? "-ml-5 sm:-ml-4" : ""} ${i >= 2 ? "hidden sm:grid" : "grid"}`}
+          style={{ zIndex: shown.length - i }}>
+          {p.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.image_url} alt="" className="size-full object-cover" />
+          ) : (
+            <MenuArt kind={artKindFor(category)} className="size-6 sm:size-7" />
+          )}
+        </span>
+      ))}
+      {pics.length > 2 && <span className="-ml-2 rounded-full bg-cream px-1.5 text-[0.75rem] font-medium text-warmgray tabular sm:hidden">+{pics.length - 2}</span>}
+      {more > 0 && <span className="-ml-2 hidden rounded-full bg-cream px-1.5 text-[0.75rem] font-medium text-warmgray tabular sm:inline">+{more}</span>}
+    </span>
+  );
+}
+
+export function CategoryManager({ categories, counts, pictures = {} }: { categories: Category[]; counts: Record<string, number>; pictures?: Record<string, Pic[]> }) {
   const router = useRouter();
   const [order, setOrder] = useState(categories.map((c) => c.id));
   const [editing, setEditing] = useState<string | "new" | null>(categories.length ? null : "new");
@@ -68,17 +103,66 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
   const byId = new Map(categories.map((c) => [c.id, c]));
   const rows = order.map((id) => byId.get(id)).filter((c): c is Category => !!c);
 
-  const move = (i: number, dir: -1 | 1) => {
-    const next = [...order];
-    [next[i], next[i + dir]] = [next[i + dir], next[i]];
-    const before = order;
-    setOrder(next);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [announce, setAnnounce] = useState("");
+  const startOrder = useRef<string[]>(order);
+
+  const save = (next: string[], before: string[]) => {
+    if (next.join() === before.join()) return;
     start(async () => {
       setError(null);
       const res = await reorderCategories(next);
       if (!res.ok) { setOrder(before); setError(res.error); }
       router.refresh();
     });
+  };
+  const moveTo = (list: string[], id: string, to: number) => {
+    const from = list.indexOf(id);
+    if (from < 0 || to < 0 || to >= list.length || from === to) return list;
+    const next = [...list];
+    next.splice(from, 1);
+    next.splice(to, 0, id);
+    return next;
+  };
+  const say = (list: string[], id: string) =>
+    setAnnounce(`${byId.get(id)?.name} moved to position ${list.indexOf(id) + 1} of ${list.length}.`);
+
+  // Drag with a mouse, finger or pen: the row follows the pointer and the list re-orders as it passes other rows.
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>, id: string) => {
+    if (pending || e.button > 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    startOrder.current = order;
+    setDragId(id);
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>, id: string) => {
+    if (dragId !== id || !listRef.current) return;
+    const rows = [...listRef.current.querySelectorAll<HTMLElement>("[data-cat]")];
+    let to = rows.length - 1;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i].getBoundingClientRect();
+      if (e.clientY < r.top + r.height / 2) { to = i; break; }
+    }
+    setOrder((cur) => moveTo(cur, id, to));
+  };
+  const onPointerUp = (id: string) => {
+    if (dragId !== id) return;
+    setDragId(null);
+    say(order, id);
+    save(order, startOrder.current);
+  };
+  // Keyboard: focus the grip and use the arrow keys.
+  const onKeyDown = (e: React.KeyboardEvent, id: string) => {
+    const d = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+    if (!d || pending) return;
+    e.preventDefault();
+    const next = moveTo(order, id, order.indexOf(id) + d);
+    if (next === order) return;
+    const before = order;
+    setOrder(next);
+    say(next, id);
+    save(next, before);
   };
   const setShown = (c: Category, shown: boolean) =>
     start(async () => {
@@ -91,7 +175,7 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
   return (
     <div className="max-w-5xl">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[0.9375rem] text-warmgray">Use the arrows to set the order on the website menu.</p>
+        <p className="text-[0.9375rem] text-warmgray">Drag <span aria-hidden="true">⋮⋮</span> to set the order on the website menu.</p>
         {editing !== "new" && (
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing("new")}>Add category</button>
         )}
@@ -102,6 +186,7 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
         </div>
       )}
       {error && <p role="alert" className="mb-3 text-[0.9375rem] text-danger">{error}</p>}
+      <p className="sr-only" aria-live="polite">{announce}</p>
 
       {rows.length === 0 ? (
         <div className="rounded-sm border border-dashed border-beige p-10 text-center">
@@ -109,25 +194,29 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
           <p className="mt-1 text-[0.9375rem] text-warmgray">Add one, such as Coffee or Pastries, to group the menu on the website.</p>
         </div>
       ) : (
-        <ol className="panel divide-y divide-beige" aria-label="Categories in menu order">
+        <ol ref={listRef} className="panel divide-y divide-beige" aria-label="Categories in menu order">
           {rows.map((c, i) => {
             const count = counts[c.id] ?? 0;
             return (
-              <li key={c.id} className="px-3 py-2.5 sm:px-4">
+              <li key={c.id} data-cat={c.id} className={`px-3 py-2.5 transition-[background-color,box-shadow] duration-150 sm:px-4 ${dragId === c.id ? "relative z-10 bg-[#fffaf2] shadow-[0_10px_24px_-12px_rgba(58,36,25,0.45)]" : ""}`}>
                 <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 md:grid-cols-[auto_minmax(0,1fr)_7rem_9rem_auto]">
-                  <div className="flex" role="group" aria-label={`Move ${c.name}`}>
-                    <button type="button" className="grid size-11 place-items-center rounded-full text-warmgray hover:bg-cream hover:text-espresso disabled:opacity-30"
-                      aria-label={`Move ${c.name} up`} disabled={pending || i === 0} onClick={() => move(i, -1)}><Arrow up /></button>
-                    <button type="button" className="grid size-11 place-items-center rounded-full text-warmgray hover:bg-cream hover:text-espresso disabled:opacity-30"
-                      aria-label={`Move ${c.name} down`} disabled={pending || i === rows.length - 1} onClick={() => move(i, 1)}><Arrow /></button>
-                  </div>
+                  <button type="button" disabled={pending && dragId !== c.id}
+                    aria-label={`Reorder ${c.name}, position ${i + 1} of ${rows.length}. Drag, or use the up and down arrow keys.`}
+                    onPointerDown={(e) => onPointerDown(e, c.id)} onPointerMove={(e) => onPointerMove(e, c.id)}
+                    onPointerUp={() => onPointerUp(c.id)} onPointerCancel={() => onPointerUp(c.id)} onKeyDown={(e) => onKeyDown(e, c.id)}
+                    className={`grid size-11 touch-none place-items-center rounded-full text-[#b6a58c] hover:bg-cream hover:text-espresso disabled:opacity-40 ${dragId === c.id ? "cursor-grabbing text-espresso" : "cursor-grab"}`}>
+                    <GripIcon />
+                  </button>
+                  <div className="flex min-w-0 items-center gap-3">
+                  <Pictures category={c.name} pics={pictures[c.id] ?? []} />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{c.name}</p>
                     <p className="truncate text-[0.875rem] text-warmgray">{c.description || "No description"}</p>
                   </div>
+                  </div>
                   <div className="col-start-2 flex flex-wrap items-center justify-between gap-x-3 md:contents">
                   <Link href="/owner/menu" className="inline-flex min-h-11 items-center text-[0.875rem] text-warmgray hover:text-espresso">
-                    <span className="tabular">{count}</span> item{count === 1 ? "" : "s"}
+                    <span className="tabular">{`${count} item${count === 1 ? "" : "s"}`}</span>
                   </Link>
                   <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.875rem] font-medium md:col-start-auto">
                     <input type="checkbox" role="switch" className="peer sr-only" checked={c.is_active} disabled={pending}
