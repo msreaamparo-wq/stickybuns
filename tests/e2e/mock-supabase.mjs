@@ -460,6 +460,14 @@ function filterRows(rows, params) {
       return true;
     });
   }
+  // Simple single-column ordering ("display_order" or "created_at.desc"), as PostgREST does.
+  const order = params.get("order");
+  if (order && !order.includes(",")) {
+    const [col, dir] = order.split(".");
+    if (out.some((r) => col in r)) {
+      out = [...out].sort((a, b) => (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (dir === "desc" ? -1 : 1));
+    }
+  }
   const limit = params.get("limit");
   return limit ? out.slice(0, Number(limit)) : out;
 }
@@ -620,6 +628,15 @@ async function rpc(name, req, res, uid) {
     o.status = args.p_new_status;
     if (args.p_reason) o.cancel_reason = args.p_reason;
     return send(res, 200, null);
+  }
+  if (name === "sb_record_payment") {
+    if (role !== "owner") return send(res, 403, { message: "You are not allowed to record payments" });
+    const o = db.orders.find((x) => x.id === args.p_order_id);
+    const total = o ? Number(o.total) : 300;
+    if (args.p_method === "cash" && (args.p_amount_received ?? 0) < total)
+      return send(res, 400, { message: "Amount received is less than the total" });
+    if (o) o.payment_status = "paid";
+    return send(res, 200, { change_given: args.p_method === "cash" ? args.p_amount_received - total : null });
   }
   if (name === "sb_place_order") {
     if (

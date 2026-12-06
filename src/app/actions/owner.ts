@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { refreshPublic } from "@/lib/revalidate";
 import { PLACEHOLDER_OPTION } from "@/lib/menu-review";
 import { friendlyError } from "@/lib/format";
+import { orderNote } from "@/lib/counter-order";
 import type { ActionResult } from "@/lib/types";
 
 /** Every owner action re-checks the role on the server; RLS and triggers check it again in the database. */
@@ -141,6 +142,21 @@ export async function saveCategory(input: z.input<typeof categorySchema>): Promi
   const payload = { ...row, description: row.description || null };
   const { error } = id ? await supabase.from("sb_categories").update(payload).eq("id", id) : await supabase.from("sb_categories").insert(payload);
   if (error) return fail(error);
+  refreshPublic("menu");
+  return { ok: true };
+}
+
+const reorderSchema = z.array(z.string().uuid()).min(1).max(100);
+
+/** Saves a new category order: the first id gets 1, the next 2, and so on. */
+export async function reorderCategories(ids: string[]): Promise<ActionResult> {
+  const parsed = reorderSchema.safeParse(ids);
+  if (!parsed.success || new Set(parsed.data).size !== parsed.data.length) return { ok: false, error: "That order couldn't be saved. Refresh and try again." };
+  const supabase = await ownerClient();
+  for (const [i, id] of parsed.data.entries()) {
+    const { error } = await supabase.from("sb_categories").update({ display_order: i + 1 }).eq("id", id);
+    if (error) return fail(error);
+  }
   refreshPublic("menu");
   return { ok: true };
 }
@@ -347,4 +363,92 @@ export async function setInquiryStatus(id: string, status: "new" | "read" | "res
   if (error) return fail(error);
   revalidatePath("/owner/customers");
   return { ok: true };
+}
+
+/* -------------------------- Counter orders -------------------------- */
+
+const counterSchema = z
+  .object({
+    source: z.enum(["walk_in", "phone"]),
+    name: z.string().trim().min(2, "Enter the customer's name").max(120),
+    phone: z
+      .string()
+      .trim()
+      .transform((v) => v.replace(/[^\d+]/g, ""))
+      .pipe(z.string().regex(/^\+?\d{7,15}$/, "Enter the customer's contact number")),
+    orderType: z.enum(["pickup", "dine_in"]),
+    items: z
+      .array(z.object({ productId: z.string().uuid(), variantId: z.string().uuid().nullable(), quantity: z.number().int().min(1).max(50) }))
+      .min(1, "Add at least one item")
+      .max(30, "Too many different items in one order"),
+    paymentMethod: z.enum(["cash", "gcash"]),
+    paidNow: z.boolean(),
+    amountReceived: z.number().nonnegative().max(1_000_000).nullable().optional(),
+    reference: z.string().trim().max(100).optional().default(""),
+    note: z.string().trim().max(400).optional().default(""),
+    acceptNow: z.boolean(),
+  })
+  .refine((v) => !(v.paidNow && v.paymentMethod === "gcash") || v.reference.length >= 4, {
+    message: "Enter the GCash reference number you checked",
+    path: ["reference"],
+  });
+
+export type CounterOrderInput = z.input<typeof counterSchema>;
+export type CounterOrderResult = { orderId: string; orderNumber: string; total: number; change: number | null; warning: string | null };
+
+/**
+ * A walk-in or phone order taken by the owner. It goes through the same sb_place_order as the
+ * website, so the database checks the menu, prices every line and works out the total. Payment
+ * and accepting then use the normal sb_record_payment and sb_update_order_status steps.
+ */
+export async function createCounterOrder(input: CounterOrderInput): Promise<ActionResult<CounterOrderResult>> {
+  const parsed = counterSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const v = parsed.data;
+  const supabase = await ownerClient();
+  const { data, error } = await supabase.rpc("sb_place_order", {
+    p_items: v.items.map((i) => ({ product_id: i.productId, variant_id: i.variantId, quantity: i.quantity, instructions: null })),
+    p_customer_name: v.name,
+    p_customer_phone: v.phone,
+    p_order_type: v.orderType,
+    p_table_number: null,
+    p_payment_method: v.paymentMethod,
+    p_instructions: orderNote(v.source, v.note),
+  });
+  if (error || !data) return { ok: false, error: friendlyError(error?.message) };
+  const orderId = String(data.order_id);
+  const total = Number(data.total);
+  const problems: string[] = [];
+  let change: number | null = null;
+
+  if (v.paidNow) {
+    if (v.paymentMethod === "cash" && v.amountReceived != null && v.amountReceived < total) {
+      problems.push(`the cash received is less than the ₱${total.toFixed(2)} total, so it was left unpaid`);
+    } else {
+      const pay = await supabase.rpc("sb_record_payment", {
+        p_order_id: orderId,
+        p_method: v.paymentMethod,
+        p_amount_received: v.paymentMethod === "cash" ? v.amountReceived ?? total : null,
+        p_reference: v.paymentMethod === "gcash" ? v.reference : null,
+      });
+      if (pay.error) problems.push(`the payment wasn't recorded (${friendlyError(pay.error.message)})`);
+      else change = pay.data?.change_given == null ? null : Number(pay.data.change_given);
+    }
+  }
+  if (v.acceptNow) {
+    const st = await supabase.rpc("sb_update_order_status", { p_order_id: orderId, p_new_status: "confirmed", p_reason: null });
+    if (st.error) problems.push(`it wasn't accepted yet (${friendlyError(st.error.message)})`);
+  }
+  revalidatePath("/owner/orders");
+  revalidatePath("/owner/board");
+  return {
+    ok: true,
+    data: {
+      orderId,
+      orderNumber: String(data.order_number),
+      total,
+      change,
+      warning: problems.length ? `The order was saved, but ${problems.join(" and ")}. Finish it from the order page.` : null,
+    },
+  };
 }

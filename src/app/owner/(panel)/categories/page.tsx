@@ -20,7 +20,7 @@ export default async function Categories() {
     <>
       <PanelHeader title="Menu categories" />
       <p className="mb-6 max-w-2xl text-warmgray">Categories group the menu on the website. Hidden categories keep their items but don&apos;t show them.</p>
-      <CategoryManager categories={(cats ?? []) as Category[]} counts={counts} />
+      <CategoryManager key={(cats ?? []).map((c) => `${c.id}:${c.display_order}`).join(",")} categories={(cats ?? []) as Category[]} counts={counts} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { parseOrderFilters, PAGE_SIZE } from "@/lib/order-filters";
 import { queryOrders } from "@/lib/order-queries";
@@ -14,7 +15,9 @@ export default async function OwnerOrders({ searchParams }: PageProps<"/owner/or
   const { orders, total, error } = await queryOrders(filters);
   return (
     <>
-      <PanelHeader title="Orders" />
+      <PanelHeader title="Orders">
+        <Link href="/owner/orders/new" className="btn btn-primary btn-sm">New order</Link>
+      </PanelHeader>
       <OrderFiltersForm action="/owner/orders" filters={filters} />
       {error ? <p role="alert" className="text-danger">Orders couldn&apos;t load: {error}</p> : <OrdersTable orders={orders} detailHref={(o) => `/owner/orders/${o.id}`} />}
       <Pagination base="/owner/orders" filters={filters} total={total} pageSize={PAGE_SIZE} />

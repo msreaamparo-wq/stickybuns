@@ -1,17 +1,29 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { saveSettings, type SettingsInput } from "@/app/actions/owner";
 import type { BusinessSettings, OrderType, PaymentMethod } from "@/lib/types";
 import { ImageUpload } from "./image-upload";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
-export function SettingsForm({ s }: { s: BusinessSettings }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [v, setV] = useState({
+type Hours = { day: (typeof DAYS)[number]; closed: boolean; open: string; close: string };
+
+const SECTIONS = {
+  business: { title: "Business information", keys: ["business_name", "phone", "address", "instagram_url"] },
+  hours: { title: "Opening hours", keys: ["opening_hours"] },
+  website: { title: "Website and homepage", keys: ["tagline", "intro_text", "background_text", "about_text", "philosophy_text", "hero_image_url"] },
+  ordering: {
+    title: "Online ordering",
+    keys: ["accepting_orders", "enabled_order_types", "delivery_confirmed", "delivery_area", "delivery_fee", "cafe_location",
+      "delivery_base_km", "delivery_per_km", "delivery_max_km", "scheduled_pickup", "service_fee"],
+  },
+  payment: { title: "Payment settings", keys: ["enabled_payment_methods", "gcash_account_name", "gcash_number"] },
+} as const;
+type SectionId = keyof typeof SECTIONS;
+
+function initialValues(s: BusinessSettings) {
+  return {
     business_name: s.business_name,
     address: s.address ?? "",
     phone: s.phone ?? "",
@@ -36,26 +48,91 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
     delivery_per_km: String(s.delivery_per_km ?? 0),
     delivery_max_km: String(s.delivery_max_km ?? 15),
     scheduled_pickup: s.scheduled_pickup ?? true,
-  });
-  const [hours, setHours] = useState(
-    DAYS.map((day) => {
+    opening_hours: DAYS.map((day): Hours => {
       const h = s.opening_hours.find((x) => x.day === day);
       return { day, closed: h?.closed ?? !h, open: h?.open ?? "08:00", close: h?.close ?? "18:00" };
     }),
-  );
-  const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((p) => ({ ...p, [k]: val }));
-  const toggle = <T extends string>(list: T[], item: T, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((x) => x !== item));
+  };
+}
+type Values = ReturnType<typeof initialValues>;
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setMsg(null);
-    const payload: SettingsInput = { ...v, opening_hours: hours };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+function Section({ id, title, hint, dirty, pending, msg, onSave, onDiscard, children }: {
+  id: SectionId; title: string; hint?: string; dirty: boolean; pending: boolean; msg: { ok: boolean; text: string } | null;
+  onSave: () => void; onDiscard: () => void; children: React.ReactNode;
+}) {
+  return (
+    <form id={`settings-${id}`} aria-labelledby={`settings-${id}-h`} className="panel scroll-mt-6 p-5 sm:p-6"
+      onSubmit={(e) => { e.preventDefault(); onSave(); }}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 id={`settings-${id}-h`} className="text-2xl">{title}</h2>
+          {hint && <p className="mt-1 text-[0.9375rem] text-warmgray">{hint}</p>}
+        </div>
+        {dirty && <span className="badge bg-[#f8efdc] text-warning">Unsaved changes</span>}
+      </div>
+      <div className="mt-5 space-y-5">{children}</div>
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t hairline pt-4">
+        <button type="submit" className="btn btn-primary min-h-11" disabled={pending || !dirty}>{pending ? "Saving…" : `Save ${title.toLowerCase()}`}</button>
+        {dirty && <button type="button" className="btn btn-quiet min-h-11" disabled={pending} onClick={onDiscard}>Discard changes</button>}
+        {msg && <p role={msg.ok ? "status" : "alert"} className={`text-[0.9375rem] ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>}
+      </div>
+    </form>
+  );
+}
+
+export function SettingsForm({ s }: { s: BusinessSettings }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [saving, setSaving] = useState<SectionId | null>(null);
+  const [msgs, setMsgs] = useState<Partial<Record<SectionId, { ok: boolean; text: string }>>>({});
+  const [saved, setSaved] = useState<Values>(() => initialValues(s));
+  const [v, setV] = useState<Values>(() => initialValues(s));
+  const set = <K extends keyof Values>(k: K, val: Values[K]) => setV((p) => ({ ...p, [k]: val }));
+  const toggle = <T extends string>(list: T[], item: T, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((x) => x !== item));
+  const hours = v.opening_hours;
+  const setHours = (h: Hours[]) => set("opening_hours", h);
+  const isDirty = (id: SectionId) => SECTIONS[id].keys.some((k) => !same(v[k], saved[k]));
+  const anyDirty = (Object.keys(SECTIONS) as SectionId[]).some(isDirty);
+
+  // Warn before leaving with unsaved changes: closing the tab, and links inside the app.
+  useEffect(() => {
+    if (!anyDirty) return;
+    const beforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!a || a.getAttribute("href")?.startsWith("#") || (a as HTMLAnchorElement).target === "_blank") return;
+      if (!window.confirm("You have unsaved changes in Business settings. Leave without saving?")) { e.preventDefault(); e.stopPropagation(); }
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => { window.removeEventListener("beforeunload", beforeUnload); document.removeEventListener("click", onClick, true); };
+  }, [anyDirty]);
+
+  function save(id: SectionId) {
+    const keys = SECTIONS[id].keys;
+    // Only this section's edits are sent; every other field goes back exactly as last saved.
+    const next = { ...saved, ...Object.fromEntries(keys.map((k) => [k, v[k]])) } as Values;
+    setMsgs((m) => ({ ...m, [id]: undefined }));
+    setSaving(id);
     start(async () => {
-      const res = await saveSettings(payload);
-      setMsg(res.ok ? { ok: true, text: "Settings saved. The website shows them now." } : { ok: false, text: res.error });
-      if (res.ok) router.refresh();
+      const res = await saveSettings(next as SettingsInput);
+      setSaving(null);
+      if (!res.ok) return setMsgs((m) => ({ ...m, [id]: { ok: false, text: res.error } }));
+      setSaved(next);
+      setMsgs((m) => ({ ...m, [id]: { ok: true, text: "Saved. The website shows it now." } }));
+      router.refresh();
     });
   }
+  const discard = (id: SectionId) => {
+    setV((cur) => ({ ...cur, ...Object.fromEntries(SECTIONS[id].keys.map((k) => [k, saved[k]])) }));
+    setMsgs((m) => ({ ...m, [id]: undefined }));
+  };
+  const sec = (id: SectionId, hint?: string) => ({
+    id, title: SECTIONS[id].title, hint, dirty: isDirty(id), pending: pending && saving === id, msg: msgs[id] ?? null,
+    onSave: () => save(id), onDiscard: () => discard(id),
+  });
 
   const text = (k: "business_name" | "address" | "phone" | "instagram_url" | "tagline", label: string, max: number, type = "text") => (
     <div>
@@ -72,20 +149,26 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
   );
 
   return (
-    <form onSubmit={submit} className="max-w-4xl space-y-10">
-      <section className="panel space-y-5 p-6">
-        <h2 className="text-2xl">Business details</h2>
+    <div className="max-w-4xl">
+      <nav aria-label="Settings sections" className="mb-6 flex flex-wrap gap-1">
+        {(Object.keys(SECTIONS) as SectionId[]).map((id) => (
+          <a key={id} href={`#settings-${id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-xs px-3 text-[0.9375rem] hover:bg-cream">
+            {SECTIONS[id].title}{isDirty(id) && <span className="size-1.5 rounded-full bg-caramel" aria-label="unsaved" />}
+          </a>
+        ))}
+      </nav>
+      <div className="space-y-8">
+      <Section {...sec("business", "How customers find and contact the café.")}>
         <div className="grid gap-5 sm:grid-cols-2">
           {text("business_name", "Business name", 120)}
           {text("phone", "Contact number", 40, "tel")}
         </div>
         {text("address", "Address", 300)}
         {text("instagram_url", "Instagram link", 300, "url")}
-      </section>
+      </Section>
 
-      <section className="panel p-6">
-        <h2 className="text-2xl">Opening hours</h2>
-        <ul className="mt-4 divide-y divide-beige">
+      <Section {...sec("hours", "Shown on the website. Pickup times are offered inside these hours.")}>
+        <ul className="divide-y divide-beige">
           {hours.map((h, i) => (
             <li key={h.day} className="flex flex-wrap items-center gap-4 py-3">
               <span className="w-28 font-medium">{h.day}</span>
@@ -104,20 +187,18 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
             </li>
           ))}
         </ul>
-      </section>
+      </Section>
 
-      <section className="panel space-y-5 p-6">
-        <h2 className="text-2xl">Homepage and about text</h2>
+      <Section {...sec("website", "The words and photo on the homepage and about page.")}>
         {text("tagline", "Short line (footer and about page)", 200)}
         {area("intro_text", "Homepage introduction", 600, "One or two sentences under the hero headline.")}
         {area("background_text", "Background", 2000)}
         {area("about_text", "About the café", 2000)}
         {area("philosophy_text", "Quote on the homepage", 400)}
         <ImageUpload bucket="sb-gallery-photos" value={v.hero_image_url} onChange={(u) => set("hero_image_url", u)} label="Homepage photo" />
-      </section>
+      </Section>
 
-      <section className="panel space-y-5 p-6">
-        <h2 className="text-2xl">Online ordering</h2>
+      <Section {...sec("ordering", "What customers can order online, and the fees.")}>
         <label className="flex items-start gap-3">
           <input type="checkbox" className="mt-1" checked={v.accepting_orders} onChange={(e) => set("accepting_orders", e.target.checked)} />
           <span><span className="font-medium">Accept online orders</span><span className="block text-[0.875rem] text-warmgray">Turn off to pause checkout. Customers can still see the menu.</span></span>
@@ -175,6 +256,13 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
             <span><span className="font-medium">Let customers choose a pickup time</span><span className="block text-[0.875rem] text-warmgray">Times are offered within opening hours, up to 3 open days ahead. Off means pickup as soon as possible only.</span></span>
           </label>
         </fieldset>
+        <div className="max-w-48">
+          <label htmlFor="s-fee" className="field-label">Service fee per order (₱)</label>
+          <input id="s-fee" type="number" min="0" step="0.01" className="input tabular" value={v.service_fee} onChange={(e) => set("service_fee", e.target.value)} />
+        </div>
+      </Section>
+
+      <Section {...sec("payment", "How customers can pay. GCash needs the café's own verified details.")}>
         <fieldset>
           <legend className="field-label">Payment methods</legend>
           <div className="flex flex-wrap gap-6">
@@ -198,14 +286,8 @@ export function SettingsForm({ s }: { s: BusinessSettings }) {
           </div>
           <p className="field-hint">Only enter the café&apos;s own verified GCash details. GCash payments are marked paid by staff after they see the money arrive.</p>
         </fieldset>
-        <div className="max-w-48">
-          <label htmlFor="s-fee" className="field-label">Service fee per order (₱)</label>
-          <input id="s-fee" type="number" min="0" step="0.01" className="input tabular" value={v.service_fee} onChange={(e) => set("service_fee", e.target.value)} />
-        </div>
-      </section>
-
-      {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-success" : "text-danger"}>{msg.text}</p>}
-      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
-    </form>
+      </Section>
+      </div>
+    </div>
   );
 }

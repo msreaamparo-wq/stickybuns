@@ -12,6 +12,7 @@ export default async function OwnerBoardPage() {
   return (
     <>
       <PanelHeader title="Order board">
+        <Link href="/owner/orders/new" className="btn btn-primary btn-sm">New order</Link>
         <Link href="/owner/kitchen" className="btn btn-secondary btn-sm">Kitchen view</Link>
       </PanelHeader>
       <StaffOrders canRecordPayments />
