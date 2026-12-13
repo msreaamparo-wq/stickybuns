@@ -90,7 +90,7 @@ export function RegisterForm() {
             Password
           </label>
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className="input" />
-          <p className="field-hint">At least 8 characters.</p>
+          <p className="field-hint">At least 8 characters, with letters and a number.</p>
         </div>
         <div>
           <label htmlFor="confirm" className="field-label">
@@ -134,6 +134,7 @@ export function UpdatePasswordForm() {
           New password
         </label>
         <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className="input" />
+        <p className="field-hint">At least 8 characters, with letters and a number.</p>
       </div>
       <div>
         <label htmlFor="confirm" className="field-label">
