@@ -6,6 +6,13 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const isDev = process.env.NODE_ENV !== "production";
 
+// Supabase's own origin (https in production, http://127.0.0.1 for the local test stand-in).
+const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+  : `https://${supabaseHost}`;
+const supabaseWs = supabaseOrigin.replace(/^http/, "ws");
+const supabaseIsHttps = supabaseOrigin.startsWith("https://");
+
 // Only the outside hosts this app really uses may load scripts, styles, images or data.
 // Next.js still needs inline scripts for hydration, so script-src keeps 'unsafe-inline'
 // but no other website can serve a script here.
@@ -13,9 +20,9 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://unpkg.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://unpkg.com",
-  `img-src 'self' data: blob: https://${supabaseHost} https://images.unsplash.com https://server.arcgisonline.com https://tile.openstreetmap.org https://unpkg.com`,
+  `img-src 'self' data: blob: ${supabaseOrigin} https://images.unsplash.com https://server.arcgisonline.com https://tile.openstreetmap.org https://unpkg.com`,
   "font-src 'self' data:",
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://nominatim.openstreetmap.org${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${supabaseOrigin} ${supabaseWs} https://nominatim.openstreetmap.org${isDev ? " ws:" : ""}`,
   "frame-src https://www.google.com",
   "media-src 'self'",
   "worker-src 'self' blob:",
@@ -24,7 +31,7 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(isDev || !supabaseIsHttps ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [
