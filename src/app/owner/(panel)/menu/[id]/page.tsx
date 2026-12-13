@@ -36,9 +36,9 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
     <>
       <p className="mb-2"><Link href="/owner/menu" className="btn btn-quiet text-[0.9375rem]">Back to menu</Link></p>
       <PanelHeader title={product ? product.name : "New menu item"} />
-      {product?.archived_at && <p className="mb-6 rounded-xs bg-cream px-4 py-3">This item is archived and hidden from the website.</p>}
+      {product?.archived_at && <p className="mb-6 rounded-xs dash-lane px-4 py-3">This item is archived and hidden from the website.</p>}
       {prefillName && (
-        <p className="mb-6 max-w-2xl rounded-xs bg-cream px-4 py-3 text-[0.9375rem]">
+        <p className="mb-6 max-w-2xl rounded-xs dash-lane px-4 py-3 text-[0.9375rem]">
           This starts a new draft called &ldquo;{prefillName}&rdquo;. Change the name, add the real price and a description
           if you have one. It stays hidden from the website until you tick &ldquo;Show on the menu&rdquo;, and it can&apos;t
           be ordered until you approve the price.
