@@ -122,7 +122,7 @@ export function StaffOrderCard({
 
   return (
     <article
-      className={`relative flex flex-col overflow-hidden rounded-[var(--radius-sm)] border border-[#e6d6bd] bg-[#fffdf9] p-4 pl-5 transition-shadow duration-200 ${highlight ? "ring-2 ring-caramel ring-offset-2 ring-offset-ivory" : ""}`}
+      className={`relative flex flex-col overflow-hidden rounded-[var(--radius-sm)] border border-[#e6d6bd] bg-[#fffdf9] p-4 pl-5 transition-shadow duration-200 ${highlight ? "ring-2 ring-caramel ring-offset-2 ring-offset-[#f3ebdf]" : ""}`}
       aria-label={`Order ${order.order_number}`}
     >
       <span
