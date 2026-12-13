@@ -76,7 +76,7 @@ export function OrderSummaryCard({
       <article
         aria-label={`Order ${order.order_number}`}
         className={`relative flex h-[10.75rem] flex-col overflow-hidden rounded-[var(--radius-sm)] border border-[#e6d6bd] bg-[#fffdf9] transition-shadow duration-200 hover:shadow-[0_10px_30px_-18px_rgb(34_20_13/0.35)] ${
-          highlight ? "ring-2 ring-caramel ring-offset-2 ring-offset-ivory" : ""
+          highlight ? "ring-2 ring-caramel ring-offset-2 ring-offset-[#f3ebdf]" : ""
         }`}
       >
         <span
