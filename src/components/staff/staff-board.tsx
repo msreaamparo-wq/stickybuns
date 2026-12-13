@@ -170,7 +170,7 @@ export function StaffOrders({
   const column = (s: OrderStatus) => {
     const list = byStatus(s);
     return (
-      <div className="flex flex-col gap-3 rounded-[18px] bg-[#f5ede0] p-3">
+      <div className="flex flex-col gap-3 rounded-[18px] dash-lane p-3">
         {list.length === 0 ? (
           <p className="rounded-[var(--radius-xs)] border border-dashed border-beige px-3 py-6 text-center text-[0.875rem] text-warmgray">
             None right now
