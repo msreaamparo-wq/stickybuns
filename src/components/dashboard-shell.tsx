@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createElement, useEffect, useState } from "react";
 import { signOut } from "@/app/actions/auth";
-import { Wordmark } from "./site-header";
+import { BrandLogo } from "./brand-logo";
 import { CloseIcon, MenuIcon } from "./icons";
 import { iconForHref, PersonIcon, SignOutIcon } from "./nav-icons";
 
@@ -54,7 +54,7 @@ export function DashboardShell({
       {groups.map((g) => (
         <div key={g.label || "all"}>
           {g.label && (
-            <p className="mb-1 px-3.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-warmgray">{g.label}</p>
+            <p className="mb-1 px-3.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] dash-group-label">{g.label}</p>
           )}
           <ul className="space-y-0.5">
             {g.items.map((n) => {
@@ -65,9 +65,7 @@ export function DashboardShell({
                     href={n.href}
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 items-center gap-3 rounded-full px-3.5 py-2 text-[0.9375rem] transition-colors duration-200 ${
-                      active ? "bg-espresso text-ivory" : "text-espresso hover:bg-cream"
-                    }`}
+                    className="dash-link flex min-h-11 items-center gap-3 rounded-full px-3.5 py-2 text-[0.9375rem] transition-colors duration-200"
                   >
                     <NavIcon href={n.href} />
                     {n.label}
@@ -89,17 +87,17 @@ export function DashboardShell({
       .map((w) => w[0]?.toUpperCase())
       .join("") || "?";
   const footer = (
-    <div className="rounded-[var(--radius-sm)] border border-[#e6d6bd] bg-[#fffdf9] p-3">
+    <div className="dash-user rounded-[var(--radius-sm)] p-3">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream font-semibold text-caramel"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#c9a063] font-semibold text-espresso"
         >
           {initials}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[0.9375rem] font-semibold">{userName}</p>
-          <p className="flex items-center gap-1.5 text-[0.8125rem] text-warmgray">
+          <p className="truncate text-[0.9375rem] font-semibold text-ivory">{userName}</p>
+          <p className="flex items-center gap-1.5 text-[0.8125rem] text-[#c7b49c]">
             <PersonIcon size={13} /> {roleLabel}
           </p>
         </div>
@@ -109,7 +107,7 @@ export function DashboardShell({
           <input type="hidden" name="to" value={`/${area}/login`} />
           <button
             type="submit"
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-beige py-2 text-[0.8125rem] font-medium text-danger transition-colors duration-200 hover:bg-[#f8e8e5]"
+            className="dash-signout inline-flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-[0.8125rem] font-medium transition-colors duration-200"
           >
             <SignOutIcon size={15} /> Sign out
           </button>
@@ -119,14 +117,14 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-dvh bg-ivory lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="hidden border-r hairline bg-[#f7f1e7] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:p-5">
+    <div className="dash-page min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
+      <aside className="dash-sidebar hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:p-5">
         <Link
           href={`/${area}/dashboard`}
           aria-label="Dashboard home"
           className="px-3 pt-2"
         >
-          <Wordmark />
+          <BrandLogo tone="dark" height={38} className="block" priority />
         </Link>
         <nav
           aria-label={`${roleLabel} navigation`}
@@ -137,14 +135,14 @@ export function DashboardShell({
         {footer}
       </aside>
 
-      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b hairline bg-[#f7f1e7] px-4 lg:hidden">
+      <div className="dash-sidebar sticky top-0 z-30 flex h-16 items-center justify-between px-4 lg:hidden">
         <Link href={`/${area}/dashboard`} aria-label="Dashboard home">
-          <Wordmark />
+          <BrandLogo tone="dark" height={38} className="block" priority />
         </Link>
-        {current && !open && <span className="ml-auto mr-2 truncate text-[0.875rem] text-warmgray">{current.label}</span>}
+        {current && !open && <span className="ml-auto mr-2 truncate text-[0.875rem] text-[#c7b49c]">{current.label}</span>}
         <button
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xs hover:bg-cream"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xs text-ivory hover:bg-white/10"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close navigation" : "Open navigation"}
@@ -154,7 +152,7 @@ export function DashboardShell({
         </button>
       </div>
       {open && (
-        <div id="mobile-nav" className="fixed inset-x-0 top-16 bottom-0 z-30 flex flex-col gap-6 overflow-y-auto overscroll-contain bg-[#f7f1e7] p-5 lg:hidden">
+        <div id="mobile-nav" className="fixed inset-x-0 top-16 bottom-0 z-30 flex flex-col gap-6 overflow-y-auto overscroll-contain dash-sidebar p-5 lg:hidden">
           <nav aria-label={`${roleLabel} navigation`}>{links}</nav>
           {footer}
         </div>
