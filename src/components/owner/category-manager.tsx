@@ -18,7 +18,7 @@ function CategoryEditor({ initial, onDone }: { initial: Draft; onDone: () => voi
   const isNew = !initial.id;
   return (
     <form
-      className="grid gap-3 rounded-sm bg-cream/60 p-4 md:grid-cols-[1fr_1.6fr_auto] md:items-end"
+      className="grid gap-3 rounded-sm dash-lane p-4 md:grid-cols-[1fr_1.6fr_auto] md:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
