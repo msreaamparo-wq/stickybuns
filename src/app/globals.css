@@ -373,6 +373,48 @@
     border-color: var(--color-beige);
   }
 
+  /* Dashboards: espresso sidebar on a warm cream page, so the white cards stand out
+     and nothing glares like a plain white screen */
+  .dash-page {
+    background: #f3ebdf;
+  }
+  .dash-sidebar {
+    background: var(--color-espresso);
+    color: #e9dccb;
+  }
+  .dash-group-label {
+    color: #b49c80;
+  }
+  .dash-link {
+    color: #e9dccb;
+  }
+  .dash-link:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+  .dash-link[aria-current="page"] {
+    background: #c9a063;
+    color: var(--color-espresso);
+    font-weight: 500;
+  }
+  .dash-sidebar :focus-visible {
+    outline-color: #e8c48a;
+  }
+  .dash-user {
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid #5a3d2c;
+  }
+  .dash-signout {
+    border: 1px solid #6b4a37;
+    color: #f3b4a8;
+  }
+  .dash-signout:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .dash-lane {
+    background: #ebe0cf;
+  }
+
   /* Landing hero: full-width photo with an espresso fade behind the words */
   .hero-photo-shade {
     background:
