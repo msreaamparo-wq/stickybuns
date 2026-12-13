@@ -111,7 +111,12 @@ const registerSchema = z
       .max(30)
       .regex(/^[+\d\s()-]*$/, "Enter a valid phone number"),
     email: z.string().trim().toLowerCase().email("Enter a valid email"),
-    password: z.string().min(8, "Use at least 8 characters").max(72),
+    password: z
+      .string()
+      .min(8, "Use at least 8 characters")
+      .max(72)
+      .regex(/[A-Za-z]/, "Include at least one letter")
+      .regex(/\d/, "Include at least one number"),
     confirm: z.string(),
   })
   .refine((v) => v.password === v.confirm, {
@@ -179,6 +184,7 @@ export async function updatePassword(
 ): Promise<AuthState> {
   const pw = String(form.get("password") ?? "");
   if (pw.length < 8) return { error: "Use at least 8 characters" };
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return { error: "Use letters and at least one number" };
   if (pw !== form.get("confirm")) return { error: "The passwords don't match" };
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
