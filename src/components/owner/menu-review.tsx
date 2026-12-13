@@ -446,7 +446,7 @@ export function MenuReview({ items, categories }: { items: ReviewItem[]; categor
         )}
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t hairline bg-ivory px-4 py-3 shadow-[0_-8px_24px_-16px_rgb(34_20_13/0.35)] sm:mx-0 sm:px-0">
+      <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t hairline bg-[#f3ebdf] px-4 py-3 shadow-[0_-8px_24px_-16px_rgb(34_20_13/0.35)] sm:mx-0 sm:px-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="tabular text-[0.9375rem] text-warmgray">{selected.size} selected</span>
