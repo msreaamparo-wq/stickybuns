@@ -157,7 +157,7 @@ export function KitchenBoard() {
               <section
                 key={c.status}
                 aria-labelledby={`k-${c.status}`}
-                className="flex min-w-0 flex-col gap-3 rounded-[18px] bg-[#f5ede0] p-3"
+                className="flex min-w-0 flex-col gap-3 rounded-[18px] dash-lane p-3"
               >
                 <h2
                   id={`k-${c.status}`}
